@@ -47,7 +47,7 @@ button,input{font-family:inherit}
 .x{position:absolute;top:12px;left:12px;border:0;background:#F1F3F7;border-radius:12px;width:40px;height:40px;font-size:20px;cursor:pointer}
 .steps{display:flex;gap:6px;margin:0 0 8px 50px;flex-wrap:wrap}.steps span{background:#F1F3F7;border-radius:999px;padding:2px 12px;font-size:14px;color:#8090A8}.steps span.now{background:#E3F0FB;color:var(--blue)}.steps span.ok{background:#E7F8EF;color:var(--good)}
 .chap{display:inline-block;background:#E3F0FB;color:var(--blue);border-radius:999px;padding:3px 14px;font-size:15px;margin:0 0 8px 50px}
-.scene-art{width:100%;aspect-ratio:16/9;max-height:34vh;object-fit:cover;border-radius:20px;display:block;margin:6px 0 8px;box-shadow:0 4px 14px rgba(0,0,0,.15)}
+.scene-art{width:100%;aspect-ratio:16/9;max-height:20vh;object-fit:cover;border-radius:20px;display:block;margin:6px 0 8px;box-shadow:0 4px 14px rgba(0,0,0,.15)}
 .plea{display:flex;align-items:center;gap:12px;background:#EEF6FD;border:2px solid #B9DBF5;border-radius:18px;padding:8px 12px;margin:6px 0 8px}
 .plea img{width:64px;height:64px;border-radius:50%;object-fit:cover;border:3px solid #7CC0EE;flex:none;background:#fff}
 .plea div{font-size:clamp(15px,1.8vw,20px);line-height:1.6}.plea b{color:var(--blue)}
@@ -104,10 +104,8 @@ button,input{font-family:inherit}
   <button class="cbtn" id="fs" title="ملء الشاشة">⛶</button>
 </div>
 <div id="bottom">
-  <button class="pill" id="letterBtn" title="رسالة خالد">✉️ <span class="t">رسالة خالد</span></button>
   <button class="pill" id="noteBtn" title="دفتر اللاءات">📒 <span class="t">دفتر اللاءات</span></button>
   <button class="pill" id="helpBtn" title="الإرشادات">❓ <span class="t">الإرشادات</span></button>
-  <button class="pill teacher" id="teachBtn" title="دليل المعلم">📘 <span class="t">دليل المعلم</span></button>
   <button class="pill" id="resetBtn" title="إعادة النشاط">🔄 <span class="t">إعادة النشاط</span></button>
 </div>
 <div class="credit">من إعداد: حسن علي حسن | الرقم الأكاديمي: 202202543</div>
@@ -249,21 +247,14 @@ function closeModal(){try{speechSynthesis.cancel()}catch(e){}ov.classList.remove
 ov.addEventListener('click',e=>{if(e.target===ov&&document.getElementById('mx'))closeModal()});
 function burstAt(el){const r=el.getBoundingClientRect();for(let i=0;i<14;i++){const b=document.createElement('div');b.className='burst';b.textContent=['⭐','✨','💚'][i%3];b.style.left=(r.left+r.width/2)+'px';b.style.top=(r.top+r.height/2)+'px';b.style.setProperty('--dx',(Math.random()*360-180)+'px');b.style.setProperty('--dy',(Math.random()*-260-40)+'px');document.body.appendChild(b);setTimeout(()=>b.remove(),1100)}}
 function drawProg(){document.getElementById('cnt').textContent=toAr(done.size)+' / '+toAr(SPOTS.length);document.getElementById('dots').innerHTML=SPOTS.map(s=>`<i class="${done.has(s.id)?'on':''}"></i>`).join('');document.querySelectorAll('.hs').forEach(h=>h.classList.toggle('done',done.has(h.dataset.id)))}
-const STEP_T=['أكتشف','أحكم','أتعلم'];
+const STEP_T=['أحكم','أتعلم'];
 const steps=n=>`<div class="steps">${STEP_T.map((t,i)=>`<span class="${i<n?'ok':i===n?'now':''}">${toAr(i+1)}. ${t}</span>`).join('')}</div>`;
 const chap=s=>`<div class="chap">السر ${toAr(SPOTS.indexOf(s)+1)} من ${toAr(SPOTS.length)}</div>`;
 function openSpot(id){const s=SPOTS.find(x=>x.id===id);sTick(600);
  openModal(`${chap(s)}${steps(0)}<h2><span class="ic">${s.ic}</span>${s.title}</h2><img class="scene-art" src="data:image/jpeg;base64,${ART[s.id]}" alt="${s.title}">
- <div class="plea"><img src="${AV.sad}" alt="خالد"><div id="ptxt"><b>خالد:</b> ${s.plea}</div><button class="say" id="say">🔊 استمع</button></div>
- <div class="mrow"><button class="btn" id="go">ساعدوا خالدًا ◀</button></div>`);
- bindSay('say',()=>document.getElementById('ptxt').textContent);
- document.getElementById('go').onclick=()=>openQ(s)}
-function openQ(s){sTick(700);
- const order=s.ch.map((t,i)=>i);
- openModal(`${chap(s)}${steps(1)}<h2><span class="ic">${s.ic}</span>${s.title}</h2>
- <div class="q"><h3 id="qtxt">${s.q}</h3>${order.map(i=>`<button class="opt" data-i="${i}">${s.ch[i]}</button>`).join('')}<div class="fb" id="fb"></div></div>
- <div class="mrow" id="row"><button class="say" id="say" style="margin:0">🔊 استمع للسؤال</button></div>`);
- bindSay('say',()=>document.getElementById('qtxt').textContent+'. '+s.ch.join('، أو '));
+ <div class="plea"><img src="${AV.sad}" alt="خالد"><div><b>خالد:</b> ${s.plea}</div></div>
+ <div class="q"><h3>${s.q}</h3>${s.ch.map((t,i)=>`<button class="opt" data-i="${i}">${t}</button>`).join('')}<div class="fb" id="fb"></div></div>
+ <div class="mrow" id="row"></div>`);
  md.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(s,+b.dataset.i,b))}
 function answer(s,i,b){const fb=document.getElementById('fb'),row=document.getElementById('row');
  if(i===s.ok){md.querySelectorAll('.opt').forEach(o=>o.disabled=true);b.classList.add('right');sOk();burstAt(b);
@@ -272,12 +263,11 @@ function answer(s,i,b){const fb=document.getElementById('fb'),row=document.getEl
  else{b.classList.add('wrong');b.disabled=true;sNo();md.querySelector('.q').classList.remove('shake');void md.offsetWidth;md.querySelector('.q').classList.add('shake');
   fb.className='fb bad';fb.innerHTML='<b>فكّروا مرة أخرى 🤔</b> هل هذا التصرف يحمي خالدًا من التنمر؟ جرّبوا اختيارًا آخر.'}}
 function openLa(s){done.add(s.id);drawProg();sWin();
- openModal(`${chap(s)}${steps(2)}<h2><span class="ic">🔑</span>السر الذي اكتشفتموه</h2>
+ openModal(`${chap(s)}${steps(1)}<h2><span class="ic">🔑</span>السر الذي اكتشفتموه</h2>
  <span class="laa" id="laa">${s.la}</span>
- <div class="plea"><img src="${AV.happy}" alt="خالد"><div id="ptxt"><b>خالد:</b> ${s.ex}</div><button class="say" id="say">🔊 استمع</button></div>
+ <div class="plea"><img src="${AV.happy}" alt="خالد"><div><b>خالد:</b> ${s.ex}</div></div>
  <div class="mrow center"><button class="btn" id="back">العودة إلى الغرفة 🏠</button></div>`);
  setTimeout(()=>burstAt(document.getElementById('laa')),150);
- bindSay('say',()=>s.la+'. '+document.getElementById('ptxt').textContent);
  document.getElementById('back').onclick=()=>{closeModal();if(done.size===SPOTS.length)setTimeout(finish,450)}}
 function noteHTML(){return `<ul class="secl">${SPOTS.map(s=>done.has(s.id)?`<li><span>${s.ic}</span><b>${s.la}</b></li>`:`<li class="lock"><span>🔒</span>${s.title}: لم يُكتشف بعد</li>`).join('')}</ul>`}
 function finish(){sWin();
@@ -290,22 +280,11 @@ function finish(){sWin();
  document.getElementById('pr').onclick=()=>window.print();document.getElementById('cl').onclick=closeModal;
  setTimeout(()=>burstAt(document.querySelector('.cert h2')),200)}
 const LETTER=["مرحبا يا أصدقائي! كيف حالكم اليوم؟ أنا صديقكم خالد، وأريد أن أخبركم بما حدث لي.", "عدت من المدرسة حزينا جدا... جلست على سريري وحدي، وبدأت أبكي.", "لم أكن أعرف ماذا أفعل... كنت خائفا، ولم أكن أريد أن أتحدث مع أحد.", "وفجأة، جاءت أمي، وجلست بجانبي، وقالت لي: ما بك يا بني؟ لماذا تبكي؟", "قلت لها: أمي... لقد تعرضت للتنمر في المدرسة.", "ضمتني أمي إلى صدرها، وقالت لي: لا تخف يا خالد، أنا معك.", "وفي اليوم التالي، ذهبت معي إلى المدرسة، وأخبرت الإدارة بما حدث لي.", "ولكن يا أصدقائي، أنا بحاجة إلى مساعدتكم...", "هل تساعدونني لأتعلم كيف أحمي نفسي من التنمر؟"];
-function showLetter(){openModal(`<h2><span class="ic">✉️</span>رسالة من خالد</h2><div class="plea"><img src="${AV.sad}" alt="خالد"><div><b>خالد</b> يحكي لكم ما حدث له</div><button class="say" id="say">🔊 استمع</button></div>
- <div class="letter" id="lt">${LETTER.map((l,i)=>`<p class="${i===LETTER.length-1?'ask':''}">${l}</p>`).join('')}</div>`);
- bindSay('say',()=>document.getElementById('lt').textContent)}
 function showHelp(first){openModal(`<h2><span class="ic">🏠</span>غرفة خالد 360°</h2>
- <div class="plea"><img src="${AV.sad}" alt="خالد"><div id="ptxt"><b>خالد:</b> ما زلت في غرفتي يا أصدقائي... في غرفتي ستة أشياء، يخبئ كل منها سرًا يساعدني على حماية نفسي من التنمر. هل تساعدونني؟</div><button class="say" id="say">🔊 استمع</button></div>
- <div class="guide"><ol><li>اسحب الصورة بإصبعك أو بالفأرة لتنظر حولك في كل الاتجاهات 👆</li><li>اضغط على الدائرة المضيئة فوق كل شيء 🟡</li><li>اقرأ الموقف، ثم اختر التصرف الصحيح ✅</li><li>اجمع الأسرار الستة لتفتح شهادة البطل 🏆</li></ol></div>
+ <div class="plea"><img src="${AV.sad}" alt="خالد"><div><b>خالد:</b> ما زلت في غرفتي يا أصدقائي... في غرفتي ستة أشياء، يخبئ كل منها سرًا يساعدني على حماية نفسي من التنمر. هل تساعدونني؟</div></div>
+ <div class="guide"><ol><li>اسحب الصورة بإصبعك أو بالفأرة لتنظر حولك في كل الاتجاهات 👆</li><li>اضغط على الدائرة المضيئة فوق كل شيء 🟡</li><li>احكم على الموقف، واختر التصرف الصحيح ✅</li><li>اجمع الأسرار الستة لتفتح شهادة البطل 🏆</li></ol></div>
  <div class="mrow center"><button class="btn gold" id="st">${first?'هيا نساعد خالدًا 🚀':'متابعة'}</button></div>`,!first);
- bindSay('say',()=>document.getElementById('ptxt').textContent);
  document.getElementById('st').onclick=()=>{closeModal();sOk()}}
-function showTeacher(){openModal(`<h2><span class="ic">📘</span>دليل المعلم</h2><div class="guide">
- <table><tr><th>الدرس</th><td>أحمي نفسي من التنمر — طرق حماية نفسي من التنمر، الصف الرابع، ص ١٢١–١٢٣</td></tr>
- <tr><th>الهدف</th><td>أن يحكم التلميذ على صحة التصرفات في مواقف التنمر المعروضة عليه، وفق اللاءات الست، حكمًا صحيحًا بنسبة لا تقل عن ٨٠٪، خلال ١٥ دقيقة.</td></tr>
- <tr><th>الطريقة</th><td>التعلم باللعب والاكتشاف الموجه</td></tr><tr><th>المهارة</th><td>التفكير الناقد وحل المشكلات</td></tr></table>
- <h3>خطوات التنفيذ</h3><ol><li>اسحب الغرفة أمام التلاميذ، واطلب منهم أن يحددوا الأشياء المضيئة.</li><li>اضغط على شيء، واقرأ موقفه، ثم قل: «ارفعوا أيديكم: من يختار الأول؟ ومن يختار الثاني؟»</li><li>اضغط على الاختيار الذي اتفقوا عليه، واسأل: «لماذا؟»</li><li>قبل كشف السر اسأل: «ماذا نتعلم من هذا الموقف؟»، ثم اقرأ اللاءة معهم.</li><li>بعد الأسرار الستة اكتب اسم الصف في الشهادة.</li></ol>
- <h3>الأسرار الستة</h3><table><tr><th>الشيء</th><th>التصرف الصحيح</th><th>اللاءة</th></tr>${SPOTS.map(s=>`<tr><td>${s.ic} ${s.title}</td><td>${s.ch[s.ok]}</td><td>${s.la}</td></tr>`).join('')}</table>
- <h3>تشغيل دون إنترنت</h3><ul><li>افتح الرابط مرة واحدة بالإنترنت على جهاز العرض، فيعمل بعدها دون إنترنت.</li><li>أو نزّل الملف وافتحه بالنقر عليه مرتين.</li></ul></div>`)}
 /* ---------- hotspots ---------- */
 function makeHS(div,s){div.id='hs-'+s.id;div.innerHTML=`<div class="hs" data-id="${s.id}">${s.ic}<span class="lbl">${s.title}</span></div>`;
  const go=e=>{e.preventDefault();e.stopPropagation();openSpot(s.id)};div.addEventListener('click',go);div.addEventListener('touchend',go)}
@@ -331,10 +310,8 @@ document.getElementById('zin').onclick=()=>{sTick();viewer?viewer.setHfov(viewer
 document.getElementById('zout').onclick=()=>{sTick();viewer?viewer.setHfov(viewer.getHfov()+15):window.flatZoom&&flatZoom(1/1.2)};
 const fsb=document.getElementById('fs');if(!document.fullscreenEnabled&&!document.webkitFullscreenEnabled)fsb.style.display='none';
 fsb.onclick=()=>{const d=document.documentElement;if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else{(d.requestFullscreen||d.webkitRequestFullscreen).call(d)}};
-document.getElementById('letterBtn').onclick=showLetter;
 document.getElementById('noteBtn').onclick=()=>openModal(`<h2><span class="ic">📒</span>دفتر اللاءات</h2><p>الأسرار التي اكتشفتموها: ${toAr(done.size)} من ${toAr(SPOTS.length)}</p>${noteHTML()}`);
 document.getElementById('helpBtn').onclick=()=>showHelp(false);
-document.getElementById('teachBtn').onclick=showTeacher;
 document.getElementById('resetBtn').onclick=()=>{if(!confirmReset())return;done.clear();drawProg();closeModal();if(viewer)viewer.lookAt(-4,-110,105);sTick(500)};
 function confirmReset(){return true}
 if(webglOK())initPannellum();else initFlat();
