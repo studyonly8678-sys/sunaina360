@@ -84,6 +84,17 @@ footer{color:rgba(255,255,255,.8);text-align:center;margin-top:16px;font-size:14
 #toast.show{transform:none}#toast.ok{background:#e7f8ef;color:#1d6b46;border:2px solid #2f9e6a}#toast.no{background:#fff0ec;color:#9c3b26;border:2px solid #d9644c}
 .count{display:inline-block;background:var(--deep);color:#fff;border-radius:20px;padding:2px 14px;font-weight:800;margin-right:6px}
 @media(max-width:520px){header h1{width:100%;text-align:center}.necklace{margin:auto}}
+.step-lbl{font-weight:800;color:var(--sea);font-size:18px;margin:4px 0 10px;text-align:center}
+.reasons{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:6px}
+.bub{font-family:inherit;font-size:18px;font-weight:700;line-height:1.6;padding:16px 14px;border-radius:40px 40px 40px 12px;border:2px solid #bfe5e3;background:radial-gradient(circle at 30% 25%,#fff,#e6f7f6 70%);color:var(--ink);cursor:pointer;transition:.2s;min-height:84px}
+.bub:nth-child(2){border-radius:40px 40px 12px 40px}
+.bub:hover{border-color:var(--tq);transform:translateY(-2px)}
+.bub.good{background:#e9fbf1;border-color:#2f9e6a}.bub.bad{background:#fff1ee;border-color:var(--coral);animation:shake .35s}
+.baskets.locked .basket{opacity:.35;pointer-events:none;filter:grayscale(.6)}
+.reasons.done .bub:not(.good){opacity:.35}
+.sort-card.sink{animation:sink .6s ease-in forwards}
+@keyframes sink{to{transform:translateY(60px) scale(.85);opacity:0}}
+@media(max-width:520px){.reasons{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -121,10 +132,12 @@ footer{color:rgba(255,255,255,.8);text-align:center;margin-top:16px;font-size:14
 <!-- المحطة 2 -->
 <section class="screen card" id="s2">
   <div class="stage-title"><b>٢</b><h2>محطة رسائل الجسم</h2></div>
-  <p class="hint">جسمك يرسل رسائل. هل هذه الرسالة تعني أن جسمك يحتاج إلى الماء، أم أن لها سببًا آخر؟</p>
+  <p class="hint">اقرأ الرسالة، واختر <b>سببها</b>، ثم ضعها في السلة المناسبة. الخطأ يعيدها إليك لاحقًا! <span class="count" id="c2">0 من 8</span></p>
   <div class="prog"><div id="pb2"></div></div>
   <div class="sort-card" id="msg"></div>
-  <div class="baskets">
+  <div class="step-lbl" id="lbl2">الخطوة 1: ما سبب هذه الرسالة؟</div>
+  <div class="reasons" id="reasons"></div>
+  <div class="baskets" id="baskets2">
     <button class="basket water" onclick="sortAns(true)">جسمي يطلب الماء<small>علامة من علامات نقص الماء</small></button>
     <button class="basket other" onclick="sortAns(false)">سبب آخر<small>الماء وحده لا يحلّها</small></button>
   </div>
@@ -181,18 +194,38 @@ order.forEach(i=>{const b=document.createElement('button');b.className='shell';b
 if(S1[i][1]){b.dataset.done=1;b.classList.add('good');found1++;addPearl();tone(1);document.getElementById('c1').textContent=found1+' من 4';f.className='feedback ok';f.textContent='أحسنت! وجدت دانة: '+S1[i][0]+'.';toast('ok','أحسنت! وجدت '+found1+' من 4 دانات'+(found1<4?'، ابحث عن الباقي':''));
 if(found1===4){f.textContent='رائع! جمعت دانات الفوائد الأربع.';document.getElementById('n1').style.display='flex';toast('ok','رائع! جمعت الدانات الأربع… ننتقل إلى المحطة الثانية',2200);setTimeout(()=>{if(document.getElementById('s1').classList.contains('show'))go(2)},2300)}}
 else{b.classList.add('bad');tone(0);f.className='feedback no';f.textContent='حاول مرة أخرى: '+W1[i];toast('no','حاول مرة أخرى: '+W1[i],3000);setTimeout(()=>b.classList.remove('bad'),500)}};box.appendChild(b)})}
-// المحطة 2
-const S2=[["💧","شفتاي جافتان بعد الفسحة",1],["😣","صداع خفيف في آخر الحصة بعد يوم حار",1],["🥱","تعب ونعاس وصعوبة في التركيز",1],["🌡️","شعرت بالدوار بعد اللعب في الشمس",1],["🦟","حكة في يدي بسبب البعوض",0],["🦵","ألم في ركبتي لأنني سقطت",0],["🤧","سيلان الأنف بسبب الزكام",0],["🍽️","جوع قبل وقت الغداء",0]];
-const E2=["جفاف الشفتين من علامات حاجة الجسم إلى الماء.","الصداع الخفيف قد يكون رسالة من جسمك ليطلب الماء.","نقص الماء يُتعب الجسم ويُضعف التركيز.","الدوار بعد اللعب في الحر علامة مهمة: اشرب وأخبر معلمك.","الحكة سببها لدغة البعوض، وليست نقص الماء.","ألم الركبة سببه السقوط، ويحتاج إسعافًا لا ماءً فقط.","سيلان الأنف سببه الزكام.","الجوع رسالة تطلب الطعام."];
-let q2=[],i2=0,busy2=false;
-function initSort(){q2=S2.map((x,i)=>i).sort(()=>Math.random()-.5);i2=0;showMsg()}
-function showMsg(){const k=q2[i2];document.getElementById('msg').innerHTML=`<span style="font-size:40px">${S2[k][0]}</span><span>${S2[k][1]}</span>`;document.getElementById('pb2').style.width=(i2/8*100)+'%'}
-let score2=0;
-function sortAns(w){if(busy2||i2>=8)return;busy2=true;document.querySelectorAll('.basket').forEach(b=>b.disabled=true);const k=q2[i2];const ok=(w==!!S2[k][2]);const f=document.getElementById('f2');
-if(ok){score2++;tone(1);f.className='feedback ok';f.textContent='صحيح! '+E2[k];toast('ok','صحيح! '+E2[k],1300);if(score2%2===0)addPearl()}else{tone(0);f.className='feedback no';f.textContent='انتبه: '+E2[k];toast('no','انتبه: '+E2[k],1300)}
-f.scrollIntoView({behavior:'smooth',block:'nearest'});
-setTimeout(()=>{i2++;busy2=false;document.querySelectorAll('.basket').forEach(b=>b.disabled=false);if(i2<8){showMsg();f.className='feedback';f.textContent='';}else{document.getElementById('pb2').style.width='100%';document.getElementById('msg').textContent='قرأت رسائل جسمك كلها!';
-const f=document.getElementById('f2');f.className='feedback ok';f.textContent='أصبت في '+score2+' من 8 رسائل. تذكّر: لا تنتظر حتى يشتد العطش.';document.getElementById('n2').style.display='flex';toast('ok','أصبت في '+score2+' من 8… ننتقل إلى المحطة الثالثة',2400);setTimeout(()=>{if(document.getElementById('s2').classList.contains('show'))go(3)},2600)}},1300)}
+// المحطة 2: اختر السبب أولًا ثم السلة؛ والخطأ يعيد الرسالة إلى آخر الطابور
+const S2=[
+["💧","شفتاي جافتان بعد الفسحة",1,"لعبت وتعرّقت ولم أشرب ماءً","أكلت قطعة حلوى في الفسحة"],
+["😣","صداع خفيف في آخر الحصة بعد يوم حار",1,"الحر والعرق أنقصا الماء في جسمي","نمت مبكرًا ليلة أمس"],
+["🥱","تعب ونعاس وصعوبة في التركيز بعد ساعات دون شرب",1,"لم أشرب منذ الصباح فتعب جسمي","قلمي انكسر في الحصة"],
+["🌡️","شعرت بالدوار بعد اللعب في الشمس",1,"الشمس والحركة أفقدتا جسمي الماء","لبست حذاءً جديدًا"],
+["🦟","حكة في يدي",0,"لدغتني بعوضة","جسمي يحتاج إلى الماء"],
+["🦵","ألم في ركبتي",0,"سقطت على الأرض وأنا ألعب","لم أشرب الماء اليوم"],
+["🤧","سيلان في الأنف وعطاس",0,"أصابني الزكام","نسيت قارورتي في البيت"],
+["🍽️","قرقرة في بطني قبل وقت الغداء",0,"جسمي يحتاج إلى الطعام","شربت ماءً كثيرًا"]];
+const E2=["جفاف الشفتين بعد اللعب رسالة من جسمك ليطلب الماء.","الحر والعرق يُنقصان ماء الجسم، والصداع الخفيف قد يكون رسالة لذلك.","نقص الماء ساعات طويلة يُتعب الجسم ويُضعف التركيز.","الدوار بعد اللعب في الشمس علامة مهمة: اشرب وأخبر معلمك.","سبب الحكة لدغة البعوضة، والماء وحده لا يحلّها.","ألم الركبة سببه السقوط، ويحتاج إلى إسعاف لا إلى الماء فقط.","سيلان الأنف سببه الزكام.","قرقرة البطن رسالة تطلب الطعام."];
+let q2=[],done2=0,perfect2=0,phase2=0,missed2={},busy2=false;
+function initSort(){q2=S2.map((x,i)=>i).sort(()=>Math.random()-.5);done2=0;perfect2=0;missed2={};showMsg()}
+function showMsg(){const k=q2[0];const m=document.getElementById('msg');m.classList.remove('sink');
+m.innerHTML=`<span style="font-size:40px">${S2[k][0]}</span><span>${S2[k][1]}</span>`;
+document.getElementById('pb2').style.width=(done2/8*100)+'%';document.getElementById('c2').textContent=done2+' من 8';
+phase2=1;document.getElementById('lbl2').textContent='الخطوة 1: ما سبب هذه الرسالة؟';
+const r=document.getElementById('reasons');r.className='reasons';r.innerHTML='';setTimeout(()=>document.getElementById('msg').scrollIntoView({behavior:'smooth',block:'start'}),50);
+[[S2[k][3],1],[S2[k][4],0]].sort(()=>Math.random()-.5).forEach(([t,g])=>{const b=document.createElement('button');b.className='bub';b.textContent=t;b.onclick=()=>pickReason(b,g);r.appendChild(b)});
+document.getElementById('baskets2').classList.add('locked')}
+function pickReason(b,g){if(phase2!==1||busy2)return;const k=q2[0];
+if(g){b.classList.add('good');tone(1);document.getElementById('reasons').classList.add('done');phase2=2;
+document.getElementById('lbl2').textContent='الخطوة 2: الآن ضع الرسالة في السلة المناسبة';document.getElementById('baskets2').classList.remove('locked');document.getElementById('baskets2').scrollIntoView({behavior:'smooth',block:'center'});toast('ok','صحيح! هذا هو السبب… الآن اختر السلة',1800)}
+else{b.classList.add('bad');tone(0);missed2[k]=1;toast('no','اقرأ الرسالة مرة أخرى… هل هذا سببها حقًا؟',2200);setTimeout(()=>b.classList.remove('bad'),500)}}
+function sortAns(w){if(phase2!==2||busy2)return;busy2=true;const k=q2[0];const ok=(w==!!S2[k][2]);const f=document.getElementById('f2');
+if(ok){q2.shift();done2++;if(!missed2[k]){perfect2++;if(perfect2%2===0)addPearl()}tone(1);f.className='feedback ok';f.textContent='أحسنت! '+E2[k];toast('ok','أحسنت! '+E2[k],1500)}
+else{missed2[k]=1;q2.push(q2.shift());tone(0);f.className='feedback no';f.textContent='ليست هذه السلة: '+E2[k]+' ستعود الرسالة إليك لاحقًا.';toast('no','ليست هذه السلة: '+E2[k],2200)}
+document.getElementById('msg').classList.add('sink');
+setTimeout(()=>{busy2=false;if(done2<8){showMsg();f.className='feedback';f.textContent=''}
+else{document.getElementById('pb2').style.width='100%';document.getElementById('c2').textContent='8 من 8';document.getElementById('msg').textContent='قرأت رسائل جسمك كلها!';document.getElementById('reasons').innerHTML='';document.getElementById('baskets2').classList.add('locked');document.getElementById('lbl2').textContent='';
+f.className='feedback ok';f.textContent='صنّفت '+perfect2+' رسائل من 8 من المحاولة الأولى. تذكّر: لا تنتظر حتى يشتد العطش.';document.getElementById('n2').style.display='flex';
+toast('ok','أحسنت! صنّفت الرسائل كلها… ننتقل إلى المحطة الثالثة',2400);setTimeout(()=>{if(document.getElementById('s2').classList.contains('show'))go(3)},2600)}},ok?1500:2300)}
 // المحطة 3
 const S3=[{t:"الميقات الأول — قبل الطابور",s:"وصل جاسم إلى المدرسة صباحًا، والجو دافئ. ماذا يفعل؟",o:[["يشرب رشفات من قارورته قبل الطابور",1],["ينتظر حتى الفسحة فهو لا يشعر بالعطش",0],["يشتري مشروبًا غازيًا من البقالة",0]],e:"البدء بالماء صباحًا يساعد جسمك على بداية نشيطة."},
 {t:"الميقات الثاني — الفسحة",s:"في الفسحة لعب جاسم مع أصدقائه. ما الخيار الأفضل؟",o:[["يشرب من قارورته الشخصية التي أحضرها من البيت",1],["يشرب من قارورة صديقه ليختصر الوقت",0],["يكتفي بعصير محلّى",0]],e:"القارورة الشخصية أنظف وأسلم، والماء هو المشروب الأول."},
