@@ -63,7 +63,7 @@ input.name{font-family:inherit;font-size:20px;padding:10px 18px;border-radius:30
 .scene{font-size:21px;font-weight:700;line-height:1.8;background:#fff;border-right:6px solid var(--tq);padding:14px 18px;border-radius:12px;margin-bottom:14px}
 .opts{display:grid;gap:10px}
 .opt{font-family:inherit;text-align:right;font-size:19px;padding:14px 18px;border-radius:16px;border:2px solid #d3e6e8;background:#fff;cursor:pointer;color:var(--ink)}
-.opt:hover{border-color:var(--tq)}
+.opt:hover{border-color:var(--tq)}.opt:disabled,.basket:disabled{cursor:default}.basket:disabled{opacity:.75}
 .opt.good{background:#e9fbf1;border-color:#2f9e6a}
 .opt.bad{background:#fff1ee;border-color:var(--coral)}
 .cert{text-align:center;padding:10px}
@@ -130,12 +130,12 @@ footer{color:rgba(255,255,255,.8);text-align:center;margin-top:16px;font-size:14
 <!-- المحطة 3 -->
 <section class="screen card" id="s3">
   <div class="stage-title"><b>٣</b><h2>محطة يوم الغوّاص</h2></div>
-  <p class="hint">رافق جاسم في يومه الدراسي، واختر التصرّف الصحيح في كل موقيت من مواقيت الماء الأربعة.</p>
+  <p class="hint">رافق جاسم في يومه الدراسي، واختر التصرّف الصحيح في كل ميقات، وستنتقل اللعبة وحدها إلى الميقات التالي.</p>
   <div class="day" id="day"></div>
   <div class="scene" id="scene"></div>
   <div class="opts" id="opts"></div>
   <div class="feedback" id="f3"></div>
-  <div class="row" id="n3" style="display:none"><button class="btn gold" id="n3b" onclick="nextScene()">الموقيت التالي</button></div>
+  <div class="row" id="n3" style="display:none"><button class="btn gold" id="n3b" onclick="nextScene()">الميقات التالي</button></div>
 </section>
 
 <!-- النهاية -->
@@ -181,23 +181,26 @@ let q2=[],i2=0,busy2=false;
 function initSort(){q2=S2.map((x,i)=>i).sort(()=>Math.random()-.5);i2=0;showMsg()}
 function showMsg(){const k=q2[i2];document.getElementById('msg').innerHTML=`<span style="font-size:40px">${S2[k][0]}</span><span>${S2[k][1]}</span>`;document.getElementById('pb2').style.width=(i2/8*100)+'%'}
 let score2=0;
-function sortAns(w){if(busy2||i2>=8)return;busy2=true;const k=q2[i2];const ok=(w==!!S2[k][2]);const f=document.getElementById('f2');
+function sortAns(w){if(busy2||i2>=8)return;busy2=true;document.querySelectorAll('.basket').forEach(b=>b.disabled=true);const k=q2[i2];const ok=(w==!!S2[k][2]);const f=document.getElementById('f2');
 if(ok){score2++;tone(1);f.className='feedback ok';f.textContent='صحيح! '+E2[k];if(score2%2===0)addPearl()}else{tone(0);f.className='feedback no';f.textContent='انتبه: '+E2[k]}
-setTimeout(()=>{i2++;busy2=false;if(i2<8)showMsg();else{document.getElementById('pb2').style.width='100%';document.getElementById('msg').textContent='قرأت رسائل جسمك كلها!';
-const f=document.getElementById('f2');f.className='feedback ok';f.textContent='أصبت في '+score2+' من 8 رسائل. تذكّر: لا تنتظر حتى يشتد العطش.';document.getElementById('n2').style.display='flex'}},1500)}
+f.scrollIntoView({behavior:'smooth',block:'nearest'});
+setTimeout(()=>{i2++;busy2=false;document.querySelectorAll('.basket').forEach(b=>b.disabled=false);if(i2<8){showMsg();f.className='feedback';f.textContent='';}else{document.getElementById('pb2').style.width='100%';document.getElementById('msg').textContent='قرأت رسائل جسمك كلها!';
+const f=document.getElementById('f2');f.className='feedback ok';f.textContent='أصبت في '+score2+' من 8 رسائل. تذكّر: لا تنتظر حتى يشتد العطش.';document.getElementById('n2').style.display='flex'}},1300)}
 // المحطة 3
-const S3=[{t:"الموقيت الأول — قبل الطابور",s:"وصل جاسم إلى المدرسة صباحًا، والجو دافئ. ماذا يفعل؟",o:[["يشرب رشفات من قارورته قبل الطابور",1],["ينتظر حتى الفسحة فهو لا يشعر بالعطش",0],["يشتري مشروبًا غازيًا من البقالة",0]],e:"البدء بالماء صباحًا يساعد جسمك على بداية نشيطة."},
-{t:"الموقيت الثاني — الفسحة",s:"في الفسحة لعب جاسم مع أصدقائه. ما الخيار الأفضل؟",o:[["يشرب من قارورته الشخصية ويملؤها من برادة المدرسة",1],["يشرب من قارورة صديقه ليختصر الوقت",0],["يكتفي بعصير محلّى",0]],e:"القارورة الشخصية أنظف وأسلم، والماء هو المشروب الأول."},
-{t:"الموقيت الثالث — بعد التربية الرياضية",s:"انتهت حصة التربية الرياضية وجاسم يتصبب عرقًا. ماذا يفعل؟",o:[["يشرب الماء على رشفات هادئة",1],["يشرب القارورة كلها دفعة واحدة بسرعة",0],["يؤجل الشرب إلى البيت",0]],e:"بعد الحركة يفقد الجسم ماءً بالعرق؛ والأفضل الشرب على رشفات هادئة."},
-{t:"الموقيت الرابع — قبل الانصراف",s:"اقترب وقت الانصراف، وما زال في قارورة جاسم بعض الماء. ما التصرف الصحيح؟",o:[["يشرب رشفات قبل الخروج ويلوّن دانته في القلادة",1],["يسكب الماء لأنه سيعود إلى البيت",0],["يلوّن الدانة دون أن يشرب",0]],e:"الصدق مع قلادتك جزء من البطولة، والشرب قبل الخروج يحميك في طريق العودة الحار."}];
+const S3=[{t:"الميقات الأول — قبل الطابور",s:"وصل جاسم إلى المدرسة صباحًا، والجو دافئ. ماذا يفعل؟",o:[["يشرب رشفات من قارورته قبل الطابور",1],["ينتظر حتى الفسحة فهو لا يشعر بالعطش",0],["يشتري مشروبًا غازيًا من البقالة",0]],e:"البدء بالماء صباحًا يساعد جسمك على بداية نشيطة."},
+{t:"الميقات الثاني — الفسحة",s:"في الفسحة لعب جاسم مع أصدقائه. ما الخيار الأفضل؟",o:[["يشرب من قارورته الشخصية التي أحضرها من البيت",1],["يشرب من قارورة صديقه ليختصر الوقت",0],["يكتفي بعصير محلّى",0]],e:"القارورة الشخصية أنظف وأسلم، والماء هو المشروب الأول."},
+{t:"الميقات الثالث — بعد التربية الرياضية",s:"انتهت حصة التربية الرياضية وجاسم يتصبب عرقًا. ماذا يفعل؟",o:[["يشرب الماء على رشفات هادئة",1],["يشرب القارورة كلها دفعة واحدة بسرعة",0],["يؤجل الشرب إلى البيت",0]],e:"بعد الحركة يفقد الجسم ماءً بالعرق؛ والأفضل الشرب على رشفات هادئة."},
+{t:"الميقات الرابع — قبل الانصراف",s:"اقترب وقت الانصراف، وما زال في قارورة جاسم بعض الماء. ما التصرف الصحيح؟",o:[["يشرب رشفات قبل الخروج ويلوّن دانته في القلادة",1],["يسكب الماء لأنه سيعود إلى البيت",0],["يلوّن الدانة دون أن يشرب",0]],e:"الصدق مع قلادتك جزء من البطولة، والشرب قبل الخروج يحميك في طريق العودة الحار."}];
 let i3=0,done3=0;
 function initDay(){const d=document.getElementById('day');d.innerHTML='';S3.forEach((x,i)=>{const s=document.createElement('div');s.className='slot';s.id='slot'+i;s.innerHTML=x.t.split('—')[1]+'<div class="p"></div>';d.appendChild(s)});i3=0;showScene()}
 function showScene(){const x=S3[i3];document.getElementById('scene').textContent=x.t+': '+x.s;const o=document.getElementById('opts');o.innerHTML='';document.getElementById('f3').textContent='';document.getElementById('f3').className='feedback';document.getElementById('n3').style.display='none';
-x.o.map((a,i)=>i).sort(()=>Math.random()-.5).forEach(k=>{const b=document.createElement('button');b.className='opt';b.textContent=x.o[k][0];b.onclick=()=>{const f=document.getElementById('f3');
-if(document.getElementById('n3').style.display==='flex')return;
-if(x.o[k][1]){b.classList.add('good');tone(1);f.className='feedback ok';f.textContent='أحسنت! '+x.e;document.getElementById('slot'+i3).classList.add('done');addPearl();
-document.getElementById('n3').style.display='flex';document.getElementById('n3b').textContent=i3<3?'الموقيت التالي':'شاهد قلادتك'}
-else{b.classList.add('bad');tone(0);f.className='feedback no';f.textContent='فكّر مرة أخرى، واختر ما يحمي جسمك.'}};o.appendChild(b)})}
+let answered=false;
+x.o.map((a,i)=>i).sort(()=>Math.random()-.5).forEach(k=>{const b=document.createElement('button');b.className='opt';b.textContent=x.o[k][0];b.dataset.good=x.o[k][1];b.onclick=()=>{if(answered)return;answered=true;const f=document.getElementById('f3');
+document.querySelectorAll('#opts .opt').forEach(o=>o.disabled=true);
+if(x.o[k][1]){b.classList.add('good');tone(1);f.className='feedback ok';f.textContent='أحسنت! '+x.e;document.getElementById('slot'+i3).classList.add('done');addPearl()}
+else{b.classList.add('bad');document.querySelector('#opts .opt[data-good="1"]').classList.add('good');tone(0);f.className='feedback no';f.textContent='الإجابة الصحيحة باللون الأخضر: '+x.e}
+f.scrollIntoView({behavior:'smooth',block:'nearest'});
+setTimeout(nextScene,2600)};o.appendChild(b)})}
 function nextScene(){i3++;if(i3<4)showScene();else finish()}
 function finish(){document.getElementById('cname').textContent=pname;document.getElementById('ctext').innerHTML='جمعت <b>'+pearls+'</b> دانة من '+TOTAL+'. أنت الآن غوّاص يعرف فوائد الماء، ويقرأ رسائل جسمه، ويشرب في مواقيته الأربعة.';
 const bn=document.getElementById('bigneck');for(let i=0;i<TOTAL;i++){const p=document.createElement('i');if(i<pearls)p.className='on';bn.appendChild(p)}go(4)}
