@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>سفراء الأخلاق: الأنشطة الرقمية</title>
+<style>
+@font-face{font-family:Cairo;font-weight:700;src:url(assets/cairo.ttf) format('truetype')}
+@font-face{font-family:Tajawal;font-weight:500;src:url(assets/tajawal.ttf) format('truetype')}
+:root{--navy:#1F2A44;--parch:#F6EFE2;--gold:#C9A24B;--terra:#B5543C;--teal:#2E7D7A;--ind:#3B4A8C;--ok:#3E8E5A;--warn:#D9A21B;--bad:#C0392B}
+*{box-sizing:border-box}
+body{margin:0;font-family:Tajawal,sans-serif;font-weight:500;background:var(--parch);color:var(--navy);font-size:22px;line-height:1.7}
+h1,h2,h3,button,.btn{font-family:Cairo,sans-serif;font-weight:700}
+header{background:var(--navy);color:#fff;padding:14px 28px;display:flex;align-items:center;gap:18px;border-bottom:5px solid var(--gold)}
+header h1{margin:0;font-size:30px}
+header .sub{color:#E6D8B8;font-size:18px}
+#home-btn{margin-inline-start:auto;background:var(--gold);color:var(--navy);border:0;border-radius:14px;padding:10px 22px;font-size:20px;cursor:pointer}
+main{max-width:1150px;margin:0 auto;padding:24px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:22px}
+.card{background:#fff;border-radius:22px;box-shadow:0 6px 18px rgba(31,42,68,.12);overflow:hidden;cursor:pointer;border:3px solid transparent;transition:.2s}
+.card:hover,.card:focus{border-color:var(--gold);transform:translateY(-3px)}
+.card img{width:100%;height:170px;object-fit:cover;display:block}
+.card .in{padding:14px 20px}
+.card h3{margin:0 0 4px;font-size:24px}
+.tag{display:inline-block;color:#fff;border-radius:10px;padding:0 12px;font-size:16px}
+.panel{background:#fff;border-radius:24px;padding:28px 32px;box-shadow:0 6px 18px rgba(31,42,68,.1);margin-bottom:22px}
+.btn{display:inline-block;border:0;border-radius:18px;padding:16px 26px;font-size:22px;cursor:pointer;color:#fff;background:var(--ind);margin:8px 0 8px 12px;min-width:200px;transition:.15s}
+.btn:hover{filter:brightness(1.1)}
+.btn.alt{background:var(--teal)}.btn.ter{background:var(--terra)}.btn.gold{background:var(--gold);color:var(--navy)}
+.choices{display:flex;flex-direction:column;gap:10px}
+.choices .btn{text-align:right;width:100%;margin:0}
+.fb{border-radius:18px;padding:16px 22px;margin-top:18px;display:none}
+.fb.show{display:block;animation:pop .35s}
+.fb.good{background:#E5F3EA;border-right:8px solid var(--ok)}
+.fb.mid{background:#FFF5DB;border-right:8px solid var(--warn)}
+.fb.try{background:#FBE9E4;border-right:8px solid var(--terra)}
+@keyframes pop{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+.quote{font-family:"Amiri","Traditional Arabic",serif;font-size:28px;color:var(--navy);text-align:center;margin:10px 0}
+.hero{width:100%;max-height:330px;object-fit:cover;border-radius:18px}
+.note{font-size:17px;color:#6b6457}
+.scene{display:flex;align-items:center;justify-content:center;gap:40px;font-size:70px;margin:16px 0;background:#F3F7F6;border-radius:20px;padding:18px}
+.scene div{text-align:center}.scene small{display:block;font-size:20px;font-family:Cairo}
+.prog{display:flex;gap:8px;margin:6px 0 16px}.prog span{flex:1;height:10px;border-radius:6px;background:#E5DED0}.prog span.on{background:var(--teal)}
+/* meter */
+#meter{height:70px;border-radius:35px;background:#EEE;overflow:hidden;position:relative;border:3px solid #DDD}
+#bar{height:100%;width:0;background:var(--ok);transition:width .08s linear,background .2s}
+#light{width:170px;height:170px;border-radius:50%;margin:20px auto;background:#ccc;box-shadow:inset 0 -8px 0 rgba(0,0,0,.12);display:flex;align-items:center;justify-content:center;color:#fff;font-family:Cairo;font-size:24px;text-align:center}
+/* timeline */
+.slots{display:grid;grid-template-columns:repeat(4,1fr);gap:22px 10px;position:relative;margin:24px 0}
+.slot{min-height:140px;border:3px dashed #C9BFA8;border-radius:16px;padding:8px;background:#FBF8F2;position:relative}
+.slot b{position:absolute;top:-16px;right:10px;background:var(--teal);color:#fff;border-radius:50%;width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-family:Cairo}
+.slot.over{border-color:var(--gold);background:#FFF6E0}
+.slot.right{border-style:solid;border-color:var(--ok);background:#EAF5EE}
+.slot.wrong{border-style:solid;border-color:var(--terra);background:#FBEAE5}
+.pool{display:flex;flex-wrap:wrap;gap:10px;min-height:90px;background:#F1F2F8;border-radius:16px;padding:12px}
+.ev{background:#fff;border:2px solid var(--ind);border-radius:14px;padding:8px 12px;font-size:18px;cursor:grab;user-select:none;max-width:250px;line-height:1.5}
+.ev.sel{outline:4px solid var(--gold)}
+/* puzzle */
+.clues{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.clue{border-radius:18px;padding:16px;color:#fff;text-align:center}
+.clue .ic{font-size:44px}
+.reveal{display:none;background:#F6EFE2;border:2px solid var(--gold);border-radius:16px;padding:14px 18px;margin-top:10px}
+.reveal.show{display:block;animation:pop .3s}
+textarea{width:100%;font-family:Tajawal;font-size:20px;border-radius:14px;border:2px solid #D9D2C2;padding:10px;min-height:70px}
+.hidden{display:none}
+.flip{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.flip img{width:340px;border-radius:18px}
+footer{text-align:center;color:#8a8170;font-size:16px;padding:20px}
+@media(max-width:800px){.slots{grid-template-columns:1fr}.clues{grid-template-columns:1fr}}
+.flip img{max-width:100%}
+@media(max-width:600px){body{font-size:18px}header{padding:10px 14px}header h1{font-size:24px}header .sub{font-size:14px}main{padding:12px}.panel{padding:18px 16px}.btn{font-size:19px;min-width:0;padding:14px 18px}.scene{font-size:52px;gap:18px}.quote{font-size:22px}#light{width:130px;height:130px}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>سفراء الأخلاق</h1><div class="sub">الأنشطة الرقمية للوحدة • التربية الإسلامية • الصف الثالث</div></div>
+  <button id="home-btn" onclick="location.href='index.html'">كل الأنشطة</button>
+</header>
+<main>
+
+<!-- HOME -->
+<section id="home">
+  <div class="panel" style="display:flex;gap:24px;align-items:center;flex-wrap:wrap">
+    <img src="assets/cover.jpg" alt="" style="width:200px;border-radius:50%">
+    <div style="flex:1;min-width:280px"><h2 style="margin:0">ملف «سرّ النجاشي»</h2>
+    <p style="margin:6px 0">اختر النشاط الذي يطلبه منك المعلم. كل نشاط يعمل دون إنترنت، ولا يحفظ أي معلومات عنك.</p></div>
+  </div>
+  <div class="grid">
+    <div class="card" tabindex="0" onclick="go('a1')"><img src="assets/l1.jpg" alt=""><div class="in"><span class="tag" style="background:#B5543C">و١.١ • الدرس الأول</span><h3>قرار راشد</h3>اختر ماذا يفعل راشد، وشاهد النتيجة.</div></div>
+    <div class="card" tabindex="0" onclick="go('a2')"><img src="assets/l2.jpg" alt=""><div class="in"><span class="tag" style="background:#3B4A8C">و٢.١ • الدرس الثاني</span><h3>من يبدأ بالسلام؟</h3>في كل لقاء: اختر من يبدأ بالتحية.</div></div>
+    <div class="card" tabindex="0" onclick="go('a3')"><img src="assets/l3.jpg" alt=""><div class="in"><span class="tag" style="background:#3B4A8C">و٣.١ • الدرس الثالث</span><h3>مقياس الصوت</h3>إشارة ضوئية لمستوى الصوت، بلا تسجيل.</div></div>
+    <div class="card" tabindex="0" onclick="go('a4')"><img src="assets/map.jpg" alt=""><div class="in"><span class="tag" style="background:#2E7D7A">و٤.١ • الدرس الرابع</span><h3>الخط الزمني للهجرة</h3>رتّب أحداث الهجرة إلى الحبشة.</div></div>
+    <div class="card" tabindex="0" onclick="go('a5')"><img src="assets/l4.jpg" alt=""><div class="in"><span class="tag" style="background:#2E7D7A">و٤.٢ • الدرس الرابع</span><h3>لوحة اللغز</h3>اجمع الأدلة الثلاثة وحلّ لغز الملف.</div></div>
+  </div>
+</section>
+
+<!-- A1 -->
+<section id="a1" class="hidden">
+  <div class="panel">
+    <h2>قرار راشد</h2>
+    <div class="flip"><img src="assets/l1.jpg" alt="">
+    <div style="flex:1;min-width:280px"><p>زار راشد وزملاؤه مصنع الفخار، واشترى حصّالتين جميلتين. وفي الطريق رأى زميله <b>عامرًا</b> حزينًا؛ لأنه نسي نقوده في البيت ولم يشترِ شيئًا.</p>
+    <h3>ماذا يفعل راشد؟</h3></div></div>
+    <div class="choices" id="a1c">
+      <button class="btn" onclick="a1(0)">أ. يهدي عامرًا إحدى الحصّالتين.</button>
+      <button class="btn" onclick="a1(1)">ب. يحتفظ بالحصّالتين ويمضي.</button>
+      <button class="btn" onclick="a1(2)">ج. يقول له: لا تحزن، ثم يمضي.</button>
+    </div>
+    <div class="fb" id="a1f"></div>
+    <div id="a1end" class="reveal"><h3 style="margin:0">نهاية القصة كما في الكتاب</h3>
+      <p>أهدى راشد عامرًا إحدى الحصّالتين، ففرح عامر وشكره. وقال المعلم: «المسلم يحب لغيره ما يحب لنفسه».</p>
+      <div class="quote">«لا يُؤمِنُ أحدُكم حتى يُحِبَّ لأخيه ما يُحِبُّ لنفسه»</div>
+      <p class="note" style="text-align:center">متفق عليه</p>
+      <p><b>سؤال للحوار:</b> ما الدليل الذي أخذناه من قصة راشد لملف القضية؟ (دليل القلب)</p></div>
+  </div>
+</section>
+
+<!-- A2 -->
+<section id="a2" class="hidden">
+  <div class="panel">
+    <h2>من يبدأ بالسلام؟</h2>
+    <div class="prog" id="a2p"></div>
+    <h3 id="a2q" style="margin:0"></h3>
+    <div class="scene" id="a2s"></div>
+    <div id="a2c" style="text-align:center"></div>
+    <div class="fb" id="a2f"></div>
+    <div style="text-align:left"><button class="btn gold hidden" id="a2n" onclick="a2next()">التالي ←</button></div>
+  </div>
+</section>
+
+<!-- A3 -->
+<section id="a3" class="hidden">
+  <div class="panel">
+    <h2>مقياس الصوت</h2>
+    <p class="note">يستمع الجهاز إلى مستوى الصوت في اللحظة نفسها فقط ليُظهر اللون. <b>لا يُسجَّل أي صوت، ولا يُحفظ، ولا يُرسل.</b> يتوقف الاستماع عند الضغط على «إيقاف» أو مغادرة الصفحة.</p>
+    <div style="text-align:center">
+      <button class="btn alt" id="mstart" onclick="mStart()">تشغيل المقياس</button>
+      <button class="btn ter" onclick="mStop()">إيقاف</button>
+    </div>
+    <div id="light">جاهز</div>
+    <div id="meter"><div id="bar"></div></div>
+    <p style="text-align:center;margin:12px 0" id="mtxt">أخضر: صوت هادئ مسموع • أصفر: مرتفع قليلًا • أحمر: مرتفع</p>
+    <details><summary class="note" style="cursor:pointer">ضبط الحساسية (للمعلم)</summary>
+      <label>حساسية المقياس: <input type="range" id="sens" min="1" max="10" value="5"></label>
+    </details>
+    <div class="fb" id="merr"></div>
+    <p class="note">البديل الورقي: «إشارة المرور» (م٣.٥) يرفعها المعلم أو قائد الحلقة.</p>
+  </div>
+</section>
+
+<!-- A4 -->
+<section id="a4" class="hidden">
+  <div class="panel">
+    <h2>الخط الزمني للهجرة إلى الحبشة</h2>
+    <p>اسحب كل بطاقة إلى مكانها الصحيح (أو المس البطاقة ثم المس المكان). ضع الأحداث بالترتيب من الأول (١) إلى الأخير (٨).</p>
+    <div class="pool" id="pool"></div>
+    <div class="slots" id="slots"></div>
+    <div style="text-align:center"><button class="btn" onclick="tlCheck()">تحقّق</button><button class="btn ter" onclick="tlReset()">إعادة</button></div>
+    <div class="fb" id="tlf"></div>
+    <div class="reveal" id="tlmap"><img src="assets/map.jpg" alt="خريطة الهجرة إلى الحبشة" style="width:100%;border-radius:14px"><p class="note" style="text-align:center">هاجر المسلمون من مكة إلى الحبشة مرتين.</p></div>
+  </div>
+</section>
+
+<!-- A5 -->
+<section id="a5" class="hidden">
+  <div class="panel">
+    <h2>لوحة اللغز: سرّ النجاشي</h2>
+    <p>جمعنا في الدروس السابقة ثلاثة أدلة. انقر على كل دليل لتتذكّره.</p>
+    <div class="clues">
+      <div class="clue" style="background:#B5543C" onclick="tog('c1')"><div class="ic">❤</div><h3 style="margin:0">دليل القلب</h3><div class="reveal" id="c1" style="color:var(--navy)">أحب الخير للجميع: المسلم يحب لغيره ما يحب لنفسه.</div></div>
+      <div class="clue" style="background:#3B4A8C" onclick="tog('c2')"><div class="ic">✋</div><h3 style="margin:0">دليل السلام</h3><div class="reveal" id="c2" style="color:var(--navy)">آداب التحية: نبدأ بالسلام ونرده بأحسن منه.</div></div>
+      <div class="clue" style="background:#2E7D7A" onclick="tog('c3')"><div class="ic">💬</div><h3 style="margin:0">دليل الكلمة</h3><div class="reveal" id="c3" style="color:var(--navy)">آداب الحديث: نستأذن، ولا نقاطع، ونتكلم بصوت هادئ، ولا يتناجى اثنان دون الثالث.</div></div>
+    </div>
+    <div id="pz"></div>
+    <div class="fb mid show" style="margin-top:22px"><b>تنبيه مهم:</b> الأدلة الثلاثة تربط دروس الوحدة ببعضها؛ أما ما ذكره الكتاب فهو أن النجاشي رأى من المسلمين الأعمال الحميدة والأخلاق الحسنة. فلا نقول إن هذه الأدلة وحدها هي سبب موقفه.</div>
+  </div>
+</section>
+</main>
+<footer>سفراء الأخلاق • الأنشطة الرقمية • لا تجمع هذه الصفحة أي بيانات</footer>
+
+<script>
+window.START="a2";
+function go(id){document.querySelectorAll('main>section').forEach(s=>s.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');if(id!=='a3')mStop();scrollTo(0,0)}
+document.querySelectorAll('.card').forEach(c=>c.addEventListener('keydown',e=>{if(e.key==='Enter')c.click()}));
+function fb(el,cls,html){el.className='fb '+cls;void el.offsetWidth;el.className='fb show '+cls;el.innerHTML=html}
+function tog(id){document.getElementById(id).classList.toggle('show')}
+
+/* A1 */
+function a1(i){const f=document.getElementById('a1f');
+ const r=[['good','أحسنت! فرح عامر وشكر راشدًا. هذا هو حب الخير للآخرين: أن تحب لزميلك ما تحب لنفسك.'],
+ ['try','بقي عامر حزينًا. فكّر: لو كنت مكان عامر، ماذا تحب أن يفعل زميلك؟ جرّب اختيارًا آخر.'],
+ ['mid','كلمة طيبة، لكن عامرًا ما زال حزينًا، وراشد يستطيع أن يساعده بما عنده. جرّب اختيارًا آخر.']][i];
+ fb(f,r[0],r[1]); if(i===0) document.getElementById('a1end').classList.add('show')}
+
+/* A2 */
+const A2=[
+ {q:'رجل يركب دراجة، ورجل يمشي على الرصيف.',a:['🚲','الراكب'],b:['🚶','الماشي'],ans:'a',rule:'يسلّم الراكب على الماشي.'},
+ {q:'ولد يمشي في الحديقة، وجدّه جالس على المقعد.',a:['🚶‍♂️','الماشي'],b:['🪑','القاعد'],ans:'a',rule:'يسلّم الماشي على القاعد.'},
+ {q:'تلميذ صغير يلتقي بمعلمه في ممر المدرسة.',a:['🧒','الصغير'],b:['👨‍🏫','الكبير'],ans:'a',rule:'يسلّم الصغير على الكبير.'},
+ {q:'تلميذ واحد يدخل على مجموعة من زملائه.',a:['🧒','الواحد'],b:['👦👧👦','الجماعة'],ans:'a',rule:'يسلّم الفرد (القليل) على الجماعة (الكثير).'},
+ {q:'تحدٍّ: سيارة تقف ويُنزل سائقها النافذة أمام رجل واقف ينتظر الحافلة.',a:['🚗','الراكب'],b:['🧍','الماشي'],ans:'a',rule:'يسلّم الراكب على الماشي.'},
+ {q:'تحدٍّ: ثلاثة أصدقاء يمرّون بصديق واحد جالس.',a:['👦👦👦','الماشون (الجماعة)'],b:['🪑','القاعد (الواحد)'],ans:'a',rule:'يسلّم الماشي على القاعد.'}];
+let a2i=0;
+function a2show(){const s=A2[a2i];document.getElementById('a2p').innerHTML=A2.map((_,k)=>'<span class="'+(k<=a2i?'on':'')+'"></span>').join('');
+ document.getElementById('a2q').textContent=(a2i+1)+'. '+s.q;
+ document.getElementById('a2s').innerHTML='<div>'+s.a[0]+'<small>'+s.a[1]+'</small></div><div style="font-size:40px">⇄</div><div>'+s.b[0]+'<small>'+s.b[1]+'</small></div>';
+ document.getElementById('a2c').innerHTML='<p style="margin:0 0 6px">من يبدأ بالسلام؟</p><button class="btn" onclick="a2pick(\'a\')">'+s.a[1]+'</button><button class="btn alt" onclick="a2pick(\'b\')">'+s.b[1]+'</button>';
+ document.getElementById('a2f').className='fb';document.getElementById('a2n').classList.add('hidden')}
+function a2pick(x){const s=A2[a2i],f=document.getElementById('a2f');
+ if(x===s.ans){fb(f,'good','أحسنت! '+s.rule+' ثم يقول: «السلام عليكم ورحمة الله وبركاته»، ويرد الآخر: «وعليكم السلام ورحمة الله وبركاته».');document.getElementById('a2n').classList.remove('hidden')}
+ else fb(f,'try','تذكّر الحديث: <span class="quote" style="font-size:22px">«يُسَلِّمُ الرَّاكِبُ عَلَى الْمَاشِي، وَالْمَاشِي عَلَى الْقَاعِدِ، وَالْقَلِيلُ عَلَى الْكَثِيرِ»</span> حاول مرة أخرى.')}
+function a2next(){a2i++;if(a2i<A2.length)a2show();else{document.getElementById('a2s').innerHTML='🌟';document.getElementById('a2q').textContent='أتممت كل المواقف!';document.getElementById('a2c').innerHTML='<button class="btn gold" onclick="a2i=0;a2show()">العب من جديد</button>';fb(document.getElementById('a2f'),'good','وجدت «دليل السلام»: المسلم يبادر بالتحية، ويسلّم على من عرف ومن لم يعرف.');document.getElementById('a2n').classList.add('hidden')}}
+a2show();
+
+/* A3 meter — no recording: only instantaneous level from AnalyserNode */
+let mctx=null,mstream=null,mraf=0;
+async function mStart(){const e=document.getElementById('merr');e.className='fb';
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){fb(e,'mid','هذا المتصفح لا يتيح لاقط الصوت. استعمل البديل الورقي «إشارة المرور».');return}
+ try{mstream=await navigator.mediaDevices.getUserMedia({audio:true,video:false})}catch(err){fb(e,'mid','لم يُسمح باستعمال لاقط الصوت. استعمل البديل الورقي «إشارة المرور».');return}
+ mctx=new (window.AudioContext||window.webkitAudioContext)();const src=mctx.createMediaStreamSource(mstream);const an=mctx.createAnalyser();an.fftSize=1024;src.connect(an);
+ const buf=new Float32Array(an.fftSize);let sm=0;
+ const loop=()=>{an.getFloatTimeDomainData(buf);let s=0;for(const v of buf)s+=v*v;const rms=Math.sqrt(s/buf.length);
+  const sens=+document.getElementById('sens').value;const lv=Math.min(1,rms*sens*6);sm=sm*0.8+lv*0.2;mShow(sm);mraf=requestAnimationFrame(loop)};loop()}
+function mShow(v){const b=document.getElementById('bar'),l=document.getElementById('light');b.style.width=Math.round(v*100)+'%';
+ let c,t;if(v<0.45){c='var(--ok)';t='هادئ ومسموع'}else if(v<0.7){c='var(--warn)';t='اخفض قليلًا'}else{c='var(--bad)';t='مرتفع!'}
+ b.style.background=c;l.style.background=c;l.textContent=t}
+function mStop(){cancelAnimationFrame(mraf);if(mstream){mstream.getTracks().forEach(t=>t.stop());mstream=null}if(mctx){mctx.close();mctx=null}
+ const b=document.getElementById('bar'),l=document.getElementById('light');if(b){b.style.width='0';l.style.background='#ccc';l.textContent='متوقف'}}
+addEventListener('pagehide',mStop);
+
+/* A4 timeline */
+const EV=['اشتد أذى قريش على المسلمين في مكة.','في السنة الخامسة من البعثة أذن الرسول ﷺ لجماعة من المسلمين بالهجرة إلى الحبشة.','الهجرة الأولى: عاش المهاجرون في الحبشة بأمن وسلام عند النجاشي.','عاد المهاجرون إلى مكة بعد ثلاثة أشهر، فوجدوا قريشًا مستمرة في تعذيب المسلمين.','الهجرة الثانية: أذن النبي ﷺ لأصحابه مرة ثانية، فهاجر كثير من المسلمين.','أرسلت قريش رسولين بالهدايا الثمينة إلى النجاشي ليرد المهاجرين إلى مكة.','رفض النجاشي طلب قريش؛ لأنه رأى من المسلمين الأعمال الحميدة والأخلاق الحسنة.','بقي المسلمون في الحبشة مدة طويلة، ثم لحقوا بالرسول ﷺ في المدينة المنورة.'];
+let sel=null;
+function mkEv(i){const d=document.createElement('div');d.className='ev';d.draggable=true;d.textContent=EV[i];d.dataset.i=i;
+ d.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',i);sel=d});
+ d.addEventListener('click',e=>{e.stopPropagation();document.querySelectorAll('.ev').forEach(x=>x.classList.remove('sel'));if(sel===d){sel=null;return}sel=d;d.classList.add('sel')});return d}
+function place(target){if(!sel)return;if(target.classList.contains('slot')){const old=target.querySelector('.ev');if(old)document.getElementById('pool').appendChild(old)}target.appendChild(sel);sel.classList.remove('sel');sel=null;document.querySelectorAll('.slot').forEach(s=>s.classList.remove('right','wrong'))}
+function tlReset(){const p=document.getElementById('pool'),s=document.getElementById('slots');p.innerHTML='';s.innerHTML='';
+ [...EV.keys()].sort(()=>Math.random()-.5).forEach(i=>p.appendChild(mkEv(i)));
+ for(let k=0;k<EV.length;k++){const d=document.createElement('div');d.className='slot';d.dataset.k=k;d.innerHTML='<b>'+'١٢٣٤٥٦٧٨'[k]+'</b>';s.appendChild(d)}
+ [...document.querySelectorAll('.slot'),p].forEach(t=>{t.addEventListener('dragover',e=>{e.preventDefault();t.classList.add('over')});t.addEventListener('dragleave',()=>t.classList.remove('over'));
+  t.addEventListener('drop',e=>{e.preventDefault();t.classList.remove('over');place(t)});t.addEventListener('click',()=>place(t))});
+ document.getElementById('tlf').className='fb';document.getElementById('tlmap').classList.remove('show')}
+function tlCheck(){let ok=0,filled=0;document.querySelectorAll('.slot').forEach(s=>{const e=s.querySelector('.ev');s.classList.remove('right','wrong');if(!e)return;filled++;if(+e.dataset.i===+s.dataset.k){ok++;s.classList.add('right')}else s.classList.add('wrong')});
+ const f=document.getElementById('tlf');
+ if(filled<EV.length)fb(f,'mid','ضع كل البطاقات في الخط الزمني أولًا.');
+ else if(ok===EV.length){fb(f,'good','ممتاز! رتّبت أحداث الهجرة إلى الحبشة ترتيبًا صحيحًا. انظر إلى الخريطة: من مكة إلى الحبشة.');document.getElementById('tlmap').classList.add('show')}
+ else fb(f,'try','رتّبت '+ok+' من '+EV.length+' في مكانها الصحيح. البطاقات الحمراء تحتاج إلى تغيير مكانها. سؤال يساعدك: ماذا حدث أولًا، الأذى أم الإذن بالهجرة؟')}
+tlReset();
+
+/* A5 puzzle */
+const PZ=[['لماذا هاجر المسلمون إلى الحبشة؟','ليعبدوا ربهم ويتخلصوا من أذى قريش. والدرس: يجوز للمسلم أن يفر بدينه إلى مكان آمن.'],
+ ['لماذا رفض النجاشي أن يرد المهاجرين إلى قريش؟','لأنه رأى من المسلمين الأعمال الحميدة والأخلاق الحسنة.'],
+ ['ماذا نتعلم من موقف النجاشي؟','الأخلاق الحميدة ترغّب الناس في الإسلام، ونقتدي بالرسول ﷺ والصحابة في الأخلاق الحسنة واحترام الآخرين وحسن المعاملة مع المسلمين وغيرهم.']];
+document.getElementById('pz').innerHTML=PZ.map((p,i)=>'<div class="panel" style="background:#FBF8F2;margin-top:18px"><h3 style="margin:0 0 8px">سؤال الملف '+'١٢٣'[i]+': '+p[0]+'</h3><textarea placeholder="اكتب أو قل إجابتك أولًا..." aria-label="إجابتي"></textarea><button class="btn gold" onclick="tog(\'r'+i+'\')">اكشف ما في الكتاب</button><div class="reveal" id="r'+i+'"><b>من الكتاب (ص 59–60):</b> '+p[1]+'</div></div>').join('');
+(function(){var t=window.START||location.hash.slice(1);if(t&&document.getElementById(t))go(t);})();
+</script>
+</body>
+</html>
