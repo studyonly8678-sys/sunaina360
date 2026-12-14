@@ -3,170 +3,380 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>المسار الثاني: تجربة الظل</title>
+<title>المسار الثاني: مختبر الظل</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;min-height:100%;background:#0b1034;color:#fff;font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic","Noto Sans Arabic",Arial,sans-serif}
-#app{max-width:760px;margin:0 auto;padding:10px 12px 24px}
-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
-h1{font-size:21px;margin:0}
-#stars{font-size:22px;background:#ffffff18;border-radius:20px;padding:4px 14px;border:2px solid #ffc933}
-.stage{position:relative;border-radius:22px;overflow:hidden;border:3px solid #ffffff40;box-shadow:0 6px 20px #0008}
-svg{display:block;width:100%;height:auto}
-.panel{background:linear-gradient(180deg,#1c2260,#10164a);border:1px solid #ffffff2a;border-right:5px solid #ffc933;border-radius:16px;padding:10px 14px;margin:10px 0}
-.panel p{font-size:19px;line-height:1.9;margin:6px 0}
+html,body{margin:0;min-height:100%;background:radial-gradient(circle at 50% 0%,#232a7a,#070a28 70%) fixed;color:#fff;font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic","Noto Sans Arabic",Arial,sans-serif;user-select:none}
+#app{max-width:820px;margin:0 auto;padding:8px 10px 26px}
+#top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+#track{display:flex;gap:6px;background:#0b1034aa;border:1px solid #ffffff30;border-radius:24px;padding:4px 8px}
+.st{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;background:#ffffff14;border:2px solid #ffffff40;position:relative;filter:grayscale(.8);opacity:.7}
+.st.next{filter:none;opacity:1;border-color:#ffc933;animation:pulse 1.4s infinite}
+.st.done{filter:none;opacity:1;background:radial-gradient(circle at 35% 30%,#ffe27a,#ff9f00);border-color:#fff}
+.st.done::after{content:"✓";position:absolute;bottom:-4px;left:-4px;width:16px;height:16px;border-radius:50%;background:#1faa59;font-size:11px;display:flex;align-items:center;justify-content:center;border:1px solid #fff}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 #ffc93399}50%{box-shadow:0 0 0 9px #ffc93300}}
+#tools{display:flex;gap:6px;align-items:center}
+#stars{background:#0b1034cc;border:2px solid #ffc933;border-radius:20px;padding:4px 12px;font-size:18px;font-weight:700}
+.tb{width:40px;height:40px;border-radius:50%;border:2px solid #ffffff70;background:#1b2270cc;color:#fff;font-size:19px;cursor:pointer;font-family:inherit}
+#guide{display:flex;align-items:flex-start;gap:6px;direction:ltr;margin:4px 0 8px;min-height:70px}
+#guide .robot{width:62px;flex:none;filter:drop-shadow(0 4px 10px #0009)}
+#guide.talk .robot{animation:bob .45s infinite alternate}
+@keyframes bob{to{transform:translateY(-5px) rotate(-3deg)}}
+.robot .eyes{transform-origin:60px 54px;animation:blink 4s infinite}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.robot .ant{animation:glow 1.2s infinite alternate}
+@keyframes glow{to{fill:#fff3b0}}
+#bubble{direction:rtl;background:#fff;color:#10164a;border-radius:18px;padding:9px 13px;font-size:17px;font-weight:700;line-height:1.7;flex:1;margin-top:6px;position:relative;box-shadow:0 4px 14px #0008}
+#bubble::before{content:"";position:absolute;left:-8px;top:16px;border:8px solid transparent;border-right-color:#fff;border-left:0}
+.stage{position:relative;border-radius:22px;overflow:hidden;border:3px solid #ffffff50;box-shadow:0 8px 24px #000a;touch-action:none}
+svg#sc{display:block;width:100%;height:auto}
+#sun{cursor:grab}
+#handle{cursor:ew-resize}
+.rays{transform-origin:0 0;animation:spin 14s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.panel{background:linear-gradient(180deg,rgba(28,34,96,.95),rgba(10,14,48,.98));border:1px solid #ffffff2a;border-right:5px solid #ffc933;border-radius:18px;padding:12px 14px;margin:10px 0}
+.panel h2{font-size:22px;margin:4px 0 8px;line-height:1.6}
+.panel p{font-size:18.5px;line-height:1.9;margin:6px 0}
 .row{display:flex;gap:8px;flex-wrap:wrap}
-.btn{flex:1;min-width:110px;padding:13px 8px;border:0;border-radius:16px;background:linear-gradient(180deg,#ffd44d,#ff9f00);box-shadow:0 4px 0 #b36b00;color:#2a1d00;font-size:18px;font-weight:700;cursor:pointer;font-family:inherit}
-.btn.alt{background:linear-gradient(180deg,#5fd0ff,#2a8fe0);box-shadow:0 4px 0 #1a5f9a;color:#031a30}
-.btn:disabled{opacity:.45;box-shadow:none}
-input[type=range]{width:100%;height:36px;accent-color:#ffc933}
-table{width:100%;border-collapse:collapse;font-size:19px;text-align:center}
-th,td{border:1px solid #ffffff40;padding:8px}
-th{background:#2a3590}
-td.empty{color:#9aa4ff}
+.btn{flex:1;min-width:120px;display:block;width:100%;margin:6px 0;padding:14px 10px;border:0;border-radius:16px;background:linear-gradient(180deg,#ffd44d,#ff9f00);box-shadow:0 4px 0 #b36b00;color:#2a1d00;font-size:19px;font-weight:700;cursor:pointer;font-family:inherit}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #b36b00}
+.btn.act{background:linear-gradient(180deg,#7ee8ff,#2aa8e0);box-shadow:0 4px 0 #156a94;color:#03203a}
+.btn.ghost{background:transparent;color:#cfd6ff;border:2px solid #ffffff40;box-shadow:none}
+.btn:disabled{opacity:.4;box-shadow:none}
+table{width:100%;border-collapse:separate;border-spacing:0 6px;font-size:19px;text-align:center}
+th{color:#ffc933;font-size:16px}
+td{background:#ffffff12;padding:10px}
+td:first-child{border-radius:0 12px 12px 0}td:last-child{border-radius:12px 0 0 12px}
+tr.cur td{background:#ffc93333;outline:2px solid #ffc933}
+tr.ok td{background:#1faa5933}
 .opts{display:grid;gap:10px;margin:10px 0}
 .opt{padding:15px;border-radius:16px;border:2px solid #8f9bff;background:linear-gradient(180deg,#2a3590,#1b2270);box-shadow:0 3px 0 #0d1245;color:#fff;font-size:19px;cursor:pointer;font-family:inherit;text-align:right}
-.good{background:#12683a;border-radius:14px;padding:12px 14px;font-size:22px;font-weight:700;margin:6px 0}
+.opt.wrong{border-color:#ff6b5a;background:#5a1d24;opacity:.65;animation:shake .4s}
+.opt.right{border-color:#5ee08a;background:#145a35}
+@keyframes shake{25%{transform:translateX(8px)}75%{transform:translateX(-8px)}}
 .hint{background:#5a3a00;border:2px solid #ffb400;border-radius:12px;padding:10px 14px;margin:8px 0;font-size:18px;line-height:1.8}
+.good{background:linear-gradient(90deg,#12683a,#1faa59);border-radius:14px;padding:12px 14px;font-size:21px;font-weight:700;margin:6px 0;text-align:center}
 .tag{display:inline-block;background:#ffb400;color:#2a1d00;font-weight:700;border-radius:14px;padding:3px 12px;font-size:14px}
-h2{font-size:22px;margin:6px 0;line-height:1.6}
-.hide{display:none}
-@keyframes pop{0%{transform:scale(.3);opacity:0}60%{transform:scale(1.3)}100%{transform:scale(1);opacity:1}}
+.timer{height:12px;border-radius:8px;background:#ffffff22;overflow:hidden;margin:8px 0}
+.timer i{display:block;height:100%;background:linear-gradient(90deg,#ff6b5a,#ffc933,#5ee08a);width:100%;transition:width .1s linear}
+.score{font-size:20px;font-weight:700;color:#ffc933}
+#live{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:#0b1034e6;border:2px solid #5fd0ff;border-radius:20px;padding:5px 14px;font-size:17px;font-weight:700;white-space:nowrap;pointer-events:none}
+#live:empty{display:none}
+#intro{position:fixed;inset:0;z-index:25;background:radial-gradient(circle at 50% 30%,#2a2380,#070a28 70%);display:flex;align-items:center;justify-content:center;padding:18px;transition:opacity .6s}
+#intro .box{max-width:520px;text-align:center;width:100%}
+#intro .robot{width:120px;animation:bob 1s infinite alternate}
+#intro h1{font-size:27px;line-height:1.6;margin:6px 0;color:#ffc933}
+#intro p{font-size:19px;line-height:1.9;margin:8px 0}
+#name{width:100%;padding:14px;border-radius:16px;border:2px solid #8f9bff;background:#10164a;color:#fff;font-size:20px;text-align:center;font-family:inherit;margin:8px 0}
+#cert{position:fixed;inset:0;z-index:35;display:none;align-items:center;justify-content:center;background:#000b;padding:14px}
+#cert .paper{background:linear-gradient(180deg,#fffaf0,#fff1d1);color:#1b1b3a;border-radius:18px;padding:22px 20px;max-width:560px;width:100%;text-align:center;border:6px double #c9962b;box-shadow:0 0 0 6px #fffaf0,0 0 0 9px #c9962b,0 20px 50px #000}
+#cert h1{color:#a06a00;font-size:28px;margin:4px 0}
+#cert .nm{font-size:30px;font-weight:900;color:#1b2270;border-bottom:2px dashed #c9962b;display:inline-block;padding:0 16px;margin:6px 0}
+#cert p{font-size:18px;line-height:1.9;margin:6px 0}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40}
 .pop{animation:pop .5s}
+@keyframes pop{0%{transform:scale(.3)}60%{transform:scale(1.3)}100%{transform:scale(1)}}
+.hide{display:none!important}
 </style>
 </head>
 <body>
 <div id="app">
-<header><h1>المسار الثاني: تجربة الظل</h1><div id="stars">⭐ ٠ / ٣</div></header>
-
-<div id="exp">
+  <div id="top">
+    <div id="track"></div>
+    <div id="tools"><div id="stars">⭐ ٠</div><button class="tb" id="snd" aria-label="الصوت">🔊</button></div>
+  </div>
+  <div id="guide"><svg class="robot" viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg"><line x1="60" y1="10" x2="60" y2="26" stroke="#cfd6ff" stroke-width="4"/><circle class="ant" cx="60" cy="9" r="7" fill="#ffc933"/><rect x="10" y="44" width="12" height="22" rx="6" fill="#ffc933"/><rect x="98" y="44" width="12" height="22" rx="6" fill="#ffc933"/><rect x="18" y="24" width="84" height="64" rx="26" fill="#e9eeff" stroke="#1b2270" stroke-width="4"/><rect x="29" y="35" width="62" height="40" rx="17" fill="#10164a"/><g class="eyes"><ellipse cx="47" cy="53" rx="7" ry="8.5" fill="#5fe0ff"/><ellipse cx="73" cy="53" rx="7" ry="8.5" fill="#5fe0ff"/><circle cx="49" cy="50" r="2.3" fill="#fff"/><circle cx="75" cy="50" r="2.3" fill="#fff"/></g><path d="M49 65 Q60 73 71 65" stroke="#5fe0ff" stroke-width="3.5" fill="none" stroke-linecap="round"/><rect x="33" y="92" width="54" height="40" rx="15" fill="#2c5fd8" stroke="#1b2270" stroke-width="4"/><circle cx="60" cy="111" r="9" fill="#ffc933"/><path d="M56 111 l3 3 l6 -7" stroke="#10164a" stroke-width="2.5" fill="none"/></svg>
+<div id="bubble"></div></div>
   <div class="stage">
-    <svg id="sc" viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg">
+    <svg id="sc" viewBox="0 0 800 450" xmlns="http://www.w3.org/2000/svg">
       <defs>
-        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop id="s1" offset="0" stop-color="#4aa3ff"/><stop id="s2" offset="1" stop-color="#bfe6ff"/></linearGradient>
-        <radialGradient id="sg"><stop offset="0" stop-color="#fff6b0"/><stop offset="1" stop-color="#ffb400" stop-opacity="0"/></radialGradient>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop id="s1" offset="0" stop-color="#4aa3ff"/><stop id="s2" offset="1" stop-color="#cdeeff"/></linearGradient>
+        <radialGradient id="sg"><stop offset="0" stop-color="#fff6b0" stop-opacity=".95"/><stop offset=".45" stop-color="#ffd24a" stop-opacity=".45"/><stop offset="1" stop-color="#ffb400" stop-opacity="0"/></radialGradient>
+        <linearGradient id="sand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1d9a0"/><stop offset="1" stop-color="#d9b874"/></linearGradient>
+        <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f8fd0"/><stop offset="1" stop-color="#5fc0e8"/></linearGradient>
+        <linearGradient id="trunk" x1="0" x2="1"><stop offset="0" stop-color="#8a5a2b"/><stop offset="1" stop-color="#b07a40"/></linearGradient>
       </defs>
-      <rect width="800" height="420" fill="url(#sky)"/>
-      <g id="sunG"><circle r="70" fill="url(#sg)"/><circle r="26" fill="#ffd633"/></g>
-      <rect y="300" width="800" height="120" fill="#7fbf5a"/>
-      <rect y="300" width="800" height="120" fill="#d9c28a" opacity=".0"/>
-      <!-- المسطرة -->
-      <g id="ruler"></g>
-      <!-- الظل -->
-      <polygon id="shadow" fill="#000" opacity=".38"/>
-      <!-- الشجرة -->
-      <g id="tree">
-        <rect x="396" y="205" width="16" height="95" rx="4" fill="#8a5a2b"/>
-        <circle cx="404" cy="185" r="42" fill="#2f9e44"/><circle cx="378" cy="205" r="28" fill="#37b24d"/><circle cx="430" cy="205" r="28" fill="#37b24d"/>
+      <rect width="800" height="450" fill="url(#sky)"/>
+      <path id="arc" fill="none" stroke="#ffffff70" stroke-width="3" stroke-dasharray="6 10"/>
+      <g id="zones"></g>
+      <g id="clouds" opacity=".9"></g>
+      <g id="sun"><circle r="80" fill="url(#sg)"/><g class="rays" id="rays"></g><circle r="30" fill="#ffd633" stroke="#ffb400" stroke-width="4"/><circle cx="-9" cy="-5" r="3.5" fill="#7a4a00"/><circle cx="9" cy="-5" r="3.5" fill="#7a4a00"/><path d="M-10 7 Q0 15 10 7" stroke="#7a4a00" stroke-width="3" fill="none" stroke-linecap="round"/></g>
+      <g id="cover" opacity="0"><ellipse cx="400" cy="120" rx="330" ry="80" fill="#e9eef7"/><ellipse cx="250" cy="95" rx="130" ry="65" fill="#f4f7fc"/><ellipse cx="530" cy="100" rx="150" ry="70" fill="#f4f7fc"/><text x="400" y="132" text-anchor="middle" font-size="30" font-weight="700" fill="#4a5590">الشمس مختبئة! ☁️</text></g>
+      <rect y="282" width="800" height="22" fill="url(#sea)"/>
+      <path d="M0 300 Q200 292 400 300 T800 300 V450 H0Z" fill="url(#sand)"/>
+      <g id="dots"></g>
+      <g id="shadowG"><path id="shadow" fill="#3a2a10" opacity=".5"/></g>
+      <g id="palm">
+        <path d="M393 335 Q386 260 404 190 L414 190 Q400 262 409 335 Z" fill="url(#trunk)"/>
+        <g stroke="#7a4a1a" stroke-width="2" opacity=".5"><line x1="390" y1="310" x2="408" y2="306"/><line x1="389" y1="285" x2="406" y2="281"/><line x1="391" y1="260" x2="407" y2="256"/><line x1="395" y1="235" x2="410" y2="231"/><line x1="400" y1="210" x2="413" y2="207"/></g>
+        <g fill="#2f9e44"><path d="M409 192 Q360 160 318 196 Q362 178 409 196Z"/><path d="M409 192 Q460 158 502 194 Q456 176 409 196Z"/><path d="M409 190 Q392 140 346 140 Q388 158 407 194Z"/><path d="M409 190 Q428 140 474 142 Q432 158 411 194Z"/><path d="M409 190 Q410 150 400 128 Q420 150 413 192Z"/></g>
+        <g fill="#8a4a10"><circle cx="402" cy="200" r="6"/><circle cx="414" cy="202" r="6"/><circle cx="408" cy="208" r="6"/></g>
       </g>
-      <text id="lenTxt" x="400" y="395" text-anchor="middle" font-size="26" fill="#10164a" font-weight="700"></text>
+      <g id="ruler"></g>
+      <g id="handle" class="hide"><line id="hl" y1="300" y2="392" stroke="#ff3b6b" stroke-width="3" stroke-dasharray="5 4"/><path id="ht" fill="#ff3b6b" stroke="#fff" stroke-width="2"/><rect id="hbox" y="400" width="96" height="34" rx="17" fill="#ff3b6b" stroke="#fff" stroke-width="2"/><text id="htx" y="424" text-anchor="middle" font-size="20" font-weight="700" fill="#fff"></text></g>
     </svg>
+    <div id="live"></div>
   </div>
-
-  <div class="panel">
-    <p id="instr">حرّك الشمس بالمنزلق لترى ما يحدث للظل. ثم اضغط «قِس الظل» لتسجّل طوله في الجدول.</p>
-    <input id="t" dir="ltr" type="range" min="0" max="100" value="12" aria-label="موضع الشمس">
-    <div class="row" style="margin-top:6px">
-      <button class="btn alt" data-go="12">صباحًا</button>
-      <button class="btn alt" data-go="50">ظهرًا</button>
-      <button class="btn alt" data-go="88">عصرًا</button>
-    </div>
-    <div class="row" style="margin-top:8px"><button class="btn" id="meas">📏 قِس الظل</button></div>
-  </div>
-
-  <div class="panel">
-    <table>
-      <tr><th>الوقت</th><th>طول الظل</th></tr>
-      <tr><td>صباحًا</td><td id="r0" class="empty">؟</td></tr>
-      <tr><td>ظهرًا</td><td id="r1" class="empty">؟</td></tr>
-      <tr><td>عصرًا</td><td id="r2" class="empty">؟</td></tr>
-    </table>
-    <button class="btn" id="toQ" style="margin-top:10px" disabled>انتقل إلى الأسئلة</button>
-  </div>
+  <div class="panel" id="panel"></div>
 </div>
+<div id="intro"><div class="box">
+  <svg class="robot" viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg"><line x1="60" y1="10" x2="60" y2="26" stroke="#cfd6ff" stroke-width="4"/><circle class="ant" cx="60" cy="9" r="7" fill="#ffc933"/><rect x="10" y="44" width="12" height="22" rx="6" fill="#ffc933"/><rect x="98" y="44" width="12" height="22" rx="6" fill="#ffc933"/><rect x="18" y="24" width="84" height="64" rx="26" fill="#e9eeff" stroke="#1b2270" stroke-width="4"/><rect x="29" y="35" width="62" height="40" rx="17" fill="#10164a"/><g class="eyes"><ellipse cx="47" cy="53" rx="7" ry="8.5" fill="#5fe0ff"/><ellipse cx="73" cy="53" rx="7" ry="8.5" fill="#5fe0ff"/><circle cx="49" cy="50" r="2.3" fill="#fff"/><circle cx="75" cy="50" r="2.3" fill="#fff"/></g><path d="M49 65 Q60 73 71 65" stroke="#5fe0ff" stroke-width="3.5" fill="none" stroke-linecap="round"/><rect x="33" y="92" width="54" height="40" rx="15" fill="#2c5fd8" stroke="#1b2270" stroke-width="4"/><circle cx="60" cy="111" r="9" fill="#ffc933"/><path d="M56 111 l3 3 l6 -7" stroke="#10164a" stroke-width="2.5" fill="none"/></svg>
 
-<div id="quiz" class="hide"></div>
-</div>
+  <h1>مختبر الظل</h1>
+  <p>أهلًا! أنا «نجم». اليوم سنصبح علماء نراقب الشمس وظل النخلة، ونقيس ونستنتج ونلعب!</p>
+  <input id="name" maxlength="20" placeholder="اكتب اسمك يا عالم" autocomplete="off">
+  <button class="btn" id="start">ابدأ التجربة 🔬</button>
+</div></div>
+<div id="cert"><div class="paper">
+  <div style="font-size:56px">🏅</div>
+  <h1>شهادة عالم الظل</h1>
+  <p>يشهد مختبر الظل بأن العالم الصغير</p>
+  <div class="nm" id="cName"></div>
+  <p>أتمّ التجربة والقياس والتحدي في المسار الثاني بنجاح</p>
+  <p id="cScore"></p>
+  <p id="cMsg" style="font-weight:700"></p>
+  <button class="btn" onclick="location.reload()">أعيد التجربة 🔁</button>
+</div></div>
+<canvas id="fx"></canvas>
+<script>(() => {
+const AR = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const NS = 'http://www.w3.org/2000/svg';
+const FAST = location.hash === '#fast';
 
-<script>
-const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
-const $=id=>document.getElementById(id);
-// طول الظل (سم) بحسب موضع الشمس: قياسات التجربة
-const PTS=[[0,120],[12,90],[50,35],[88,70],[100,100]];
-function len(t){for(let i=0;i<PTS.length-1;i++){const[a,x]=PTS[i],[b,y]=PTS[i+1];if(t<=b)return x+(y-x)*(t-a)/(b-a);}return 100;}
-const slider=$('t');
-const NAMES=['صباحًا','ظهرًا','عصرًا'];
-const done=[null,null,null];
-function slot(t){return t<30?0:t<70?1:2;}
-function draw(){
-  const t=+slider.value, L=len(t);
-  // الشمس
-  const x=60+680*(t/100), y=280-230*Math.sin(Math.PI*t/100);
-  $('sunG').setAttribute('transform',`translate(${x},${y})`);
-  const k=Math.sin(Math.PI*t/100);
-  $('s1').setAttribute('stop-color',k<.45?'#ff9a5a':'#4aa3ff');
-  $('s2').setAttribute('stop-color',k<.45?'#ffe0b0':'#bfe6ff');
-  // الظل: من قاعدة الشجرة عكس اتجاه الشمس (الشمس يسارًا -> الظل يمينًا)
-  const px=404, base=300, dir=t<50?1:-1, w=dir*(L*2.6);
-  const tipx=px+w;
-  $('shadow').setAttribute('points',`${px-10},${base} ${px+10},${base} ${tipx+dir*0},${base+22} ${tipx-dir*10},${base+14}`);
-  // المسطرة
-  const rg=$('ruler'); rg.innerHTML='';
-  const x0=px, x1=tipx, a=Math.min(x0,x1), b=Math.max(x0,x1);
-  rg.innerHTML=`<rect x="${a}" y="326" width="${b-a}" height="18" fill="#ffd633" stroke="#8a6a00"/>`+
-    Array.from({length:Math.floor((b-a)/26)+1},(_,i)=>`<line x1="${a+i*26}" x2="${a+i*26}" y1="326" y2="${i%2?334:339}" stroke="#4a3a00" stroke-width="2"/>`).join('');
-  $('lenTxt').textContent='';
-  $('meas').dataset.l=Math.round(L);
+/* ===== الأصوات ===== */
+let AC = null, soundOn = true;
+function ac() { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); return AC; }
+function tone(f, t0, dur, type = 'sine', vol = 0.14) {
+  if (!soundOn) return; const c = ac(); const o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.value = f; const n = c.currentTime + t0;
+  g.gain.setValueAtTime(0.0001, n); g.gain.exponentialRampToValueAtTime(vol, n + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, n + dur); o.connect(g).connect(c.destination); o.start(n); o.stop(n + dur + 0.05);
 }
-slider.oninput=draw;
-document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{slider.value=b.dataset.go;draw();});
-function starsUpdate(){const n=done.filter(v=>v!==null).length;$('stars').textContent=`⭐ ${AR(n)} / ٣`;return n;}
-$('meas').onclick=()=>{
-  const t=+slider.value,s=slot(t),L=Math.round(len(t));
-  // القياس مقبول فقط قرب أحد الأوقات الثلاثة
-  const near=[12,50,88].some(v=>Math.abs(v-t)<=14);
-  if(!near){$('instr').innerHTML='<b>اقترب من وقت واضح:</b> اضغط «صباحًا» أو «ظهرًا» أو «عصرًا» ثم قِس الظل.';return;}
-  const first=done[s]===null;
-  done[s]=L;
-  const c=$('r'+s); c.textContent=AR(L)+' سم'; c.className='';
-  $('lenTxt').textContent='طول الظل: '+AR(L)+' سم';
-  if(first){const n=starsUpdate();$('stars').classList.remove('pop');void $('stars').offsetWidth;$('stars').classList.add('pop');
-    $('instr').innerHTML=n<3?`أحسنت! حصلت على نجمة ⭐ قِس في بقية الأوقات.`:`رائع! جمعت النجوم الثلاث ⭐⭐⭐ قارن بين الأرقام في الجدول ثم انتقل إلى الأسئلة.`;
-    if(n===3)$('toQ').disabled=false;}
+const SFX = {
+  click() { tone(880, 0, 0.08, 'triangle', 0.07); },
+  good() { [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.09, 0.4, 'triangle', 0.12)); },
+  bad() { tone(330, 0, 0.18, 'sine', 0.12); tone(247, 0.15, 0.3, 'sine', 0.12); },
+  snap() { tone(660, 0, 0.12, 'triangle', 0.1); tone(990, 0.08, 0.15, 'triangle', 0.08); },
+  tick() { tone(1200, 0, 0.04, 'square', 0.03); },
+  win() { [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => tone(f, i * 0.12, 0.45, 'triangle', 0.12)); }
 };
-draw();
+$('snd').onclick = () => { soundOn = !soundOn; $('snd').textContent = soundOn ? '🔊' : '🔇'; };
 
-/* ===== الأسئلة ===== */
-const Q=[
- {q:'في أي وقت كان الظل أقصر؟',o:['صباحًا','ظهرًا','عصرًا'],ok:1,h:'انظر إلى الجدول: أي رقم هو الأصغر؟'},
- {q:'لماذا يتغير طول الظل خلال النهار؟',o:['لأن الشجرة تكبر وتصغر','لأن موضع الشمس في السماء يتغير','لأن الأرض لا تدور'],ok:1,h:'لاحظ ما حدث للشمس عندما حرّكتها بالمنزلق.'},
- {q:'ما الأداة التي استخدمناها لقياس طول الظل؟',o:['المسطرة','الميزان','المقراب'],ok:0,h:'هي أداة عليها أرقام وخطوط صغيرة لقياس الطول.'},
- {q:'من الجدول: طول الظل صباحًا ٩٠ سم وظهرًا ٣٥ سم. ماذا نستنتج؟',o:['الظل يقصر كلما ارتفعت الشمس','الظل يطول كلما ارتفعت الشمس','الظل لا يتغير'],ok:0,h:'قارن: الشمس ظهرًا أعلى أم أقل منها صباحًا؟ وكيف أصبح الظل؟'}
+/* ===== المرشد ===== */
+const guide = $('guide'), bubble = $('bubble'); let typeT = null;
+function speak(text) {
+  clearInterval(typeT); bubble.textContent = ''; guide.classList.add('talk'); const ch = [...text]; let i = 0;
+  typeT = setInterval(() => { bubble.textContent += ch.slice(i, i + 2).join(''); i += 2; if (i % 6 === 0) tone(600 + Math.random() * 300, 0, 0.03, 'sine', 0.02); if (i >= ch.length) { clearInterval(typeT); guide.classList.remove('talk'); } }, 26);
+}
+
+/* ===== المشهد ===== */
+// مواضع الأوقات الثلاثة على مسار الشمس، وأطوال الظل (قياسات التجربة بالسنتيمتر)
+const ZONES = [{ t: 0.18, n: 'صباحًا', ic: '🌅' }, { t: 0.5, n: 'ظهرًا', ic: '☀️' }, { t: 0.82, n: 'عصرًا', ic: '🌇' }];
+const PTS = [[0, 140], [0.18, 90], [0.5, 35], [0.82, 70], [1, 130]];
+const L = t => { for (let i = 0; i < PTS.length - 1; i++) { const [a, x] = PTS[i], [b, y] = PTS[i + 1]; if (t <= b) return x + (y - x) * (t - a) / (b - a); } return 130; };
+const SC = 2.6, TX = 404, GY = 335; // بكسل لكل سم، موضع قاعدة النخلة
+const sunXY = t => [70 + 660 * t, 290 - 215 * Math.sin(Math.PI * t)];
+let sunT = 0.08;
+// مسار الشمس والمناطق
+{
+  let d = ''; for (let i = 0; i <= 60; i++) { const [x, y] = sunXY(i / 60); d += (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1); } $('arc').setAttribute('d', d);
+  ZONES.forEach(z => { const [x, y] = sunXY(z.t); const g = document.createElementNS(NS, 'g'); g.innerHTML = `<circle cx="${x}" cy="${y}" r="42" fill="#ffffff22" stroke="#fff" stroke-width="2" stroke-dasharray="4 6"/><text x="${x}" y="${y - 52}" text-anchor="middle" font-size="22" font-weight="700" fill="#fff" stroke="#10164a" stroke-width="4" paint-order="stroke">${z.ic} ${z.n}</text>`; $('zones').appendChild(g); });
+  let r = ''; for (let i = 0; i < 12; i++) { const a = i * 30 * Math.PI / 180; r += `<line x1="${Math.cos(a) * 38}" y1="${Math.sin(a) * 38}" x2="${Math.cos(a) * 52}" y2="${Math.sin(a) * 52}" stroke="#ffc933" stroke-width="5" stroke-linecap="round"/>`; } $('rays').innerHTML = r;
+  let dd = ''; for (let i = 0; i < 70; i++) dd += `<circle cx="${Math.random() * 800}" cy="${310 + Math.random() * 140}" r="${1 + Math.random() * 2}" fill="#b8955a" opacity=".5"/>`; $('dots').innerHTML = dd;
+  // المسطرة على الأرض (من ٠ عند النخلة إلى ١٢٠ سم في الاتجاهين)
+  let rl = `<rect x="${TX - 124 * SC}" y="364" width="${248 * SC}" height="28" rx="6" fill="#ffd633" stroke="#8a6a00" stroke-width="2"/>`;
+  for (let c = -120; c <= 120; c += 5) { const x = TX + c * SC, big = c % 10 === 0; rl += `<line x1="${x}" x2="${x}" y1="364" y2="${364 + (big ? 14 : 8)}" stroke="#4a3a00" stroke-width="${big ? 2.5 : 1.5}"/>`; if (c % 20 === 0) rl += `<text x="${x}" y="390" text-anchor="middle" font-size="15" font-weight="700" fill="#4a3a00">${AR(Math.abs(c))}</text>`; }
+  $('ruler').innerHTML = rl;
+}
+// غيوم متحركة
+const clouds = [0, 1, 2].map(i => { const g = document.createElementNS(NS, 'g'); g.innerHTML = `<ellipse cx="0" cy="0" rx="46" ry="18" fill="#fff"/><ellipse cx="-22" cy="-10" rx="26" ry="18" fill="#fff"/><ellipse cx="18" cy="-14" rx="24" ry="18" fill="#fff"/>`; $('clouds').appendChild(g); return { g, x: 120 + i * 280, y: 50 + i * 26, v: 6 + i * 3 }; });
+const mix = (a, b, k) => { const pa = a.match(/\w\w/g).map(h => parseInt(h, 16)), pb = b.match(/\w\w/g).map(h => parseInt(h, 16)); return '#' + pa.map((v, i) => Math.round(v + (pb[i] - v) * k).toString(16).padStart(2, '0')).join(''); };
+let hidden = false, forcedLen = null, forcedDir = 1;
+function draw() {
+  const [x, y] = sunXY(sunT), e = Math.sin(Math.PI * sunT);
+  $('sun').setAttribute('transform', `translate(${x},${y})`);
+  const k = Math.min(1, e / 0.75);
+  $('s1').setAttribute('stop-color', hidden ? '#9fb3cf' : mix('ff8a4a', '3f97ff', k));
+  $('s2').setAttribute('stop-color', hidden ? '#dfe7f2' : mix('ffe0b0', 'cdeeff', k));
+  const len = forcedLen != null ? forcedLen : L(sunT);
+  const dir = forcedLen != null ? forcedDir : (sunT <= 0.5 ? 1 : -1);
+  const w = len * SC * dir, tip = TX + w;
+  // ظل النخلة: جذع ممتد ثم سعف عند الطرف
+  const fr = Math.max(18, Math.abs(w) * 0.28);
+  $('shadow').setAttribute('d', `M${TX - 7} ${GY} L${TX + 7} ${GY} L${tip - dir * fr * 0.6} ${GY + 14} Q${tip + dir * fr * 0.3} ${GY + 2} ${tip} ${GY + 16} Q${tip - dir * fr * 0.2} ${GY + 34} ${tip - dir * fr} ${GY + 26} L${TX - 7} ${GY + 6}Z`);
+  state.tip = tip; state.len = len;
+}
+
+/* ===== الحالة والمراحل ===== */
+const STEPS = [{ id: 'explore', ic: '🔍' }, { id: 'measure', ic: '📏' }, { id: 'challenge', ic: '🕵️' }, { id: 'quiz', ic: '❓' }];
+const state = { step: 0, visited: new Set(), rec: [null, null, null], target: 0, hx: TX + 60 * SC, stars: 0, chScore: 0, firstTry: 0 };
+let name = '';
+function track() { $('track').innerHTML = STEPS.map((s, i) => `<div class="st ${i < state.step ? 'done' : i === state.step ? 'next' : ''}">${s.ic}</div>`).join(''); }
+function star(n = 1) { state.stars += n; const s = $('stars'); s.textContent = '⭐ ' + AR(state.stars); s.classList.remove('pop'); void s.offsetWidth; s.classList.add('pop'); }
+function live(t) { $('live').textContent = t || ''; }
+const panel = $('panel');
+function bind(id, fn) { const e = $(id); if (e) e.onclick = () => { SFX.click(); fn(); }; }
+
+/* سحب الشمس */
+const svg = $('sc');
+const toSvg = (cx, cy) => { const p = svg.createSVGPoint(); p.x = cx; p.y = cy; return p.matrixTransform(svg.getScreenCTM().inverse()); };
+let drag = null;
+$('sun').addEventListener('pointerdown', e => { if (hidden || !state.sunFree) return; drag = 'sun'; svg.setPointerCapture(e.pointerId); ac(); });
+$('handle').addEventListener('pointerdown', e => { drag = 'h'; svg.setPointerCapture(e.pointerId); ac(); });
+svg.addEventListener('pointermove', e => {
+  if (!drag) return; const p = toSvg(e.clientX, e.clientY);
+  if (drag === 'sun') { sunT = Math.max(0.02, Math.min(0.98, (p.x - 70) / 660)); draw(); onSunMove(); }
+  else { state.hx = Math.max(TX - 120 * SC, Math.min(TX + 120 * SC, p.x)); drawHandle(); }
+});
+svg.addEventListener('pointerup', () => {
+  if (drag === 'sun') { const z = ZONES.find(z => Math.abs(z.t - sunT) < 0.09); if (z) { sunT = z.t; draw(); SFX.snap(); onSunMove(true); } }
+  drag = null;
+});
+const zoneOf = t => ZONES.findIndex(z => Math.abs(z.t - t) < 0.001);
+function onSunMove(snapped) {
+  const zi = zoneOf(sunT);
+  if (state.step === 0) {
+    live(state.len > 80 ? 'ظل طويل جدًا 📏📏📏' : state.len > 55 ? 'ظل طويل 📏📏' : 'ظل قصير 📏');
+    if (snapped && zi >= 0 && !state.visited.has(zi)) {
+      state.visited.add(zi); star();
+      speak(zi === 1 ? 'الشمس الآن عالية في السماء... انظر كم قصُر الظل!' : zi === 0 ? 'الشمس منخفضة في الصباح، والظل طويل!' : 'في العصر بدأت الشمس تنخفض، فطال الظل من جديد!');
+      exploreUI();
+    }
+  }
+  if (state.step === 1) measureUI();
+}
+function drawHandle() {
+  const x = state.hx, d = Math.round(Math.abs(x - TX) / SC / 5) * 5;
+  $('hl').setAttribute('x1', x); $('hl').setAttribute('x2', x);
+  $('ht').setAttribute('d', `M${x} 362 l-11 -16 h22 z`);
+  $('hbox').setAttribute('x', x - 48); $('htx').setAttribute('x', x); $('htx').textContent = AR(d) + ' سم';
+  state.read = d;
+}
+
+/* ===== المرحلة ١: الاستكشاف ===== */
+function exploreUI() {
+  const n = state.visited.size;
+  panel.innerHTML = `<span class="tag">🔍 الخطوة ١: أستكشف</span><h2>اسحب الشمس في السماء وراقب ظل النخلة</h2>
+    <p>ضع الشمس في كل دائرة من الدوائر الثلاث: الصباح، والظهر، والعصر. ماذا يحدث للظل؟</p>
+    <p class="score">زرت ${AR(n)} من ${AR(3)} أوقات ${'⭐'.repeat(n)}</p>
+    <button class="btn" id="nx" ${n < 3 ? 'disabled' : ''}>انتقل إلى القياس 📏</button>`;
+  bind('nx', startMeasure);
+  if (n === 3) speak('رائع! لاحظت أن طول الظل يتغير مع حركة الشمس. هيا نقيسه بدقة!');
+}
+
+/* ===== المرحلة ٢: القياس ===== */
+function startMeasure() { state.step = 1; track(); $('handle').classList.remove('hide'); state.target = 0; sunT = 0.3; draw(); drawHandle(); live(''); measureUI(); speak('ضع الشمس في وقت الصباح، ثم اسحب العلامة الحمراء إلى نهاية الظل، واضغط «سجّل القياس».'); }
+function measureUI(msg) {
+  const zi = zoneOf(sunT), tg = state.target;
+  panel.innerHTML = `<span class="tag">📏 الخطوة ٢: أقيس وأسجّل</span>
+    <h2>${tg < 3 ? `المهمة: قِس الظل ${ZONES[tg].ic} ${ZONES[tg].n}` : 'اكتمل الجدول!'}</h2>
+    ${tg < 3 ? `<p>١) اسحب الشمس إلى دائرة «${ZONES[tg].n}». ${zi === tg ? '✅' : ''}<br>٢) اسحب العلامة الحمراء على المسطرة إلى نهاية الظل.</p>` : ''}
+    ${msg ? `<div class="hint">${msg}</div>` : ''}
+    <table><tr><th>الوقت</th><th>طول الظل</th></tr>${ZONES.map((z, i) => `<tr class="${state.rec[i] != null ? 'ok' : i === tg ? 'cur' : ''}"><td>${z.ic} ${z.n}</td><td>${state.rec[i] != null ? AR(state.rec[i]) + ' سم ✓' : '؟'}</td></tr>`).join('')}</table>
+    ${tg < 3 ? `<button class="btn act" id="rec" ${zi === tg ? '' : 'disabled'}>✍️ سجّل القياس</button>` : '<button class="btn" id="nx">انتقل إلى التحدي 🕵️</button>'}`;
+  bind('rec', record); bind('nx', startChallenge);
+}
+function record() {
+  const tg = state.target, real = Math.round(L(sunT));
+  if (Math.abs(state.read - real) <= 5) {
+    state.rec[tg] = real; star(); SFX.good(); state.target++;
+    speak(state.target < 3 ? `قياس دقيق! سجّلنا ${AR(real)} سم. الآن ضع الشمس في وقت «${ZONES[state.target].n}».` : 'ممتاز! اكتمل جدولك. قارن الأرقام: متى كان الظل أقصر؟');
+    measureUI();
+  } else {
+    SFX.bad(); const dirTxt = state.read < real ? 'أبعد قليلًا عن النخلة' : 'أقرب قليلًا إلى النخلة';
+    speak('اقتربت! انظر جيدًا أين ينتهي الظل.'); measureUI(`العلامة ليست عند نهاية الظل بالضبط. حرّكها ${dirTxt}.`);
+  }
+}
+
+/* ===== المرحلة ٣: التحدي ===== */
+let rounds = [], ri = 0, timer = null, tLeft = 0;
+function startChallenge() {
+  state.step = 2; track(); state.sunFree = false; $('handle').classList.add('hide');
+  rounds = [0, 1, 2].sort(() => Math.random() - 0.5); ri = 0; state.chScore = 0;
+  panel.innerHTML = `<span class="tag">🕵️ الخطوة ٣: تحدي المحقق</span><h2>اختفت الشمس خلف الغيوم!</h2>
+    <p>سأُظهر لك ظل النخلة فقط. استخدم جدولك لتعرف: في أي وقت هذا الظل؟ أجب بسرعة لتجمع نقاطًا أكثر!</p>
+    <table><tr><th>الوقت</th><th>طول الظل</th></tr>${ZONES.map((z, i) => `<tr class="ok"><td>${z.ic} ${z.n}</td><td>${AR(state.rec[i])} سم</td></tr>`).join('')}</table>
+    <button class="btn" id="go">ابدأ التحدي ⏱</button>`;
+  bind('go', round);
+  speak('أنت الآن محقق! الشمس مختبئة، والظل وحده هو الدليل.');
+}
+function round() {
+  hidden = true; $('cover').setAttribute('opacity', 1); $('sun').setAttribute('opacity', 0);
+  const zi = rounds[ri]; forcedLen = state.rec[zi]; forcedDir = Math.random() < 0.5 ? 1 : -1; draw();
+  live('طول هذا الظل: ' + AR(forcedLen) + ' سم');
+  tLeft = 15; const T = 15;
+  panel.innerHTML = `<span class="tag">🕵️ اللغز ${AR(ri + 1)} من ${AR(3)}</span><h2>في أي وقت يكون الظل بهذا الطول؟</h2>
+    <div class="timer"><i id="tb"></i></div><p class="score">نقاطك: ${AR(state.chScore)}</p>
+    <div class="opts">${ZONES.map((z, i) => `<button class="opt" data-i="${i}">${z.ic} ${z.n}</button>`).join('')}</div>`;
+  body('.opt').forEach(b => b.onclick = () => answerRound(+b.dataset.i, b));
+  clearInterval(timer);
+  timer = setInterval(() => { tLeft -= 0.1; $('tb').style.width = Math.max(0, tLeft / T * 100) + '%'; if (Math.abs(tLeft - Math.round(tLeft)) < 0.05 && tLeft < 5) SFX.tick(); if (tLeft <= 0) { clearInterval(timer); answerRound(-1); } }, FAST ? 10 : 100);
+}
+const body = sel => [...panel.querySelectorAll(sel)];
+function answerRound(i, btn) {
+  clearInterval(timer); const zi = rounds[ri];
+  body('.opt').forEach(b => { b.disabled = true; if (+b.dataset.i === zi) b.classList.add('right'); });
+  if (i === zi) { const pts = 10 + Math.round(Math.max(0, tLeft)); state.chScore += pts; star(); SFX.good(); speak(`صحيح! ظل طوله ${AR(forcedLen)} سم يكون ${ZONES[zi].n}. +${AR(pts)} نقطة`); }
+  else { if (btn) btn.classList.add('wrong'); SFX.bad(); speak(`ليس تمامًا. ابحث في جدولك عن ${AR(forcedLen)} سم: إنه ${ZONES[zi].n}.`); }
+  setTimeout(() => { ri++; if (ri < 3) round(); else endChallenge(); }, FAST ? 200 : 2200);
+}
+function endChallenge() {
+  hidden = false; forcedLen = null; $('cover').setAttribute('opacity', 0); $('sun').setAttribute('opacity', 1); sunT = 0.5; draw(); live('');
+  panel.innerHTML = `<span class="tag">🕵️ نهاية التحدي</span><div class="good">جمعت ${AR(state.chScore)} نقطة! 🏆</div>
+    <p>عادت الشمس! والآن آخر خطوة: أسئلة قصيرة لنتأكد أنك أصبحت عالِم ظل.</p><button class="btn" id="nx">إلى الأسئلة ❓</button>`;
+  bind('nx', startQuiz); speak('أحسنت أيها المحقق! بقيت خطوة أخيرة.');
+}
+
+/* ===== المرحلة ٤: الأسئلة ===== */
+const Q = [
+  { q: 'في أي وقت كان الظل أقصر؟', o: ['صباحًا', 'ظهرًا', 'عصرًا'], ok: 1, h: 'انظر إلى جدولك: أي رقم هو الأصغر؟' },
+  { q: 'لماذا يتغير طول الظل خلال النهار؟', o: ['لأن النخلة تكبر وتصغر', 'لأن موضع الشمس في السماء يتغير', 'لأن الظل يتحرك وحده'], ok: 1, h: 'تذكّر ما الذي كنت تحرّكه بيدك في التجربة.' },
+  { q: 'ما الأداة التي استخدمناها لقياس طول الظل؟', o: ['المسطرة', 'الميزان', 'المقراب'], ok: 0, h: 'هي أداة عليها أرقام وخطوط صغيرة لقياس الطول.' },
+  { q: 'طول الظل صباحًا ٩٠ سم وظهرًا ٣٥ سم. ماذا نستنتج؟', o: ['الظل يقصر كلما ارتفعت الشمس', 'الظل يطول كلما ارتفعت الشمس', 'الظل لا يتغير'], ok: 0, h: 'الشمس ظهرًا أعلى أم أخفض منها صباحًا؟ وكيف أصبح الظل؟' }
 ];
-let qi=0,first=new Set(),tried=new Set();
-$('toQ').onclick=()=>{$('exp').classList.add('hide');$('quiz').classList.remove('hide');ask();window.scrollTo(0,0);};
-function ask(hint){
-  const q=Q[qi];
-  $('quiz').innerHTML=`<div class="panel"><span class="tag">السؤال ${AR(qi+1)} من ${AR(Q.length)}</span><h2>${q.q}</h2>${hint?`<div class="hint">تلميح: ${hint}</div>`:''}<div class="opts">${q.o.map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join('')}</div><button class="btn alt" id="back">أعود إلى التجربة</button></div>`;
-  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>pick(+b.dataset.i));
-  $('back').onclick=()=>{$('quiz').classList.add('hide');$('exp').classList.remove('hide');};
+let qi = 0, wrongs = [];
+function startQuiz() { state.step = 3; track(); qi = 0; wrongs = []; state.sunFree = true; ask(); speak('هيا! أربعة أسئلة فقط.'); }
+function ask() {
+  const q = Q[qi];
+  panel.innerHTML = `<span class="tag">❓ السؤال ${AR(qi + 1)} من ${AR(Q.length)}</span><h2>${q.q}</h2>
+    ${wrongs.length ? `<div class="hint">💡 تلميح: ${q.h}</div>` : ''}
+    <div class="opts">${q.o.map((o, i) => `<button class="opt ${wrongs.includes(i) ? 'wrong' : ''}" data-i="${i}" ${wrongs.includes(i) ? 'disabled' : ''}>${o}</button>`).join('')}</div>`;
+  body('.opt').forEach(b => b.onclick = () => {
+    const i = +b.dataset.i;
+    if (i === q.ok) {
+      if (!wrongs.length) state.firstTry++; star(); SFX.good();
+      const last = qi === Q.length - 1;
+      panel.innerHTML = `<div class="good">🌟 ${['أحسنت', 'رائع', 'ممتاز', 'إجابة عالِم'][qi]}${name ? ' يا ' + esc(name) : ''}!</div><p>الإجابة الصحيحة: <b>${q.o[q.ok]}</b></p><button class="btn" id="nx">${last ? 'استلم شهادتك 🏅' : 'السؤال التالي'}</button>`;
+      speak('إجابة صحيحة!'); bind('nx', () => { if (last) finish(); else { qi++; wrongs = []; ask(); } });
+    } else { wrongs.push(i); SFX.bad(); speak('حاول مرة أخرى، واقرأ التلميح.'); ask(); }
+  });
 }
-function pick(i){
-  const q=Q[qi];
-  if(i===q.ok){
-    if(!tried.has(qi))first.add(qi);
-    const last=qi===Q.length-1;
-    $('quiz').innerHTML=`<div class="panel"><div class="good">أحسنت! إجابتك صحيحة 🌟</div><p>الإجابة الصحيحة: <b>${q.o[q.ok]}</b></p><button class="btn" id="nx">${last?'أنهِ المسار':'السؤال التالي'}</button></div>`;
-    $('nx').onclick=()=>{if(last)finish();else{qi++;ask();}};
-  }else{tried.add(qi);ask(q.h);}
+function finish() {
+  state.step = 4; track();
+  $('cName').textContent = name || 'العالم الصغير';
+  $('cScore').textContent = `أجاب عن ${AR(state.firstTry)} من ${AR(4)} أسئلة من المحاولة الأولى، وجمع ${AR(state.chScore)} نقطة في التحدي ⭐ ${AR(state.stars)}`;
+  $('cMsg').textContent = state.firstTry >= 3 ? 'أنت جاهز للانتقال إلى واجهة الهدف 🎯' : 'أعد التجربة لتقوية فهمك، ثم انتقل إلى واجهة الهدف 🎯';
+  $('cert').style.display = 'flex'; SFX.win(); confetti(); speak('مبروك يا عالم الظل!');
 }
-function finish(){
-  const n=first.size;
-  $('quiz').innerHTML=`<div class="panel"><div class="good" style="text-align:center">أتممت تجربة الظل! 🎉</div>
-  <p>أجبت عن <b>${AR(n)}</b> من ${AR(Q.length)} أسئلة من المحاولة الأولى.</p>
-  <p>${n>=3?'أنت جاهز للانتقال إلى واجهة الهدف.':'يمكنك إعادة التجربة لتقوية فهمك قبل الانتقال إلى واجهة الهدف.'}</p>
-  <button class="btn alt" onclick="location.reload()">أعيد التجربة</button></div>`;
+function confetti() {
+  const c = $('fx'), x = c.getContext('2d'); c.width = innerWidth; c.height = innerHeight;
+  const P = Array.from({ length: 160 }, () => ({ x: Math.random() * c.width, y: -20 - Math.random() * c.height * 0.6, v: 2 + Math.random() * 4, a: Math.random() * 6, s: 6 + Math.random() * 8, col: ['#ffc933', '#5fe0ff', '#ff6b9a', '#5ee08a', '#fff'][Math.random() * 5 | 0] }));
+  const t0 = performance.now();
+  (function f(now) { x.clearRect(0, 0, c.width, c.height); P.forEach(p => { p.y += p.v; p.a += 0.1; p.x += Math.sin(p.a) * 1.5; x.save(); x.translate(p.x, p.y); x.rotate(p.a); x.fillStyle = p.col; x.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); x.restore(); }); if (now - t0 < 5000) requestAnimationFrame(f); else x.clearRect(0, 0, c.width, c.height); })(t0);
 }
+
+/* ===== الحلقة والبداية ===== */
+let last = performance.now();
+(function loop(now) { const dt = (now - last) / 1000; last = now; clouds.forEach(c => { c.x += c.v * dt; if (c.x > 860) c.x = -60; c.g.setAttribute('transform', `translate(${c.x},${c.y})`); }); requestAnimationFrame(loop); })(last);
+track(); draw();
+$('start').onclick = () => {
+  name = $('name').value.trim().slice(0, 20); ac(); $('intro').style.opacity = 0; setTimeout(() => $('intro').remove(), 600);
+  state.sunFree = true; exploreUI();
+  speak(`أهلًا ${name ? name + ' ' : ''}في مختبر الظل! اسحب الشمس بإصبعك في السماء، وراقب ماذا يحدث لظل النخلة.`);
+};
+$('name').addEventListener('keydown', e => { if (e.key === 'Enter') $('start').click(); });
+window.__t = { state, ZONES, L, drawHandle, get sunT() { return sunT; }, set sunT(v) { sunT = v; draw(); onSunMove(true); } };
+})();
 </script>
 </body>
 </html>
