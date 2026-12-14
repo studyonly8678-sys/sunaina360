@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>المسار الثاني: تجربة الظل</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:#0b1034;color:#fff;font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic","Noto Sans Arabic",Arial,sans-serif}
+#app{max-width:760px;margin:0 auto;padding:10px 12px 24px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+h1{font-size:21px;margin:0}
+#stars{font-size:22px;background:#ffffff18;border-radius:20px;padding:4px 14px;border:2px solid #ffc933}
+.stage{position:relative;border-radius:22px;overflow:hidden;border:3px solid #ffffff40;box-shadow:0 6px 20px #0008}
+svg{display:block;width:100%;height:auto}
+.panel{background:linear-gradient(180deg,#1c2260,#10164a);border:1px solid #ffffff2a;border-right:5px solid #ffc933;border-radius:16px;padding:10px 14px;margin:10px 0}
+.panel p{font-size:19px;line-height:1.9;margin:6px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.btn{flex:1;min-width:110px;padding:13px 8px;border:0;border-radius:16px;background:linear-gradient(180deg,#ffd44d,#ff9f00);box-shadow:0 4px 0 #b36b00;color:#2a1d00;font-size:18px;font-weight:700;cursor:pointer;font-family:inherit}
+.btn.alt{background:linear-gradient(180deg,#5fd0ff,#2a8fe0);box-shadow:0 4px 0 #1a5f9a;color:#031a30}
+.btn:disabled{opacity:.45;box-shadow:none}
+input[type=range]{width:100%;height:36px;accent-color:#ffc933}
+table{width:100%;border-collapse:collapse;font-size:19px;text-align:center}
+th,td{border:1px solid #ffffff40;padding:8px}
+th{background:#2a3590}
+td.empty{color:#9aa4ff}
+.opts{display:grid;gap:10px;margin:10px 0}
+.opt{padding:15px;border-radius:16px;border:2px solid #8f9bff;background:linear-gradient(180deg,#2a3590,#1b2270);box-shadow:0 3px 0 #0d1245;color:#fff;font-size:19px;cursor:pointer;font-family:inherit;text-align:right}
+.good{background:#12683a;border-radius:14px;padding:12px 14px;font-size:22px;font-weight:700;margin:6px 0}
+.hint{background:#5a3a00;border:2px solid #ffb400;border-radius:12px;padding:10px 14px;margin:8px 0;font-size:18px;line-height:1.8}
+.tag{display:inline-block;background:#ffb400;color:#2a1d00;font-weight:700;border-radius:14px;padding:3px 12px;font-size:14px}
+h2{font-size:22px;margin:6px 0;line-height:1.6}
+.hide{display:none}
+@keyframes pop{0%{transform:scale(.3);opacity:0}60%{transform:scale(1.3)}100%{transform:scale(1);opacity:1}}
+.pop{animation:pop .5s}
+</style>
+</head>
+<body>
+<div id="app">
+<header><h1>المسار الثاني: تجربة الظل</h1><div id="stars">⭐ ٠ / ٣</div></header>
+
+<div id="exp">
+  <div class="stage">
+    <svg id="sc" viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop id="s1" offset="0" stop-color="#4aa3ff"/><stop id="s2" offset="1" stop-color="#bfe6ff"/></linearGradient>
+        <radialGradient id="sg"><stop offset="0" stop-color="#fff6b0"/><stop offset="1" stop-color="#ffb400" stop-opacity="0"/></radialGradient>
+      </defs>
+      <rect width="800" height="420" fill="url(#sky)"/>
+      <g id="sunG"><circle r="70" fill="url(#sg)"/><circle r="26" fill="#ffd633"/></g>
+      <rect y="300" width="800" height="120" fill="#7fbf5a"/>
+      <rect y="300" width="800" height="120" fill="#d9c28a" opacity=".0"/>
+      <!-- المسطرة -->
+      <g id="ruler"></g>
+      <!-- الظل -->
+      <polygon id="shadow" fill="#000" opacity=".38"/>
+      <!-- الشجرة -->
+      <g id="tree">
+        <rect x="396" y="205" width="16" height="95" rx="4" fill="#8a5a2b"/>
+        <circle cx="404" cy="185" r="42" fill="#2f9e44"/><circle cx="378" cy="205" r="28" fill="#37b24d"/><circle cx="430" cy="205" r="28" fill="#37b24d"/>
+      </g>
+      <text id="lenTxt" x="400" y="395" text-anchor="middle" font-size="26" fill="#10164a" font-weight="700"></text>
+    </svg>
+  </div>
+
+  <div class="panel">
+    <p id="instr">حرّك الشمس بالمنزلق لترى ما يحدث للظل. ثم اضغط «قِس الظل» لتسجّل طوله في الجدول.</p>
+    <input id="t" dir="ltr" type="range" min="0" max="100" value="12" aria-label="موضع الشمس">
+    <div class="row" style="margin-top:6px">
+      <button class="btn alt" data-go="12">صباحًا</button>
+      <button class="btn alt" data-go="50">ظهرًا</button>
+      <button class="btn alt" data-go="88">عصرًا</button>
+    </div>
+    <div class="row" style="margin-top:8px"><button class="btn" id="meas">📏 قِس الظل</button></div>
+  </div>
+
+  <div class="panel">
+    <table>
+      <tr><th>الوقت</th><th>طول الظل</th></tr>
+      <tr><td>صباحًا</td><td id="r0" class="empty">؟</td></tr>
+      <tr><td>ظهرًا</td><td id="r1" class="empty">؟</td></tr>
+      <tr><td>عصرًا</td><td id="r2" class="empty">؟</td></tr>
+    </table>
+    <button class="btn" id="toQ" style="margin-top:10px" disabled>انتقل إلى الأسئلة</button>
+  </div>
+</div>
+
+<div id="quiz" class="hide"></div>
+</div>
+
+<script>
+const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const $=id=>document.getElementById(id);
+// طول الظل (سم) بحسب موضع الشمس: قياسات التجربة
+const PTS=[[0,120],[12,90],[50,35],[88,70],[100,100]];
+function len(t){for(let i=0;i<PTS.length-1;i++){const[a,x]=PTS[i],[b,y]=PTS[i+1];if(t<=b)return x+(y-x)*(t-a)/(b-a);}return 100;}
+const slider=$('t');
+const NAMES=['صباحًا','ظهرًا','عصرًا'];
+const done=[null,null,null];
+function slot(t){return t<30?0:t<70?1:2;}
+function draw(){
+  const t=+slider.value, L=len(t);
+  // الشمس
+  const x=60+680*(t/100), y=280-230*Math.sin(Math.PI*t/100);
+  $('sunG').setAttribute('transform',`translate(${x},${y})`);
+  const k=Math.sin(Math.PI*t/100);
+  $('s1').setAttribute('stop-color',k<.45?'#ff9a5a':'#4aa3ff');
+  $('s2').setAttribute('stop-color',k<.45?'#ffe0b0':'#bfe6ff');
+  // الظل: من قاعدة الشجرة عكس اتجاه الشمس (الشمس يسارًا -> الظل يمينًا)
+  const px=404, base=300, dir=t<50?1:-1, w=dir*(L*2.6);
+  const tipx=px+w;
+  $('shadow').setAttribute('points',`${px-10},${base} ${px+10},${base} ${tipx+dir*0},${base+22} ${tipx-dir*10},${base+14}`);
+  // المسطرة
+  const rg=$('ruler'); rg.innerHTML='';
+  const x0=px, x1=tipx, a=Math.min(x0,x1), b=Math.max(x0,x1);
+  rg.innerHTML=`<rect x="${a}" y="326" width="${b-a}" height="18" fill="#ffd633" stroke="#8a6a00"/>`+
+    Array.from({length:Math.floor((b-a)/26)+1},(_,i)=>`<line x1="${a+i*26}" x2="${a+i*26}" y1="326" y2="${i%2?334:339}" stroke="#4a3a00" stroke-width="2"/>`).join('');
+  $('lenTxt').textContent='';
+  $('meas').dataset.l=Math.round(L);
+}
+slider.oninput=draw;
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{slider.value=b.dataset.go;draw();});
+function starsUpdate(){const n=done.filter(v=>v!==null).length;$('stars').textContent=`⭐ ${AR(n)} / ٣`;return n;}
+$('meas').onclick=()=>{
+  const t=+slider.value,s=slot(t),L=Math.round(len(t));
+  // القياس مقبول فقط قرب أحد الأوقات الثلاثة
+  const near=[12,50,88].some(v=>Math.abs(v-t)<=14);
+  if(!near){$('instr').innerHTML='<b>اقترب من وقت واضح:</b> اضغط «صباحًا» أو «ظهرًا» أو «عصرًا» ثم قِس الظل.';return;}
+  const first=done[s]===null;
+  done[s]=L;
+  const c=$('r'+s); c.textContent=AR(L)+' سم'; c.className='';
+  $('lenTxt').textContent='طول الظل: '+AR(L)+' سم';
+  if(first){const n=starsUpdate();$('stars').classList.remove('pop');void $('stars').offsetWidth;$('stars').classList.add('pop');
+    $('instr').innerHTML=n<3?`أحسنت! حصلت على نجمة ⭐ قِس في بقية الأوقات.`:`رائع! جمعت النجوم الثلاث ⭐⭐⭐ قارن بين الأرقام في الجدول ثم انتقل إلى الأسئلة.`;
+    if(n===3)$('toQ').disabled=false;}
+};
+draw();
+
+/* ===== الأسئلة ===== */
+const Q=[
+ {q:'في أي وقت كان الظل أقصر؟',o:['صباحًا','ظهرًا','عصرًا'],ok:1,h:'انظر إلى الجدول: أي رقم هو الأصغر؟'},
+ {q:'لماذا يتغير طول الظل خلال النهار؟',o:['لأن الشجرة تكبر وتصغر','لأن موضع الشمس في السماء يتغير','لأن الأرض لا تدور'],ok:1,h:'لاحظ ما حدث للشمس عندما حرّكتها بالمنزلق.'},
+ {q:'ما الأداة التي استخدمناها لقياس طول الظل؟',o:['المسطرة','الميزان','المقراب'],ok:0,h:'هي أداة عليها أرقام وخطوط صغيرة لقياس الطول.'},
+ {q:'من الجدول: طول الظل صباحًا ٩٠ سم وظهرًا ٣٥ سم. ماذا نستنتج؟',o:['الظل يقصر كلما ارتفعت الشمس','الظل يطول كلما ارتفعت الشمس','الظل لا يتغير'],ok:0,h:'قارن: الشمس ظهرًا أعلى أم أقل منها صباحًا؟ وكيف أصبح الظل؟'}
+];
+let qi=0,first=new Set(),tried=new Set();
+$('toQ').onclick=()=>{$('exp').classList.add('hide');$('quiz').classList.remove('hide');ask();window.scrollTo(0,0);};
+function ask(hint){
+  const q=Q[qi];
+  $('quiz').innerHTML=`<div class="panel"><span class="tag">السؤال ${AR(qi+1)} من ${AR(Q.length)}</span><h2>${q.q}</h2>${hint?`<div class="hint">تلميح: ${hint}</div>`:''}<div class="opts">${q.o.map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join('')}</div><button class="btn alt" id="back">أعود إلى التجربة</button></div>`;
+  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>pick(+b.dataset.i));
+  $('back').onclick=()=>{$('quiz').classList.add('hide');$('exp').classList.remove('hide');};
+}
+function pick(i){
+  const q=Q[qi];
+  if(i===q.ok){
+    if(!tried.has(qi))first.add(qi);
+    const last=qi===Q.length-1;
+    $('quiz').innerHTML=`<div class="panel"><div class="good">أحسنت! إجابتك صحيحة 🌟</div><p>الإجابة الصحيحة: <b>${q.o[q.ok]}</b></p><button class="btn" id="nx">${last?'أنهِ المسار':'السؤال التالي'}</button></div>`;
+    $('nx').onclick=()=>{if(last)finish();else{qi++;ask();}};
+  }else{tried.add(qi);ask(q.h);}
+}
+function finish(){
+  const n=first.size;
+  $('quiz').innerHTML=`<div class="panel"><div class="good" style="text-align:center">أتممت تجربة الظل! 🎉</div>
+  <p>أجبت عن <b>${AR(n)}</b> من ${AR(Q.length)} أسئلة من المحاولة الأولى.</p>
+  <p>${n>=3?'أنت جاهز للانتقال إلى واجهة الهدف.':'يمكنك إعادة التجربة لتقوية فهمك قبل الانتقال إلى واجهة الهدف.'}</p>
+  <button class="btn alt" onclick="location.reload()">أعيد التجربة</button></div>`;
+}
+</script>
+</body>
+</html>
