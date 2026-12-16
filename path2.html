@@ -294,7 +294,7 @@ function startChallenge() {
   state.step = 2; track(); state.sunFree = false; $('handle').classList.add('hide');
   rounds = [0, 1, 2].sort(() => Math.random() - 0.5); ri = 0; state.chScore = 0;
   panel.innerHTML = `<span class="tag">🕵️ الخطوة ٣: تحدي المحقق</span><h2>اختفت الشمس خلف الغيوم!</h2>
-    <p>سأُظهر لك ظل النخلة فقط. استخدم جدولك لتعرف: في أي وقت هذا الظل؟ أجب بسرعة لتجمع نقاطًا أكثر!</p>
+    <p>سأُظهر لك ظل النخلة فقط. استخدم جدولك وجهة الظل لتعرف: في أي وقت هذا الظل؟ الدقة أهم من السرعة: كل إجابة صحيحة تعطيك ١٠ نقاط، ولا تخسر شيئًا إذا فكّرت جيدًا.</p>
     <table><tr><th>الوقت</th><th>طول الظل</th></tr>${ZONES.map((z, i) => `<tr class="ok"><td>${z.ic} ${z.n}</td><td>${AR(state.rec[i])} سم</td></tr>`).join('')}</table>
     <button class="btn" id="go">ابدأ التحدي ⏱</button>`;
   bind('go', round);
@@ -302,10 +302,10 @@ function startChallenge() {
 }
 function round() {
   hidden = true; $('cover').setAttribute('opacity', 1); $('sun').setAttribute('opacity', 0);
-  const zi = rounds[ri]; forcedLen = state.rec[zi]; forcedDir = Math.random() < 0.5 ? 1 : -1; draw();
+  const zi = rounds[ri]; forcedLen = state.rec[zi]; forcedDir = zi <= 1 ? 1 : -1; draw();
   live('طول هذا الظل: ' + AR(forcedLen) + ' سم');
-  tLeft = 15; const T = 15;
-  panel.innerHTML = `<span class="tag">🕵️ اللغز ${AR(ri + 1)} من ${AR(3)}</span><h2>في أي وقت يكون الظل بهذا الطول؟</h2>
+  tLeft = 40; const T = 40;
+  panel.innerHTML = `<span class="tag">🕵️ اللغز ${AR(ri + 1)} من ${AR(3)}</span><h2>في أي وقت يكون الظل بهذا الطول؟</h2><p class="small">انظر إلى طول الظل في جدولك، وإلى جهته: ظل الصباح يقع في جهة، وظل العصر في الجهة الأخرى.</p>
     <div class="timer"><i id="tb"></i></div><p class="score">نقاطك: ${AR(state.chScore)}</p>
     <div class="opts">${ZONES.map((z, i) => `<button class="opt" data-i="${i}">${z.ic} ${z.n}</button>`).join('')}</div>`;
   body('.opt').forEach(b => b.onclick = () => answerRound(+b.dataset.i, b));
@@ -316,7 +316,7 @@ const body = sel => [...panel.querySelectorAll(sel)];
 function answerRound(i, btn) {
   clearInterval(timer); const zi = rounds[ri];
   body('.opt').forEach(b => { b.disabled = true; if (+b.dataset.i === zi) b.classList.add('right'); });
-  if (i === zi) { const pts = 10 + Math.round(Math.max(0, tLeft)); state.chScore += pts; star(); SFX.good(); speak(`صحيح! ظل طوله ${AR(forcedLen)} سم يكون ${ZONES[zi].n}. +${AR(pts)} نقطة`); }
+  if (i === zi) { const pts = 10; state.chScore += pts; star(); SFX.good(); speak(`صحيح! ظل طوله ${AR(forcedLen)} سم يكون ${ZONES[zi].n}. +${AR(pts)} نقطة`); }
   else { if (btn) btn.classList.add('wrong'); SFX.bad(); speak(`ليس تمامًا. ابحث في جدولك عن ${AR(forcedLen)} سم: إنه ${ZONES[zi].n}.`); }
   setTimeout(() => { ri++; if (ri < 3) round(); else endChallenge(); }, FAST ? 200 : 2200);
 }
