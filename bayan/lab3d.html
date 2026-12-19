@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مختبر الواقع الافتراضي | بيان</title>
+<meta name="claude:search" content="مختبر ثلاثي الأبعاد لمخارج الحروف ضمن منصة بيان لتعلم التجويد. يدير المتعلم نموذجًا مجسمًا للفم والحلق، ويضغط على المخارج السبعة عشر فيرى حروفها ومسار الهواء من الرئتين إلى موضع الحرف، ويختبر نفسه، ويدخل الواقع الافتراضي أو المعزز بالنظارة أو الهاتف.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--em:#0d5c4a;--gold:#e0bd6a;--ink:#f3ecda}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#061713;color:var(--ink);font:15.5px/1.6 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow:hidden}
+#c{position:fixed;inset:0}
+.top{position:fixed;top:0;inset-inline:0;display:flex;gap:8px;align-items:center;padding:10px 14px;background:linear-gradient(#061713ee,#06171300);z-index:3;flex-wrap:wrap}
+.top h1{font:700 22px Amiri,serif;color:var(--gold);margin:0}
+.top a{color:#cfe3da}
+.b{min-height:42px;padding:6px 14px;border-radius:12px;border:1px solid #ffffff33;background:#ffffff14;color:#fff;font:inherit;cursor:pointer}
+.b.on{background:var(--gold);color:#1d1606;border-color:var(--gold)}.b.x{background:var(--em);border-color:#3fb594}
+.b:focus-visible{outline:3px solid var(--gold)}
+#panel{position:fixed;bottom:12px;inset-inline-start:12px;width:min(380px,calc(100% - 24px));max-height:55vh;overflow:auto;background:#0b231dee;border:1px solid #2c5a4f;border-radius:16px;padding:14px;z-index:3}
+#panel h2{font:700 21px Amiri,serif;color:var(--gold);margin:0 0 4px}
+.lt{display:inline-grid;place-items:center;min-width:40px;height:40px;border-radius:10px;border:1px solid #3a6b5f;background:#0f2f27;color:#fff;font:700 20px Amiri,serif;margin:2px;cursor:pointer}
+.lt.on{background:var(--gold);color:#1d1606}
+.ok{color:#5fe0a6}.bad{color:#ff9a8c}.mut{color:#a9c2b8;font-size:13.5px}
+.meter{display:grid;grid-template-columns:6.5em 1fr;gap:6px;align-items:center;margin:4px 0;font-size:13.5px}.meter i{display:block;height:10px;border-radius:6px;background:var(--gold)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="نموذج ثلاثي الأبعاد لمخارج الحروف"></canvas>
+<div class="top">
+  <h1>مختبر الواقع الافتراضي</h1>
+  <button class="b on" data-mode="explore">استكشاف المخارج</button>
+  <button class="b" data-mode="quiz">اختبرني</button>
+  <button class="b" data-mode="sifat">مختبر الصفات</button>
+  <button class="b x" id="vr" hidden>ادخل الواقع الافتراضي</button>
+  <button class="b x" id="ar" hidden>الواقع المعزز</button>
+  <a href="index.html" style="margin-inline-start:auto">العودة إلى المنصة</a>
+</div>
+<div id="panel"><h2>رحلة الحرف</h2><p>اسحب لتدوير النموذج، وكبّر بعجلة الفأرة أو بإصبعين. اضغط على أي كرة ذهبية مرقّمة لترى المخرج وحروفه، ويجري الهواء من الرئتين إلى موضع الحرف.</p><p class="mut">نموذج تخطيطي مبسّط للتوضيح، وليس تشريحًا دقيقًا. المرجع: كتاب «ملخص عمدة البيان» ص ٢٠–٣٣.</p></div>
+
+<script src="data1.js"></script>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+<script type="module" src="lab3d.js"></script>
+</body>
+</html>
