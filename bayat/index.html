@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>رحلة البيات</title>
+<meta name="claude:search" content="موقع بالعربية لتعلّم مقام البيات في التلاوة خطوة خطوة: ٢١ درسًا قصيرًا، في كل شاشة خطوة واحدة، ولا تفتح التالية إلا بعد إنجاز الحالية. فيه ترديد مع سلّم مضيء، وتدريب للأذن، ومسار لحني للفاتحة، وقياس للصوت، وقاعة ثلاثية الأبعاد. Step-by-step Maqam Bayati trainer.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Noto+Kufi+Arabic:wght@600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#062a31);--ink:light-dark(#0b2a30,#eaf7f6);--deep:light-dark(#075763,#04191e);--tile:light-dark(#12a3ad,#1b97a1);--soft:light-dark(#dff3f3,#0c3c45);--mute:light-dark(#46656a,#a5c8ca);--hot:light-dark(#c81e4a,#ff7a96);--onhot:light-dark(#fff,#2b0410)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Noto Kufi Arabic","IBM Plex Sans Arabic",sans-serif;line-height:1.4;margin:0 0 8px;text-wrap:balance}h1{font-size:32px}h2{font-size:22px}p{margin:0 0 12px}
+button{font:500 17px/1.3 "IBM Plex Sans Arabic",Tahoma,sans-serif;min-height:46px;border-radius:12px;border:0;padding:8px 18px;background:var(--soft);color:var(--ink);cursor:pointer}button.go{background:var(--hot);color:var(--onhot);font-weight:700}button.big{width:100%;min-height:58px;font-size:19px}button[aria-pressed=true]{background:var(--tile);color:#04191e}button:disabled{background:var(--soft);color:var(--mute);cursor:default}:focus-visible{outline:3px solid var(--hot);outline-offset:2px}h1:focus{outline:0}
+main{max-width:520px;margin:auto}.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 12px}.msg{min-height:1.7em;font-weight:700;text-align:center;margin:10px 0}.mute{color:var(--mute);font-size:15px}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><main>
+<style>
+#home header{background:var(--deep);color:#fff;padding:34px 22px 30px;border-radius:0 0 50% 50%/0 0 44px 44px;text-align:center;box-shadow:0 0 0 100vmax var(--deep);clip-path:inset(0 -100vmax)}#home header p{color:#cfeaea}
+#path{list-style:none;margin:0;padding:22px 16px 40px;display:grid;gap:8px}#path button{width:100%;display:flex;gap:14px;align-items:center;text-align:start;min-height:56px}#path i{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;background:var(--bg)}#path .done i{background:var(--tile);color:#04191e}#path .cur{outline:3px solid var(--hot)}#path h2{margin:14px 0 0}
+</style>
+<section id="home"><header><h1>رحلة البيات</h1><p id="hT"></p><button class="go big" id="start"></button><p id="ext" style="margin:14px 0 0" hidden><a style="color:#fff" href="https://studyonly8678-sys.github.io/sunaina360/bayat/" target="_blank" rel="noopener">افتح النسخة التي تسمع قراءتك</a></p></header><ol id="path"></ol></section>
+<style>
+#step{display:flex;flex-direction:column;min-height:100dvh;padding:12px 18px 0}#top{display:flex;gap:12px;align-items:center;margin-bottom:18px}#bar{flex:1;display:flex;gap:5px}#bar i{flex:1;height:8px;border-radius:4px;background:var(--soft)}#bar i.d{background:var(--tile)}#bar i.c{background:var(--hot)}
+#work{flex:1;margin-top:6px}#foot{position:sticky;bottom:0;background:var(--bg);padding:10px 0 16px;z-index:3}
+.arch{position:relative;max-width:330px;margin:0 auto 6px;background:var(--tile);border-radius:165px 165px 0 0/120px 120px 0 0;overflow:hidden;box-shadow:inset 0 0 0 8px #ffffff38}.arch button{position:absolute;inset-inline:8px;min-height:0;height:30px;padding:0;border-radius:0;background:none;color:#04191e;border-bottom:2px solid #04191e66;font-weight:700}.arch button.on{background:#fff;color:#8d0f31}.me{position:absolute;inset-inline:8px;height:6px;margin-bottom:-2px;background:var(--hot);border-radius:3px;z-index:2}.words .good{box-shadow:inset 0 -5px var(--tile)}.words .off{box-shadow:inset 0 -5px var(--hot)}
+.dots{display:flex;gap:10px;justify-content:center;margin:12px 0}.dots i{width:18px;height:18px;border-radius:50%;border:2px solid var(--tile)}.dots i.d{background:var(--tile)}
+canvas.g{width:100%;height:240px;display:block;background:var(--deep);border-radius:12px;margin:10px 0}
+.words{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px;margin:8px 0 14px}.words>span{display:grid;justify-items:center;padding:4px 6px;border-radius:8px}.words .on{background:var(--tile);color:#04191e}.words b{font:700 30px/1.9 Amiri,serif}.words svg{display:block;overflow:visible}
+.link{display:block;text-align:center;background:var(--hot);color:var(--onhot);border-radius:12px;padding:14px;font-weight:700;text-decoration:none}
+.opt{display:block;margin:14px auto 0;background:none;text-decoration:underline;color:var(--mute);font-size:15px}
+#vr{position:relative;height:min(52vh,480px);background:#04191e;touch-action:none;border-radius:12px;overflow:hidden}#vr.full{position:fixed;inset:0;height:auto;z-index:50;border-radius:0}#vr canvas{display:block;width:100%;height:100%}#vrX{position:absolute;top:12px;inset-inline-start:12px;z-index:2}
+</style>
+<section id="step" hidden><div id="top"><button id="exit" aria-label="العودة إلى الدروس">خروج</button><div id="bar" aria-hidden="true"></div><span class="mute" id="cnt"></span></div>
+<h1 id="sT" tabindex="-1"></h1><p id="sD"></p><div id="work"></div><div id="foot"><button class="go big" id="next">التالي</button></div></section>
+<div id="bank" hidden><div id="hallBox"><div class="row"><button id="vrTour">ابدأ الرحلة اللحنية</button><button id="vrBox">وضع نظارة الهاتف</button><button id="vrXR" hidden>ادخل بنظارة الواقع الافتراضي</button></div><p class="msg" id="vrM" role="status"></p><div id="vr"><button id="vrX" hidden>خروج</button></div>
+</div></div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],ar=n=>Number(n).toLocaleString('ar-EG',{maximumFractionDigits:0,useGrouping:false}),wait=ms=>new Promise(r=>setTimeout(r,ms));
+/* ---------- data ---------- */
+const NAMES=['','الأولى','الثانية','الثالثة','الرابعة','الخامسة','السادسة','السابعة','الثامنة'],OLD=['','دوكاه · الاستقرار','سيكاه · سرّ البيات','جهاركاه','نوى · المحطة','حسيني','عجم','كردان','محيّر · الجواب'];
+// cents above the resting note
+const C={0:-200,1:0,2:150,3:300,4:500,5:700,6:800,7:1000,8:1200,9:1350,10:1500,11:1700};
+const N=s=>s.split(' ').map(w=>{const [a,b]=w.split(':');return{c:a[0]=='c'?+a.slice(1):C[a],d:+(b||1)}});
+const PH=[
+['الاستقرار','اثبت على الدرجة الأولى بنَفَس واحد','1:4 0 1:5'],
+['جنس البيات','الدرجات الأربع التي تصنع المقام','1:2 2 3 4:2 3 2 1:4'],
+['قفلة القرار','تختم بها الآية','4:2 3 2 3 2 1 0 1:4'],
+['محطة الرابعة','تعلّق السامع قبل الصعود','1 2 3 4:3 5 4 3 4:4'],
+['الصعود إلى الجواب','من الرابعة إلى الثامنة','4 5 7 8:4 7 6 5 4:4'],
+['جواب الجواب','جنس البيات نفسه فوق الثامنة','8:2 9 10 11:3 10 9 8:4'],
+['النزول الكامل','من الجواب إلى القرار','8:2 7 6 5 4:2 3 2 1:4'],
+['فرع الشوري','الحجاز على الدرجة الرابعة','4:2 c600 c900 7:3 c900 c600 4:2 3 2 1:4'],
+['فرع الحسيني','الوقوف على الدرجة الخامسة','1 2 3 4 5:4 c850 5 4 5:2 4 3 2 1:4'],
+['فرع المحيّر','يبدأ من الجواب','8:3 9 10 9 8:3 7 c850 5 4:2 3 2 1:4']].map(p=>({n:p[0],d:p[1],s:N(p[2])}));
+const VID=[['ealHNGJzrGI','تلاوة القرآن بمقام البيات، مع القارئ عمار صرصر'],['JmB2w9pw-zc','تعلّم التلاوة على مقام البيات بطريقة سهلة'],['SfQqAeDbSok','قرار مقام البيات، أحمد ذياب'],['yAodDaUzTm4','مقام البيات على عدة درجات مع مثال'],['zNbfALWRXhk','مقام البيات مع هاني زيتون'],['R4EkLsgz520','سلسلة تعليم المقامات للرواديد وقراء القرآن: البيات، الجزء الأول'],['NKF2UBlCLmI','مقام البيات، الأستاذ بشير العتابي']];
+const AY=[
+['القرار',[['بِسْمِ','1'],['اللَّهِ','1 2'],['الرَّحْمَٰنِ','3 2:2'],['الرَّحِيمِ','2 1:4']]],
+['القرار',[['الْحَمْدُ','1 2'],['لِلَّهِ','3 3'],['رَبِّ','4'],['الْعَالَمِينَ','3 2 1:4']]],
+['محطة الرابعة',[['الرَّحْمَٰنِ','2 3 4:2'],['الرَّحِيمِ','5 4:4']]],
+['نحو الجواب',[['مَالِكِ','4:2 5'],['يَوْمِ','6'],['الدِّينِ','5 4:4']]],
+['الجواب',[['إِيَّاكَ','5 7:2'],['نَعْبُدُ','8 8'],['وَإِيَّاكَ','8 9:2'],['نَسْتَعِينُ','8 7 8:4']]],
+['جواب الجواب',[['اهْدِنَا','8 9'],['الصِّرَاطَ','10 11:2'],['الْمُسْتَقِيمَ','10 9 8:4']]],
+['العودة إلى القرار',[['صِرَاطَ','8 7:2'],['الَّذِينَ','6 5:2'],['أَنْعَمْتَ','6 5'],['عَلَيْهِمْ','5 4:2'],['غَيْرِ','4'],['الْمَغْضُوبِ','5 4:2'],['عَلَيْهِمْ','3 4'],['وَلَا','3:2'],['الضَّالِّينَ','2:4 0 1:5']]]].map(([k,w])=>({k,w:w.map(([t,s])=>({t,s:N(s)}))}));
+
+/* Step kinds: pick (voice range), hear, rep (guided repeat), quiz, aya, all (whole Fatiha), rec, vid, hall */
+const hear=(t,d,s,n=4)=>({k:'hear',t,d,s:N(s),n}),rep=(t,d,p,n=4,r=3)=>({k:'rep',t,d,s:typeof p=='number'?PH[p].s:N(p),n,r}),quiz=(g,t,d)=>({k:'quiz',g,t,d}),aya=i=>({k:'aya',i,t:'الآية '+ar(i+1),d:'اسمع اللحن، ثم اقرأها وأنا أسمعك وأحدّد لك.'}),vid=i=>({k:'vid',i,t:'شاهد معلمًا',d:'اسمع البيات من صوت بشري، ثم عد إلى هنا.'});
+const warm=()=>rep('سخّن صوتك','قل «آ» بهدوء مع السلّم المضيء.','1:5',4,2),rec=(d='اقرأ ما تعلمته وانتهِ على القرار، وسأخبرك هل درجتك الثانية في مكانها.')=>({k:'rec',t:'سجّل نفسك',d}),hallS=()=>({k:'hall',t:'زر القاعة',d:'انظر إلى عمود لحظة فتسمع نغمته، أو ابدأ الرحلة.'}),kurd=()=>quiz(0,'بيات أم كرد؟','تحتاج ثلاث إجابات صحيحة.');
+const LES=[
+['صوتك أولًا',[{k:'pick',t:'أين يرتاح صوتك؟',d:'اقرأ البسملة بصوتك الطبيعي، وأنا أحدّد طبقتك.'},hear('هذه نغمة الاستقرار','منها يبدأ البيات، وإليها يعود دائمًا.','1:5'),rep('ثبّت صوتك عليها','اسمع، ثم قل «آ» عندما يأتي دورك.','1:4')]],
+['سرّ البيات',[warm(),hear('هذه الدرجة الثانية','هي التي تعطي البيات لونه.','1:2 2:3 1:3'),hear('ولو خفّضتها قليلًا؟','يتغيّر اللون ويصير مقام الكرد.','1:2 c100:3 1:3'),kurd()]],
+['أربع درجات',[warm(),hear('جنس البيات','أربع درجات تصنع المقام كله.','1:2 2:2 3:2 4:3'),rep('اصعد معها','درجة بعد درجة.','1:2 2:2 3:2 4:3'),rep('اصعد وانزل','ارجع إلى الاستقرار.',1)]],
+['القفلة',[warm(),hear('هكذا تنتهي الآية','انزل من الرابعة إلى الاستقرار.','4:2 3 2 3 2 1 0 1:4'),rep('ردّد القفلة','أطل النغمة الأخيرة.',2),kurd()]],
+['البسملة',[warm(),rep('راجع القفلة','مرتان تكفيان.',2,4,2),aya(0)]],
+['الحمد لله',[warm(),aya(0),aya(1)]],
+['محطة الأسبوع الأول',[warm(),vid(0),rec(),hallS()]],
+['الدرجة الرابعة',[warm(),hear('محطة الوقوف','تقف عليها قبل أن تصعد.','1 2 3 4:4'),rep('قف على الرابعة','لا تنزل إلى الاستقرار هذه المرة.',3,8),aya(2)]],
+['السلّم كاملًا',[warm(),hear('ثماني درجات','الثامنة هي الأولى نفسها لكنها أعلى، واسمها الجواب.','1 2 3 4 5 6 7 8:3',8),rep('اصعد بخفّة','لا ترفع قوة صوتك كلما صعدت.','1 2 3 4 5 6 7 8:3',8),rep('انزل بهدوء','من الجواب إلى القرار.',6,8)]],
+['نحو الجواب',[warm(),rep('من الرابعة إلى الثامنة','إن أحسست بشدّ فاخفض صوتك.',4,8),aya(3)]],
+['أذنك أدق',[warm(),quiz(1,'أي درجة؟','تسمع الأولى ثم درجة أخرى. تحتاج ثلاث إجابات صحيحة.'),aya(3)]],
+['آية الجواب',[warm(),rep('راجع الصعود','مرتان تكفيان.',4,8,2),aya(4)]],
+['بين المقامات',[warm(),hear('الحجاز','مسافته الواسعة واضحة.','1:2 c100:2 c400:2 4:3'),hear('الرست','ثابت ومستقيم.','1:2 c200:2 c350:2 4:3'),hear('الصبا','يشبه البيات، لكن رابعته منخفضة.','1:2 2:2 3:2 c400:3'),quiz(3,'أي مقام؟','تحتاج ثلاث إجابات صحيحة.')]],
+['محطة الأسبوع الثاني',[warm(),vid(1),rec('اقرأ من البسملة إلى «نستعين» وانتهِ على القرار.'),hallS()]],
+['جواب الجواب',[warm(),hear('أعلى مرحلة','جنس البيات نفسه، لكن فوق الجواب.','8:2 9 10 11:3 10 9 8:4',8),rep('جرّبه بصوت خفيف','لا تصرخ. توقّف إن تعبت.',5,8,2),rep('عد إلى القرار','أرح صوتك.','1:4',4,2)]],
+['اهدنا الصراط',[warm(),rep('راجع القمة','بصوت خفيف.',5,8,2),aya(5)]],
+['طريق العودة',[warm(),rep('انزل بالتدريج','من الجواب إلى القرار.',6,8),aya(6)]],
+['الفاتحة كاملة',[warm(),...AY.map((_,i)=>aya(i)),rec('سجّل الفاتحة كاملة وانتهِ على القرار.')]],
+['ثلاثة فروع',[warm(),hear('الشوري','فيه لمسة حجاز على الرابعة.','4:2 c600 c900 7:3 c900 c600 4:2 3 2 1:4',8),hear('الحسيني','يحب الوقوف على الخامسة.','1 2 3 4 5:4 c850 5 4 5:2 4 3 2 1:4',8),hear('المحيّر','يبدأ من الجواب ثم ينزل.','8:3 9 10 9 8:3 7 c850 5 4:2 3 2 1:4',8)]],
+['قلّد قارئًا',[warm(),{...vid(2),t:'اختر مقطعًا قصيرًا',d:'اسمعه، ثم ردّده معه، ثم اقرأه وحدك.'},rec('سجّل تقليدك وانتهِ على القرار.')]],
+['سورتك أنت',[warm(),quiz(3,'اختبار أذنك الأخير','تحتاج ثلاث إجابات صحيحة.'),rec('اختر سورة قصيرة واقرأها كاملة على البيات. ثم اعرض التسجيل على معلم متقن.'),hallS()]]];
+/* ---------- state ---------- */
+let st={done:0,step:0,hz:146.83,custom:0};try{Object.assign(st,JSON.parse(localStorage.bayat||'{}'))}catch(e){}
+const save=()=>{try{localStorage.bayat=JSON.stringify(st)}catch(e){}};
+/* ---------- sound ---------- */
+let ac,bus,tone='voice',live=[],timers=[],dr=null,run=0;
+function A(){if(!ac){ac=new (window.AudioContext||webkitAudioContext)();bus=ac.createGain();const cp=ac.createDynamicsCompressor(),rv=ac.createConvolver(),rg=ac.createGain(),n=ac.sampleRate*1.7|0,b=ac.createBuffer(2,n,ac.sampleRate);for(let k=0;k<2;k++){const d=b.getChannelData(k);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/n*6)}rv.buffer=b;rg.gain.value=.3;bus.connect(cp);bus.connect(rv);rv.connect(rg);rg.connect(cp);cp.connect(ac.destination)}ac.resume();return ac}
+const hz=c=>st.hz*2**(c/1200);
+function voice(seq,t0,u){const g=ac.createGain(),lfo=ac.createOscillator(),lg=ac.createGain(),os=[0,6].map(d=>{const o=ac.createOscillator();o.type='sawtooth';o.detune.value=d;lg.connect(o.detune);return o}),end=t0+seq.reduce((a,n)=>a+n.d,0)*u;
+lfo.frequency.value=5.1;lg.gain.setValueAtTime(0,t0);lg.gain.linearRampToValueAtTime(10,t0+1.2);lfo.connect(lg);
+[[260,.8,.5],[700,5,1],[1150,7,.55],[2650,9,.2]].forEach(([f,q,v])=>{const b=ac.createBiquadFilter(),x=ac.createGain();b.type='bandpass';b.frequency.value=f;b.Q.value=q;x.gain.value=v;os.forEach(o=>o.connect(b));b.connect(x);x.connect(g)});
+let t=t0;seq.forEach((n,i)=>{os.forEach(o=>{if(i){o.frequency.setValueAtTime(hz(seq[i-1].c),t-.04);o.frequency.exponentialRampToValueAtTime(hz(n.c),t+.05)}else o.frequency.setValueAtTime(hz(n.c),t)});t+=n.d*u});
+g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.34,t0+.08);g.gain.setValueAtTime(.34,Math.max(t0+.09,end-.2));g.gain.linearRampToValueAtTime(0,end);g.connect(bus);[...os,lfo].forEach(o=>{o.start(t0);o.stop(end+.05);live.push(o)})}
+function pluck(f,t,d){const sr=ac.sampleRate,p=Math.round(sr/f-.5),n=sr*Math.max(1.4,d+.6)|0,b=ac.createBuffer(1,n,sr),x=b.getChannelData(0);let q=0;for(let i=0;i<n;i++)x[i]=i<=p?(q=.55*q+.45*(Math.random()*2-1)):.4985*(x[i-p]+x[i-p-1]);for(let i=0;i<400;i++)x[n-1-i]*=i/400;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.playbackRate.value=f*(p+.5)/sr;g.gain.value=.9;s.connect(g);g.connect(bus);s.start(t);live.push(s)}
+function lit(c){$$('#arch button').forEach(b=>b.classList.toggle('on',c!=null&&(+b.dataset.c===c||(c>1200&&+b.dataset.c===c-1200)||(c<0&&+b.dataset.c===c+1200))))}
+function stop(){run++;live.forEach(o=>{try{o.stop()}catch(e){}});live=[];timers.forEach(clearTimeout);timers=[];lit(null);$$('.words .on').forEach(e=>e.classList.remove('on'));glow(null)}
+function play(seq,{u=.5,on,tn=tone}={}){stop();A();$$('audio').forEach(a=>a.pause());const id=run,t0=ac.currentTime+.12;if(tn=='voice')voice(seq,t0,u);let t=.12;seq.forEach((n,i)=>{if(tn=='oud')pluck(hz(n.c),ac.currentTime+t,n.d*u);timers.push(setTimeout(()=>{lit(n.c);glow(n.c);on&&on(i)},t*1000));t+=n.d*u});return new Promise(r=>timers.push(setTimeout(()=>{lit(null);glow(null);r(id==run)},t*1000+60)))}
+
+/* ---------- microphone + pitch ---------- */
+let mic=null;
+async function openMic(){A();if(mic)return mic;const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}}),src=ac.createMediaStreamSource(s),an=ac.createAnalyser();an.fftSize=2048;src.connect(an);return mic={s,src,an,buf:new Float32Array(2048)}}
+function closeMic(){if(mic){mic.s.getTracks().forEach(t=>t.stop());mic.src.disconnect();mic=null}}
+const NOMIC='الميكروفون غير متاح هنا. افتح الصفحة من متصفح الهاتف أو الحاسوب وليس من داخل التطبيق، أو سجّل بمسجّل هاتفك واختر الملف من قسم «اقرأ».';
+function pitch(x,sr){ // YIN: returns Hz or 0
+const W=1024,lo=sr/900|0,hi=Math.min(1023,sr/70|0);let e=0;for(let i=0;i<W;i++)e+=x[i]*x[i];if(Math.sqrt(e/W)<.006)return 0;const d=new Float32Array(hi+2);let sum=0;for(let l=1;l<=hi;l++){let s=0;for(let i=0;i<W;i+=2){const q=x[i]-x[i+l];s+=q*q}sum+=s;d[l]=sum?s*l/sum:1}
+for(let l=lo;l<hi;l++)if(d[l]<.16){while(l+1<hi&&d[l+1]<d[l])l++;const a=d[l-1],b=d[l],c=d[l+1],k=a+c-2*b;return sr/(l+(k?(a-c)/(2*k):0))}return 0}
+const med=a=>{a=[...a].sort((x,y)=>x-y);return a[a.length>>1]};
+
+/* ---------- drawing helpers ---------- */
+function fit(c){const r=devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;c.width=w*r;c.height=h*r;const g=c.getContext('2d');g.scale(r,r);g.font='500 13px "IBM Plex Sans Arabic",Tahoma';return[g,w,h]}
+
+const near=(f,ref)=>{let c=1200*Math.log2(f/st.hz);while(c-ref>600)c-=1200;while(c-ref<-600)c+=1200;return c};
+
+let mr=null,url;
+async function analyse(blob){const m=$('#anM');m.textContent='أحلّل التسجيل…';$('#anR').textContent='';$('#cvA').hidden=true;url&&URL.revokeObjectURL(url);url=URL.createObjectURL(blob);$('#anP').src=url;$('#anP').hidden=false;let b;try{b=await A().decodeAudioData(await blob.arrayBuffer())}catch(e){m.textContent='لم أستطع قراءة هذا الملف. جرّب صيغة أخرى أو تسجيلًا جديدًا.';return}
+const sr=b.sampleRate,all=b.getChannelData(0),x=all.subarray(Math.max(0,all.length-sr*90|0)),F=[],L=x.length-2048;for(let i=0,k=0;i<L;i+=sr*.04|0){F.push(pitch(x.subarray(i,i+2048),sr));if(++k%60==0)await wait(0)}
+const cents=F.map(f=>f?1200*Math.log2(f):0),good=cents.filter((c,i)=>c&&i&&Math.abs(c-cents[i-1])<60);if(good.length<60){m.textContent='الصوت المسموع قليل. سجّل عشر ثوانٍ على الأقل في مكان هادئ.';return}
+const T=med(good.slice(-22)),h=new Float32Array(120);good.forEach(c=>{const r=((c-T)%1200+1200)%1200/10|0;for(let k=-4;k<=4;k++)h[(r+k+120)%120]+=Math.exp(-k*k/5)});const mx=Math.max(...h);
+$('#cvA').hidden=false;const[g,w,H]=fit($('#cvA')),X=c=>w-10-c/1200*(w-20);h.forEach((v,i)=>{g.fillStyle='#ff7a96';const q=v/mx*(H-60);g.fillRect(X(i*10+10),H-30-q,(w-20)/120+.5,q)});g.textAlign='center';for(let i=1;i<8;i++){g.fillStyle='#ffffff55';g.fillRect(X(C[i]),10,1,H-40);g.fillStyle='#fff';g.fillText(ar(i),X(C[i]),H-10)}
+let bi=0,bv=0,tot=0;for(let i=7;i<=22;i++){tot+=h[i];if(h[i]>bv){bv=h[i];bi=i*10+5}}m.textContent='اكتمل التحليل. الأعمدة العالية هي الدرجات التي أطلت عليها.';
+$('#anR').textContent=(bv<mx*.05?'لم تمرّ كثيرًا على الدرجة الثانية، فلا أستطيع الحكم على لون البيات. أطل عليها قبل القفلة.':bi<120?'درجتك الثانية منخفضة وقريبة من الكرد أو الحجاز. ارفعها قليلًا.':bi>180?'درجتك الثانية عالية وقريبة من الرست أو النهاوند. اخفضها قليلًا.':'درجتك الثانية في موضع البيات. أحسنت.')+' هذا قياس إرشادي للنغمة فقط، ولا يقيّم التجويد ولا جمال الأداء.'}
+
+/* ---------- hall (three.js) ---------- */
+let R,scene,cam,ster,cols=[],yaw=0,pit=.12,ori=null,box=false,active=false,gaze=null,gt=0,ring,touring=false;
+function glow(c){cols.forEach(o=>{const on=c!=null&&(o.c===c||o.c===c-1200||o.c===c+1200);o.m.emissiveIntensity=on?1.1:.12;o.l.intensity=on?1.6:0;o.s.scale.setScalar(on?1.25:1)})}
+function tex(w,h,f,rep){const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(...rep)}return t}
+function star(bg,fg,ln){return(g,w)=>{g.fillStyle=bg;g.fillRect(0,0,w,w);const s=(x,y,r)=>{g.save();g.translate(x,y);g.fillStyle=fg;g.strokeStyle=ln;g.lineWidth=5;for(let k=0;k<2;k++){g.rotate(Math.PI/4);g.fillRect(-r,-r,2*r,2*r)}for(let k=0;k<2;k++){g.rotate(Math.PI/4);g.strokeRect(-r,-r,2*r,2*r)}g.fillStyle=ln;g.beginPath();g.arc(0,0,r*.3,0,7);g.fill();g.restore()};s(w/2,w/2,w*.24);[[0,0],[w,0],[0,w],[w,w]].forEach(p=>s(...p,w*.15))}}
+function build(){scene=new THREE.Scene();scene.background=new THREE.Color('#031217');scene.fog=new THREE.Fog('#031217',14,34);cam=new THREE.PerspectiveCamera(72,1,.05,80);cam.position.y=1.65;scene.add(cam);ster=new THREE.StereoCamera();
+const M=THREE.MeshStandardMaterial,add=(g,m,x=0,y=0,z=0)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);scene.add(o);return o};
+scene.add(new THREE.HemisphereLight('#bff4f2','#0a3038',.75));const pl=new THREE.PointLight('#ffe9c9',1.1,26);pl.position.set(0,6.5,0);scene.add(pl);
+const fl=add(new THREE.CircleGeometry(12,64),new M({map:tex(256,256,star('#07343c','#0b4d57','#1f7680'),[10,10]),roughness:.45}));fl.rotation.x=-Math.PI/2;
+add(new THREE.CylinderGeometry(12,12,5,64,1,true),new M({map:tex(256,256,star('#063f49','#0a5a65','#2c8c95'),[24,3]),side:1,roughness:.6}),0,2.5);
+add(new THREE.SphereGeometry(12,64,32,0,7,0,Math.PI/2),new M({map:tex(256,256,star('#041d23','#083f49','#17626c'),[24,9]),side:1,roughness:.7}),0,5).scale.y=.6;
+add(new THREE.TorusGeometry(11.9,.13,8,80),new M({color:'#fff'}),0,5).rotation.x=Math.PI/2;
+for(let i=1;i<=8;i++){const a=(4.5-i)*.33,r=6.2,x=Math.sin(a)*r,z=-Math.cos(a)*r,h=.7+C[i]/1200*2.7,mat=new M({color:i==1||i==4||i==8?'#ff7a96':'#e9fbfa',emissive:'#ff3d6b',emissiveIntensity:.12,roughness:.35}),p=add(new THREE.CylinderGeometry(.34,.42,h,24),mat,x,h/2,z);add(new THREE.CylinderGeometry(.55,.62,.16,24),new M({color:'#0f7f89'}),x,.08,z);const ball=add(new THREE.SphereGeometry(.3,24,16),mat,x,h+.32,z),l=new THREE.PointLight('#ff7a96',0,7);l.position.set(x*.85,h+.6,z*.85);scene.add(l);
+const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tex(320,128,g=>{g.fillStyle='#fff';g.fillRect(10,8,300,112);g.fillStyle='#8d0f31';g.font='700 62px "Noto Kufi Arabic",Tahoma';g.textAlign='center';g.textBaseline='middle';g.fillText(NAMES[i],160,62)}),transparent:true}));s.position.set(x,h+1,z);const holder=new THREE.Group();scene.add(s);s.scale.set(1.5,.6,1);const o={c:C[i],m:mat,l,s:{scale:{setScalar:k=>s.scale.set(1.5*k,.6*k,1)}},hit:[p,ball]};p.userData.o=ball.userData.o=o;cols.push(o)}
+const lamp=new M({color:'#fff3d6',emissive:'#ffdf9e',emissiveIntensity:.9});for(let i=0;i<14;i++){const a=i/14*6.283,y=4.6+(i%2)*.5;add(new THREE.OctahedronGeometry(.17),lamp,Math.sin(a)*8.5,y,Math.cos(a)*8.5);add(new THREE.CylinderGeometry(.01,.01,3,4),lamp,Math.sin(a)*8.5,y+1.6,Math.cos(a)*8.5)}
+ring=new THREE.Mesh(new THREE.RingGeometry(.018,.027,32),new THREE.MeshBasicMaterial({color:'#fff',depthTest:false,transparent:true}));ring.position.z=-1.6;ring.renderOrder=9;cam.add(ring);
+R=new THREE.WebGLRenderer({antialias:true});R.outputEncoding=THREE.sRGBEncoding;R.setPixelRatio(Math.min(2,devicePixelRatio));R.xr.enabled=true;$('#vr').append(R.domElement);
+let px=null;const E=$('#vr');E.onpointerdown=e=>{if(e.target==R.domElement)px=[e.clientX,e.clientY]};addEventListener('pointermove',e=>{if(!px)return;yaw+=(e.clientX-px[0])*.004;pit=Math.max(-1.2,Math.min(1.2,pit+(e.clientY-px[1])*.004));px=[e.clientX,e.clientY]});addEventListener('pointerup',()=>px=null);addEventListener('pointercancel',()=>px=null);
+navigator.xr?.isSessionSupported?.('immersive-vr').then(ok=>$('#vrXR').hidden=!ok).catch(()=>{})}
+const ray=window.THREE&&new THREE.Raycaster(),zee=window.THREE&&new THREE.Vector3(0,0,1),eu=window.THREE&&new THREE.Euler(),q0=window.THREE&&new THREE.Quaternion(),q1=window.THREE&&new THREE.Quaternion(-Math.SQRT1_2,0,0,Math.SQRT1_2);let last=0,yaw0=null;
+function frame(t){const dt=Math.min(.1,(t-last)/1000);last=t;const E=$('#vr'),w=E.clientWidth,h=E.clientHeight;if(!R.xr.isPresenting){const z=R.getSize(new THREE.Vector2());if(z.x!=w||z.y!=h){R.setSize(w,h,false)}
+if(box&&ori){const D=Math.PI/180;eu.set(ori.beta*D,ori.alpha*D,-ori.gamma*D,'YXZ');cam.quaternion.setFromEuler(eu).multiply(q1).multiply(q0.setFromAxisAngle(zee,-((screen.orientation?.angle??window.orientation)||0)*D));if(yaw0==null){const f=new THREE.Vector3(0,0,-1).applyQuaternion(cam.quaternion);yaw0=Math.atan2(f.x,-f.z)}cam.quaternion.premultiply(q0.setFromAxisAngle(new THREE.Vector3(0,1,0),yaw0+yaw))}else cam.quaternion.setFromEuler(eu.set(pit,yaw,0,'YXZ'))}
+cam.updateMatrixWorld();ray.set(new THREE.Vector3().setFromMatrixPosition(cam.matrixWorld),new THREE.Vector3(0,0,-1).transformDirection(cam.matrixWorld));const hit=ray.intersectObjects(cols.flatMap(o=>o.hit))[0]?.object.userData.o||null;if(hit!=gaze){gaze=hit;gt=0}else if(hit&&!touring&&gt>=0){gt+=dt;if(gt>.9){gt=-1;play([{c:hit.c,d:3}],{tn:'voice'})}}ring.scale.setScalar(hit&&gt>0?1+gt*1.5:1);
+if(R.xr.isPresenting||!box){cam.aspect=w/h;cam.fov=w<h&&!box?88:72;cam.updateProjectionMatrix();R.setScissorTest(false);if(!R.xr.isPresenting)R.setViewport(0,0,w,h);R.render(scene,cam)}else{cam.aspect=w/h;cam.fov=w<h&&!box?88:72;cam.updateProjectionMatrix();cam.updateMatrixWorld();ster.aspect=.5;ster.update(cam);R.setScissorTest(true);[ster.cameraL,ster.cameraR].forEach((k,i)=>{R.setScissor(i*w/2,0,w/2,h);R.setViewport(i*w/2,0,w/2,h);R.render(scene,k)});R.setScissorTest(false)}}
+function hall(){if(!window.THREE){$('#vrM').textContent='تعذّر تحميل القاعة. تأكد من الاتصال وأعد فتح الصفحة.';return}try{R||build()}catch(e){$('#vrM').textContent='جهازك لا يدعم العرض ثلاثي الأبعاد في هذا المتصفح.';return}active=true;R.setAnimationLoop(frame)}
+function unbox(){box=false;$('#vr').classList.remove('full');$('#vrX').hidden=true;removeEventListener('deviceorientation',onO);ori=null;yaw0=null;if(document.fullscreenElement)document.exitFullscreen()}
+function leave(){if(R&&active){R.setAnimationLoop(null);active=false;touring=false;unbox()}}
+const onO=e=>{if(e.alpha!=null)ori=e};
+$('#vrTour').onclick=async()=>{if(touring||!R)return;touring=true;const m=$('#vrM');for(const[i,t]of[[1,'القرار: جنس البيات'],[3,'المحطة على الدرجة الرابعة'],[4,'الصعود إلى الجواب'],[5,'جواب الجواب'],[6,'النزول إلى القرار']]){m.textContent=t;if(!await play(PH[i].s,{u:.65,tn:'voice'})){touring=false;m.textContent='';return}await wait(500);if(!active)break}touring=false;m.textContent='انتهت الرحلة. انظر إلى عمود لتسمعه.'};
+$('#vrBox').onclick=async()=>{if(!R)return;A();const m=$('#vrM');m.textContent='';try{const p=await Promise.race([window.claude?.use?.('permissions'),wait(1500)]);if(p)await p.request(['motion'])}catch(e){}try{if(window.DeviceOrientationEvent?.requestPermission)await DeviceOrientationEvent.requestPermission()}catch(e){}addEventListener('deviceorientation',onO);box=true;$('#vr').classList.add('full');$('#vrX').hidden=false;try{await $('#vr').requestFullscreen()}catch(e){}setTimeout(()=>{if(box&&!ori)m.textContent='حسّاس الحركة غير متاح هنا. افتح الصفحة من متصفح الهاتف، أو اسحب بإصبعك لتلتفت.'},1500)};
+$('#vrX').onclick=unbox;document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&box)unbox()});
+$('#vrXR').onclick=async()=>{try{A();const s=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor']});cam.position.y=0;await R.xr.setSession(s);s.onend=()=>cam.position.y=1.65}catch(e){$('#vrM').textContent='تعذّر الدخول بالنظارة من هنا. جرّب متصفح النظارة نفسه.'}};
+
+/* ---------- arch ---------- */
+const arch=n=>{const top=n==4?500:1200,H=n==4?250:350,use=n==4?[4,3,2,1]:[8,7,6,5,4,3,2,1];return `<div class="arch" id="arch" style="height:${H}px">${use.map(i=>`<button data-c="${C[i]}" style="bottom:${10+C[i]/top*(H-90)}px">${NAMES[i]}</button>`).join('')}</div>`};
+/* ---------- steps ---------- */
+let li=0,si=0,ready=false,token=0;
+const W=()=>$('#work'),M=t=>{const m=$('#m');if(m)m.textContent=t},ok=()=>{ready=true;$('#next').disabled=false;$('#next').textContent=si==LES[li][1].length-1?'أنهيت الدرس':'التالي'};
+const J={بيات:[0,150,300,500],كرد:[0,100,300,500],حجاز:[0,100,400,500],رست:[0,200,350,500],صبا:[0,150,300,400]};
+const ayaHTML=i=>`<div class="words" data-i="${i}">${AY[i].w.map(w=>{const w0=Math.max(40,w.s.length*20),P=w.s.map((n,k)=>[w0-12-k*18,48-(n.c+200)/1900*40]);return `<span><svg width="${w0}" height="54" aria-hidden="true"><polyline points="${P.map(p=>p.join()).join(' ')}" fill="none" stroke="currentColor" stroke-width="2"/>${P.map((p,k)=>`<circle cx="${p[0]}" cy="${p[1]}" r="${w.s[k].d>1?6:4}" fill="var(--hot)"/>`).join('')}</svg><b>${w.t}</b></span>`}).join('')}</div>`;
+const playAya=i=>{const seq=[],own=[];AY[i].w.forEach((w,k)=>w.s.forEach(n=>{seq.push(n);own.push(k)}));const sp=$$(`.words[data-i="${i}"]>span`);return play(seq,{u:.6,on:k=>sp.forEach((s,j)=>s.classList.toggle('on',j==own[k]))}).then(r=>(sp.forEach(s=>s.classList.remove('on')),r))};
+const KIND={
+pick(){if(noMic)return KIND.pickAsk();W().innerHTML=face('أسمعك')+`<p class="msg" id="m" role="status"></p><button class="go big" id="b">ابدأ القراءة</button><button class="opt" id="alt">اختر دون ميكروفون</button>`;$('#alt').onclick=()=>{token++;stop();closeMic();KIND.pickAsk()};
+$('#b').onclick=async()=>{const t=token;stop();if(!await askMic())return;$('#b').disabled=true;M('اقرأ الآن: بسم الله الرحمن الرحيم');const f=await take({max:12,quiet:1.6});if(t!=token)return;closeMic();$('#b').disabled=false;$('#b').textContent='أعد القراءة';if(f.length<18){M('لم أسمعك جيدًا. اقترب من الهاتف واقرأ مرة أخرى.');return}
+const v=f.map(x=>x.f).sort((a,b)=>a-b);st.custom=st.hz=Math.max(75,Math.min(330,v[v.length*.25|0]));save();$('#pn').textContent=st.hz<120?'صوتك غليظ':st.hz<175?'صوتك متوسط':'صوتك عالٍ';$('#b').classList.remove('go');M('حدّدت طبقتك، وهذه نغمة الاستقرار لك.');play([{c:0,d:5}]);ok()}},
+pickAsk(){ // semitones from A2; the person sings along and says easy / hard, no microphone needed
+const F=k=>110*2**(k/12);$('#sD').textContent='قل «آ» مع النغمة، ثم أخبرني: سهلة أم صعبة؟';let k=7,easy=null,went=0;W().innerHTML=`<div class="arch" style="height:170px;display:grid;place-items:center"><b id="pn" style="font:700 30px 'Noto Kufi Arabic',Tahoma;color:#04191e">نغمة ١</b></div><p class="msg" id="m" role="status"></p><button class="go big" id="b">اسمع النغمة</button><div class="row" id="Q" style="margin-top:12px" hidden><button data-q="1">سهلة عليّ</button><button data-q="0">صعبة عليّ</button></div>`;
+let n=1;const snd=()=>{st.hz=F(k);return play([{c:0,d:5}])},end=v=>{st.custom=st.hz=F(v);save();$('#Q').hidden=true;$('#pn').textContent='هذه طبقتك';M('اخترتها لك. كل الدروس ستكون عليها.');$('#b').textContent='اسمع طبقتي';$('#b').onclick=()=>{st.hz=st.custom;play([{c:0,d:5}])};play([{c:0,d:5}]);ok()};
+$('#b').onclick=()=>{M('قل «آ» معها. كيف كانت؟');$('#b').textContent='أعد النغمة';$('#Q').hidden=false;snd()};
+$('#Q').onclick=e=>{const q=e.target.dataset.q;if(q==null)return;if(q=='1'){easy=k;if(went>0)return end(k+1);went=-1;if(k<=-3)return end(k+2);k-=2}else{if(easy!=null)return end(easy+2);went=1;if(k>=17)return end(k);k+=2}n++;$('#pn').textContent='نغمة '+ar(n);M(q=='1'?'جميل. جرّب هذه، أخفض قليلًا.':'لا بأس. جرّب هذه، أعلى قليلًا.');snd()};
+},
+hear(s){W().innerHTML=arch(s.n)+`<p class="msg" id="m" role="status"></p><button class="go big" id="b">اسمع</button>`;$('#b').onclick=async()=>{M('استمع…');if(await play(s.s,{u:.55})){M('');$('#b').textContent='اسمع مرة أخرى';$('#b').classList.remove('go');ok()}}},
+rep(s){W().innerHTML=arch(s.n)+`<div class="dots">${'<i></i>'.repeat(s.r)}</div><p class="msg" id="m" role="status"></p><button class="go big" id="b">ابدأ</button><button class="opt" id="alt" ${noMic?'hidden':''}>ردّد دون ميكروفون</button>`;
+const go=async mic1=>{const t=token,D=$$('.dots i');stop();if(mic1&&!await askMic())return;D.forEach(d=>d.classList.remove('d'));$('#b').disabled=true;$('#alt').hidden=true;let hit=0,tries=0;
+while(hit<s.r&&tries<s.r+3){M('اسمع…');if(!await play(s.s,{u:.65})||t!=token)return;await wait(550);if(t!=token)return;M(mic1?'دورك، أنا أسمعك':'دورك الآن، ردّد مع الضوء');let v=null;if(mic1)v=await follow(s.s,.65,s.n);else if(!await play(s.s,{u:.65,tn:'none'}))return;if(t!=token)return;tries++;
+if(!mic1||v.good>=.6){D[hit++].classList.add('d');M(mic1?(v.good==1?'مضبوطة تمامًا!':'صحيحة. '+v.tip):'')}else M(v.heard?v.tip:'لم أسمعك. اقترب من الهاتف.');await wait(mic1?2100:450);if(t!=token)return}
+closeMic();$('#b').disabled=false;$('#b').textContent='أعد التمرين';$('#alt').hidden=noMic;if(hit>=s.r){M('أحسنت!');$('#b').classList.remove('go');ok()}else{M('حاولت جيدًا. أعد التمرين، أو انتقل وارجع إليه لاحقًا.');ok()}};
+$('#b').onclick=()=>go(!noMic);$('#alt').onclick=()=>go(false)},
+quiz(s){const names=s.g==1?NAMES.slice(2,6):s.g?Object.keys(J):['بيات','كرد'];let q,ans=true,hit=0;W().innerHTML=`<div class="dots"><i></i><i></i><i></i></div><p class="msg" id="m" role="status"></p><button class="go big" id="b">اسمع السؤال</button><div class="row" id="A" style="margin-top:16px">${names.map(a=>`<button data-a="${a}" disabled>${a}</button>`).join('')}</div>`;
+const snd=()=>{if(s.g==1)return[{c:0,d:2},{c:C[NAMES.indexOf(q)],d:3}];const j=J[q];return[...j,...j.slice(0,3).reverse()].map((c,i)=>({c,d:i==6?3:i==1||i==5?1.6:1}))};
+$('#b').onclick=()=>{if(ans){let p=q;do q=names[Math.random()*names.length|0];while(names.length>2&&q==p);ans=false;M('')}$('#b').textContent='أعد السماع';$$('#A button').forEach(b=>b.disabled=false);play(snd())};
+$('#A').onclick=e=>{const a=e.target.dataset.a;if(!a||ans)return;ans=true;stop();if(a==q){$$('.dots i')[hit]?.classList.add('d');hit++}M(a==q?'صحيح!':'كان الجواب: '+q+'. جرّب سؤالًا آخر.');$$('#A button').forEach(b=>b.disabled=true);$('#b').textContent='سؤال جديد';if(hit>=3){M('أذنك تميّز الآن. أحسنت!');$('#b').classList.remove('go');ok()}}},
+aya(s){W().innerHTML=ayaHTML(s.i)+`<p class="msg" id="m" role="status">${AY[s.i].k}</p><button class="go big" id="b">اسمع اللحن</button><button class="big" id="r" style="margin-top:10px" disabled>${noMic?'قرأتها بصوتي':'اقرأ وأنا أسمعك'}</button><button class="opt" id="alt" hidden>قرأتها دون ميكروفون</button><p class="mute" style="margin-top:12px;text-align:center">التجويد أولًا: لا تغيّر مدًّا ولا حرفًا من أجل اللحن.</p>`;let tries=0,taking=null;const R=$('#r'),B=$('#b'),SP=$$('.words>span');
+B.onclick=async()=>{SP.forEach(x=>x.classList.remove('good','off'));M('استمع…');if(await playAya(s.i)){M('دورك الآن');B.textContent='اسمع اللحن مرة أخرى';B.classList.remove('go');R.classList.add('go');R.disabled=false;$('#alt').hidden=noMic}};
+const fin=()=>{stop();M('أحسنت!');R.classList.remove('go');ok()};$('#alt').onclick=fin;
+R.onclick=async()=>{if(noMic)return fin();if(taking){taking.stop=true;return}const t=token;stop();if(!await askMic())return;SP.forEach(x=>x.classList.remove('good','off'));B.disabled=true;R.textContent='انتهيت من القراءة';M('أسمعك… اقرأ الآن');taking={max:45,quiet:2.6};const f=await take(taking);taking=null;if(t!=token)return;closeMic();B.disabled=false;R.textContent='اقرأ مرة أخرى';const v=judge(f,s.i);if(!v){M('لم أسمعك جيدًا. اقترب من الهاتف واقرأ مرة أخرى.');return}
+tries++;v.w.forEach((d,k)=>SP[k].classList.add(d!=null&&Math.abs(d)<=60?'good':'off'));let w=-1;v.w.forEach((d,k)=>{if(w<0||Math.abs(d??500)>Math.abs(v.w[w]??500))w=k});const g=v.w.filter(d=>d!=null&&Math.abs(d)<=60).length,n=v.w.length,tip=g==n?'':` راجع «${AY[s.i].w[w].t}»: ${v.w[w]<0?'ارفع صوتك فيها قليلًا':'اخفض صوتك فيها قليلًا'}.`;
+if(v.flat){M('قرأتها على نغمة واحدة تقريبًا. حرّك صوتك مع النقاط صعودًا ونزولًا.');if(tries>=3)ok();return}if(g/n>=.7){M((g==n?'ممتاز! كل الكلمات على اللحن.':'أحسنت.'+tip));R.classList.remove('go');ok()}else{M('قريب.'+tip);if(tries>=3)ok()}}},
+rec(){W().innerHTML=`<div id="recB"${noMic?' style="display:none"':''}><button class="go big" id="b">سجّل هنا</button></div>${/Android/.test(navigator.userAgent)?'<button class="big" id="capA" style="margin-top:10px">سجّل بمسجّل الهاتف</button><input type="file" id="fileC" accept="audio/*" capture hidden>':''}<button class="big" id="pickA" style="margin-top:10px">اختر تسجيلًا من هاتفي</button><p class="mute" style="margin-top:10px">سجّل نفسك بتطبيق التسجيل في هاتفك، ثم اختر الملف من هنا.</p><input type="file" id="fileA" accept="audio/*,.m4a,.mp3,.wav" hidden><p class="msg" id="anM" role="status"></p><audio id="anP" controls hidden style="width:100%"></audio><canvas class="g" id="cvA" hidden role="img" aria-label="توزيع درجات صوتك"></canvas><p id="anR"></p><p class="mute">التسجيل يبقى في جهازك.</p><button class="opt" id="skip">سأسجّل لاحقًا</button>`;
+$('#skip').onclick=()=>{ok();$('#next').click()};const run1=async b=>{const t=token;await analyse(b);if(t==token&&$('#anR').textContent)ok()};
+$('#b').onclick=async()=>{const b=$('#b');if(mr){mr.stop();return}const t=token;stop();if(!await askMic(()=>$('#anM').textContent='لم يُفتح الميكروفون. سجّل بمسجّل هاتفك، ثم اختر الملف.'))return;const ch=[];mr=new MediaRecorder(mic.s);mr.ondataavailable=e=>ch.push(e.data);mr.onstop=()=>{const ty=mr.mimeType;mr=null;closeMic();if(t!=token)return;b.textContent='سجّل مرة أخرى';b.classList.remove('go');run1(new Blob(ch,{type:ty}))};mr.start();b.textContent='أوقف التسجيل';$('#anM').textContent='أسمعك… اقرأ الآن';const me=mr;setTimeout(()=>me==mr&&mr.stop(),9e4)};
+if($('#capA')){$('#capA').onclick=()=>$('#fileC').click();$('#fileC').onchange=e=>e.target.files[0]&&run1(e.target.files[0])}$('#pickA').onclick=()=>$('#fileA').click();$('#fileA').onchange=e=>e.target.files[0]&&run1(e.target.files[0])},
+vid(s){W().innerHTML=`<a class="link" id="b" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=${VID[s.i][0]}">افتح الدرس</a><p class="mute" style="text-align:center;margin-top:12px">${VID[s.i][1]}</p>`;$('#b').onclick=ok},
+hall(){W().append($('#hallBox'));hall();ok()}};
+let noMic=!navigator.mediaDevices?.getUserMedia;
+(async()=>{try{const p=await window.claude?.use?.('permissions');if(p&&await p.state('microphone')=='unavailable')micOff()}catch(e){}})();
+function micOff(){if(!window.claude)return;noMic=true;['#recB'].forEach(q=>{const e=$(q);if(e)e.style.display='none'})}
+const face=x=>`<div class="arch" style="height:170px;display:grid;place-items:center"><b id="pn" style="font:700 28px 'Noto Kufi Arabic',Tahoma;color:#04191e">${x}</b></div>`;
+/* Listen freely: ends at o.max seconds, after o.quiet seconds of silence, or when o.stop is set */
+async function take(o){const t=token,out=[],t0=performance.now();let last=0;while(mic&&t==token&&!o.stop){const at=(performance.now()-t0)/1000;if(at>o.max||(out.length>12&&at-last>o.quiet))break;mic.an.getFloatTimeDomainData(mic.buf);const f=pitch(mic.buf,ac.sampleRate);if(f){out.push({t:at,f});last=at}await wait(40)}return out}
+/* Sing along with the lights: how many notes landed, and what to fix first */
+async function follow(seq,u,n){const t=token,fr=[],a=$('#arch'),me=document.createElement('div'),H=a.clientHeight,top=n==4?500:1200,tot=seq.reduce((x,k)=>x+k.d,0)*u;me.className='me';me.hidden=true;a.append(me);play(seq,{u,tn:'none'});const t0=performance.now()+120;for(;;){const at=(performance.now()-t0)/1000;if(at>tot+.45||!mic||t!=token)break;mic.an.getFloatTimeDomainData(mic.buf);const f=pitch(mic.buf,ac.sampleRate);let i=0,s0=0;while(i<seq.length-1&&s0+seq[i].d*u<at)s0+=seq[i++].d*u;me.hidden=!f;if(f){fr.push({t:at,f});let c=near(f,seq[i].c);while(c>top+150)c-=1200;while(c<-250)c+=1200;me.style.bottom=Math.max(2,Math.min(H-10,10+c/top*(H-90)))+'px'}await wait(35)}me.remove();
+let best=null;for(const lag of[0,.12,.24,.36]){let s0=lag;const D=seq.map(k=>{const e=s0+k.d*u,x=fr.filter(p=>p.t>s0+k.d*u*.25&&p.t<e).map(p=>near(p.f,k.c)-k.c);s0=e;return x.length?med(x):null}),g=D.filter(d=>d!=null&&Math.abs(d)<=55).length;if(!best||g>best.g)best={g,D}}
+let w=-1;best.D.forEach((d,i)=>{if(d!=null&&Math.abs(d)>55&&(w<0||Math.abs(d)>Math.abs(best.D[w])))w=i});const nm=w<0?'':NAMES[Object.keys(C).filter(k=>k>0&&k<9).find(k=>C[k]==seq[w].c||C[k]+1200==seq[w].c)];return{good:best.g/seq.length,heard:fr.length>5,tip:w<0?'':`${nm?'الدرجة '+nm:'إحدى الدرجات'}: ${best.D[w]<0?'ارفع':'اخفض'} صوتك ${Math.abs(best.D[w])>110?'أكثر':'قليلًا'}.`}}
+/* Free recitation against a verse contour: any starting pitch, flexible speed. Each note must last at least 40% of its share. */
+function judge(fr,i){if(fr.length<25)return null;let x=fr.map(p=>1200*Math.log2(p.f/st.hz));x=x.map((v,a)=>med(x.slice(Math.max(0,a-2),a+3)));const L=x.length,T=[],own=[],end=[],tot=AY[i].w.flatMap(w=>w.s).reduce((a,n)=>a+n.d,0);AY[i].w.forEach((w,k)=>w.s.forEach(n=>{const q=Math.max(1,Math.floor(L*n.d/tot*.4));for(let e=0;e<q;e++){T.push(n.c);own.push(k);end.push(e==q-1)}}));const m=T.length;let best=null;
+for(let o=-1300;o<=1300;o+=25){let c=new Float64Array(m).fill(1e9);const bk=[];for(let a=0;a<L;a++){const d=new Float64Array(m),b=new Uint8Array(m);for(let k=0;k<m;k++){const q=Math.min(300,Math.abs(x[a]-o-T[k])),stay=a?(end[k]?c[k]:1e9):(k?1e9:0),adv=a&&k?c[k-1]:1e9;b[k]=adv<=stay?1:0;d[k]=Math.min(stay,adv)+q}c=d;bk.push(b)}const cost=c[m-1]/L+Math.abs(o)*.004;if(!best||cost<best.cost)best={cost,o,bk}}
+const by=AY[i].w.map(()=>[]);let k=m-1;for(let a=L-1;a>=0;a--){by[own[k]].push(x[a]-best.o-T[k]);if(a&&best.bk[a][k])k--}
+const sp=v=>{v=[...v].sort((a,b)=>a-b);return v[v.length*.92|0]-v[v.length*.08|0]};return{w:by.map(d=>{const y=d.map(Math.abs);return d.length?Math.sign(med(d)||1)*med(y):null}),flat:sp(x)<.45*sp(T)}}
+async function askMic(say=M){try{sessionStorage.back=JSON.stringify([li,si,Date.now()])}catch(e){}const t=token;try{await openMic();if(t!=token){closeMic();return false}try{sessionStorage.removeItem('back')}catch(e){}return true}catch(e){if(t==token){say(e.name=='NotFoundError'?'لا يوجد ميكروفون متصل.':'لم يُسمح بالميكروفون. اسمح به لهذه الصفحة من إعدادات المتصفح، ثم أعد المحاولة.');micOff()}return false}}
+function clean(){token++;stop();if(mr){try{mr.stop()}catch(e){}}closeMic();leave();$('#bank').append($('#hallBox'))}
+function open(l,s){clean();li=l;si=s;ready=false;const L=LES[l][1],x=L[s];$('#home').hidden=true;$('#step').hidden=false;$('#bar').innerHTML=L.map((_,i)=>`<i class="${i<s?'d':i==s?'c':''}"></i>`).join('');$('#cnt').textContent=`${ar(s+1)} من ${ar(L.length)}`;$('#sT').textContent=x.t;$('#sD').textContent=x.d;$('#next').disabled=true;$('#next').textContent='أنجز الخطوة لتنتقل';W().innerHTML='';KIND[x.k](x);const A=$('#work #arch');if(A)A.onclick=e=>{const b=e.target.closest('button');if(b&&!$('#b').disabled)play([{c:+b.dataset.c,d:2}])};scrollTo(0,0);$('#sT').focus({preventScroll:true})}
+$('#next').onclick=()=>{if(!ready)return;if(si+1<LES[li][1].length){if(li==st.done){st.step=si+1;save()}open(li,si+1);return}if(li==st.done){st.done++;st.step=0;save()}finish()};
+function finish(){clean();ready=false;const last=li==LES.length-1;$('#bar').innerHTML=LES[li][1].map(()=>'<i class="d"></i>').join('');$('#cnt').textContent='';$('#sT').textContent=last?'أتممت رحلة البيات!':`أنجزت الدرس ${ar(li+1)}`;$('#sD').textContent=last?'اعرض تلاوتك على معلم متقن، وكرّر الدروس التي تحبها.':'خذ راحة لصوتك، أو أكمل إن كنت نشيطًا.';W().innerHTML=`<div class="arch" style="height:210px;display:grid;place-items:center"><b style="font:700 60px 'Noto Kufi Arabic',Tahoma;color:#fff">${ar(li+1)}</b></div>`;const n=$('#next');n.disabled=false;n.textContent=last?'العودة إلى الدروس':'الدرس التالي: '+LES[li+1][0];n.addEventListener('click',e=>{e.stopImmediatePropagation();last?home():open(li+1,0)},{once:true,capture:true});scrollTo(0,0)}
+function home(){clean();$('#step').hidden=true;$('#home').hidden=false;const d=Math.min(st.done,LES.length),all=d==LES.length;$('#hT').textContent=all?'أتممت الدروس كلها. راجع ما تشاء.':`الدرس ${ar(d+1)} من ${ar(LES.length)}: ${LES[d][0]}`;$('#start').textContent=all?'ابدأ من جديد':d||st.step?'أكمل':'ابدأ';
+$('#path').innerHTML=LES.map((l,i)=>(i%7?'':`<li><h2>${['القرار','الجواب','جواب الجواب والتلاوة'][i/7]}</h2></li>`)+`<li><button data-l="${i}" class="${i<d?'done':i==d?'cur':''}" ${i>d?'disabled':''}><i>${ar(i+1)}</i>${l[0]}${i<d?'<span class="mute" style="margin-inline-start:auto">منجز</span>':''}</button></li>`).join('');scrollTo(0,0)}
+$('#start').onclick=()=>st.done>=LES.length?open(0,0):open(st.done,Math.min(st.step,LES[st.done][1].length-1));$('#path').onclick=e=>{const b=e.target.closest('[data-l]');if(b){const i=+b.dataset.l;open(i,i==st.done?st.step:0)}};
+$('#exit').onclick=()=>{const n=$('#next');n.replaceWith(Object.assign(n.cloneNode(true),{onclick:n.onclick}));home()};
+home();if(window.claude)$('#ext').hidden=false;
+try{const b=JSON.parse(sessionStorage.back||'null');sessionStorage.removeItem('back');if(b&&Date.now()-b[2]<6e4){open(b[0],b[1]);const x=$('#m')||$('#anM');if(x)x.textContent='إن سمحت بالميكروفون فاضغط زره مرة أخرى.'}}catch(e){}
+}</script></body></html>
