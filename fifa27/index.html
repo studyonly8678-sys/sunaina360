@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>دليل فيفا ٢٧</title>
+<meta name="claude:search" content="موقع عربي من عدة صفحات لتعلّم لعبة فيفا ٢٧ على بلايستيشن ٥. فيه يد تحكم تفاعلية تضغط أزرارها لتعرف وظيفتها، وصفحات للهجوم والدفاع والمراوغات والكرات الثابتة، وعرض متحرك على اليد لكل حركة، وأكواد خطط جاهزة للنسخ مع شرح مبسط للأطفال وهجمة متحركة على الملعب، وإعدادات، وخطة تدريب لشهر، وعدّاد لأسباب الأهداف. FIFA 27, FC 27 guide, controls, tactic codes.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@700&family=Lalezar&family=Readex+Pro:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#EEF3EC,#0D1812);--card:light-dark(#fff,#18271F);--ink:light-dark(#10231B,#EAF2EB);--soft:light-dark(#445A4F,#A9BDB0);--line:light-dark(#CFDCD0,#2D4336);--chip:light-dark(#10231B,#EAF2EB);--chipt:light-dark(#fff,#10231B);--or:light-dark(#B93A08,#FF9D6E);--bl:light-dark(#1D4ED8,#9BB8FF);--gr:light-dark(#17543A,#8BD3AC)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:68px}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 'Readex Pro',Tahoma,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Lalezar,'Readex Pro',sans-serif;font-weight:400;line-height:1.2;margin:0;text-wrap:balance}
+h1{font-size:clamp(38px,8vw,56px)}h2{font-size:30px;margin-bottom:14px}h3{font-size:23px}
+p{margin:0;max-width:62ch}
+a{color:inherit}button,input{font:inherit;color:inherit}
+button{cursor:pointer}:focus-visible{outline:3px solid #F2B705;outline-offset:2px}
+.in{max-width:1120px;margin:auto;padding-inline:max(16px,4vw)}
+.head{color:#fff;padding-block:28px 30px}.head p{font-size:17px;margin-top:4px}
+.green{background:#17543A}.orange{background:#B93A08}.blue{background:#1D4ED8}
+.body{padding-block:30px 12px;display:grid;gap:36px}
+.rows{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:10px}
+.row{background:var(--card);border-radius:14px;padding:12px 14px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+.row>div:last-child{flex:1 1 150px}.mv{display:grid;grid-template-columns:minmax(0,1fr) auto}.mv>div:last-child{grid-column:1/-1}.see{min-height:44px;border:0;border-radius:11px;background:#F2B705;color:#10231B;font-weight:700;font-size:15px;padding:0 14px}.row b{display:block;font-size:17px;font-weight:700}.row small{font-size:15px;color:var(--soft)}
+.keys{display:flex;align-items:center;gap:6px;flex:0 0 172px;flex-wrap:wrap}
+.k{background:var(--chip);color:var(--chipt);min-width:40px;height:38px;padding:0 9px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:15px}
+.k.c{width:38px;min-width:38px;padding:0;border-radius:50%}.k.s{border-radius:20px;font-size:14px}
+.k svg,.d svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}.d{display:inline-flex}.d svg{width:26px;height:26px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+nav{position:sticky;top:0;z-index:9;background:#10231B;color:#fff}
+nav .in{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding-block:6px}
+nav a{flex:none;min-height:44px;padding:0 14px;display:flex;align-items:center;border-radius:10px;text-decoration:none;font-weight:600;font-size:15px}
+nav a[aria-current]{background:#fff;color:#10231B}
+</style>
+<nav aria-label="صفحات الموقع"><div class="in" id="nav">
+<a href="#home">الرئيسية</a><a href="#attack">الهجوم</a><a href="#defend">الدفاع</a><a href="#skills">المراوغات</a><a href="#setpieces">الثابتة</a><a href="#tactics">الخطط والأكواد</a><a href="#players">اللاعبون</a><a href="#options">الإعدادات</a><a href="#training">التدريب</a><a href="#fixes">لماذا أخسر؟</a>
+</div></nav>
+<main>
+
+<section data-p="home">
+<style>
+.hero{background:#17543A;color:#fff;padding-block:26px 34px}
+.hero .in{display:grid;gap:20px 40px;align-items:center}
+@media(min-width:860px){.hero .in{grid-template-columns:minmax(0,6fr) minmax(0,5fr)}.hero h1,.hero .sub{grid-column:1/-1}.hero .sub{margin-top:-14px}}
+.pad{position:relative;width:100%;max-width:600px;margin:auto;aspect-ratio:800/545;direction:ltr}
+.pad>svg{position:absolute;inset:0;width:100%;height:100%}
+.pad .b{position:absolute;transform:translate(-50%,-50%);border:0;background:#10231B;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0;font-size:clamp(13px,2.6vw,18px)}
+.pad .b svg{width:48%;height:48%;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+.pad .b[aria-pressed=true],.pad .b.on{background:#F2B705;color:#10231B}
+.pad .r{border-radius:50%}.pad .t{border-radius:12px}
+.pad .arrows{background:none!important}.pad .arrows svg{width:100%;height:100%;fill:#10231B;stroke:none}.pad .arrows[aria-pressed=true] svg{fill:#F2B705}
+.pad .dp{position:absolute;width:7%;height:10.3%;border-radius:8px;background:#F2B705;transform:translate(-50%,-50%)}
+.pad .on{box-shadow:0 0 0 5px #F2B70566;z-index:2}.pad .tap{animation:tap 1s ease-in-out infinite}
+@keyframes tap{0%,60%,100%{scale:1}30%{scale:.8}}
+.pad .up{animation:up 1.3s ease-in-out infinite}.pad .down{animation:down 1.3s ease-in-out infinite}.pad .side{animation:side 2s ease-in-out infinite}.pad .arcq{animation:arcq 1.6s ease-in-out infinite}.pad .arce{animation:arce 1.7s ease-in-out infinite}
+@keyframes up{0%,20%,100%{translate:0 0}50%,80%{translate:0 -45%}}@keyframes down{0%,20%,100%{translate:0 0}50%,80%{translate:0 45%}}@keyframes side{0%,50%,100%{translate:0 0}25%{translate:45% 0}75%{translate:-45% 0}}
+@keyframes arcq{0%,10%,100%{translate:0 0}30%{translate:0 -45%}50%{translate:32% -32%}70%,85%{translate:45% 0}}@keyframes arce{0%,10%,100%{translate:0 0}25%{translate:45% 0}40%{translate:32% 32%}55%{translate:0 45%}70%{translate:-32% 32%}82%{translate:-45% 0}}
+.pad .way{position:absolute;transform:translate(-50%,-50%);color:#B93A08;width:9%;z-index:3}.pad .way svg{display:block;width:100%;height:auto;fill:none;stroke:currentColor;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.info{background:#fff;color:#10231B;border-radius:18px;padding:18px 20px;min-height:270px;--chip:#10231B;--chipt:#fff;--soft:#445A4F}
+.info dl{margin:10px 0 0;display:grid;gap:8px}.info dl div{display:flex;gap:12px;align-items:baseline}
+.info dt{flex:0 0 92px;text-align:center;color:#fff;border-radius:8px;font-size:14px;font-weight:600;padding:2px 0}.info dd{margin:0;font-weight:600;font-size:17px}
+.info ul{list-style:none;margin:14px 0 0;padding:12px 0 0;border-top:2px solid #DCE6DA;display:grid;gap:8px}.info li{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.info li .keys{flex:none}
+.find{width:100%;min-height:52px;border:2px solid var(--line);border-radius:14px;background:var(--card);padding:0 16px;font-size:17px;margin-bottom:12px}
+.go{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px}
+.go a{color:#fff;text-decoration:none;border-radius:18px;padding:18px 20px 20px}.go a span{display:block;font-size:16px;margin-top:4px}
+</style>
+<div class="hero"><div class="in">
+<h1>دليل فيفا ٢٧</h1><p class="sub">اضغط أي زر في اليد لتعرف ماذا يفعل. وفي بقية الصفحات، اضغط «شاهد على اليد» لترى كل حركة خطوة خطوة.</p>
+<div class="pad" id="pad"><svg viewBox="0 0 800 545" aria-hidden="true"><path d="M150 120H650C715 120 748 158 760 225L788 440C797 505 768 535 728 535C684 535 668 500 640 470H160C132 500 116 535 72 535C32 535 3 505 12 440L40 225C52 158 85 120 150 120Z" fill="#fff"/><path d="M12 440C3 505 32 535 72 535C116 535 132 500 160 470H640C668 500 684 535 728 535C768 535 797 505 788 440C780 490 760 508 730 508C690 508 672 474 646 446H154C128 474 110 508 70 508C40 508 20 490 12 440Z" fill="#C9D8CB"/><rect x="304" y="140" width="192" height="112" rx="16" fill="#DCE6DA"/><circle cx="290" cy="385" r="68" fill="#C9D8CB"/><circle cx="510" cy="385" r="68" fill="#C9D8CB"/></svg></div>
+<div class="info" id="info" aria-live="polite"></div>
+</div></div>
+<div class="in body">
+<div><h2>ابحث عن حركة</h2><input class="find" id="find" type="search" placeholder="مثال: تسديدة، ركنية، الحارس" aria-label="ابحث عن حركة"><div class="rows" id="found"></div></div>
+<div><h2>ابدأ من هنا</h2><div class="go">
+<a class="green" href="#options"><h3>١. اضبط الإعدادات</h3><span>عشر دقائق مرة واحدة، والكاميرا أهمها.</span></a>
+<a class="blue" href="#defend"><h3>٢. أتقن الدفاع</h3><span>أكبر فرق في نسخة ٢٧، لأن الدفاع صار بيدك.</span></a>
+<a class="orange" href="#tactics"><h3>٣. انسخ كود خطة</h3><span>١٢ كودًا جاهزًا، وشرح مبسط لكل خطة: لماذا ومتى وكيف.</span></a>
+</div></div>
+</div>
+</section>
+
+<section data-p="attack" hidden><div class="head orange"><div class="in"><h1>الكرة معك</h1><p>الحركات التي تصنع الأهداف، ومتى تستعمل كل واحدة.</p></div></div><div class="in body" data-moves="attack"></div></section>
+<section data-p="defend" hidden><div class="head blue"><div class="in"><h1>الكرة مع الخصم</h1><p>زملاؤك لا يقطعون الكرة عنك كما في السابق، فالمدافع الذي تتحكم به هو الأهم.</p></div></div><div class="in body" data-moves="defend"></div></section>
+<section data-p="skills" hidden><div class="head orange"><div class="in"><h1>المراوغات</h1><p>يمنى ويسرى هما عصوا التحكم، والسهم اتجاه الحركة. حركتان متقنتان خير من عشر.</p></div></div><div class="in body" data-moves="skills"></div></section>
+<section data-p="setpieces" hidden><div class="head green"><div class="in"><h1>الكرات الثابتة</h1><p>بعد أن توجه الركنية تنتقل الكاميرا إلى المنطقة، ومعك لحظات تتحرك فيها بنفسك.</p></div></div><div class="in body" data-moves="setpieces"></div></section>
+
+<section data-p="tactics" hidden>
+<style>
+.pick{display:flex;flex-wrap:wrap;gap:8px}.pick button{min-height:44px;border:2px solid var(--line);background:var(--card);border-radius:12px;padding:4px 14px;font-weight:700}.pick button small{display:block;font-weight:500;font-size:13px;color:var(--soft)}
+.pick button[aria-pressed=true]{background:#17543A;border-color:#17543A;color:#fff}.pick button[aria-pressed=true] small{color:#fff}
+.tac{display:grid;gap:20px;align-items:start}@media(min-width:860px){.tac{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.pitch{position:relative;aspect-ratio:10/11;background:#17543A;border-radius:18px;overflow:hidden;direction:ltr}
+.pitch>svg{position:absolute;inset:0;width:100%;height:100%}
+.pitch button{border:0;cursor:pointer;min-height:40px;position:absolute;transform:translate(-50%,-50%);width:23.5%;background:#fff;color:#10231B;border-radius:9px;text-align:center;font-weight:700;font-size:clamp(13px,1.6vw,14px);line-height:1.3;padding:5px 2px}.pitch button[aria-pressed=true]{background:#F2B705}.pitch button span{display:block;font-weight:500;font-size:13px}
+.code{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;direction:ltr;font:700 clamp(18px,5vw,24px)/1 'JetBrains Mono',Consolas,monospace;margin-block:10px}
+.code span{background:var(--card);border:2px solid var(--line);border-radius:7px;height:46px;display:flex;align-items:center;justify-content:center}.code .u{color:var(--bl)}.code .n{color:var(--or)}.code .y{background:#F2B705;border-color:#F2B705;color:#10231B}
+.btn{min-height:48px;border:0;border-radius:12px;background:#B93A08;color:#fff;font-weight:700;padding:0 22px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-block:16px}.facts div{background:var(--card);border-radius:12px;padding:10px 12px;font-size:14px;color:var(--soft)}.facts b{display:block;font-size:19px;color:var(--ink)}
+.steps{margin:0;padding:0;list-style:none;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}.steps li{background:var(--card);border-radius:14px;padding:14px 16px}.steps b{display:block;font-size:17px}
+.ball{position:absolute;width:5.4%;aspect-ratio:1;border-radius:50%;background:#fff;border:3px solid #10231B;box-shadow:0 0 0 4px #F2B705;transform:translate(-50%,-50%);transition:left .9s ease-in-out,top .9s ease-in-out;z-index:5;pointer-events:none}
+.say{background:#F2B705;color:#10231B;border-radius:16px;padding:14px 18px;font-size:18px;font-weight:600;line-height:1.6;min-height:86px;margin-top:12px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.ctl .btn{flex:1 1 auto}
+.kid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}.kid article{background:var(--card);border-radius:18px;padding:18px 20px}.kid article.w{grid-column:1/-1}.kid p{font-size:17px;line-height:1.8}.kid h3{margin-bottom:6px}
+.nums{display:flex;gap:8px;font-size:15px;margin-top:6px}.nums div{flex:1 1 52px;text-align:center;font-weight:600}.nums b{display:block;font-family:Lalezar;font-size:44px;line-height:1.1;font-weight:400;color:var(--or)}
+</style>
+<div class="head green"><div class="in"><h1>الخطط والأكواد</h1><p>اختر خطة، انسخ كودها، وأدخله في اللعبة كما هو.</p></div></div>
+<div class="in body">
+<div><h2>أي خطة تناسبني؟</h2><div class="pick" id="which"></div></div>
+<div><h2>كل الخطط</h2><div class="pick" id="pick"></div></div>
+<div class="tac"><div><div class="pitch" id="pitch"></div><div class="say" id="say" aria-live="polite"></div><div class="ctl"><button class="btn" id="goal">شاهد كيف تسجل هدفًا</button><button class="plain" id="nextp">الخطوة التالية</button></div></div><div id="tinfo"></div></div>
+<div><h2 id="kidh"></h2><div class="kid" id="kid"></div></div>
+<div><h2>كلمات سهلة تحتاجها</h2><div class="kid">
+<article><h3>خط الدفاع</h3><p>تخيّل حبلًا يقف عليه المدافعون. رقم كبير: الحبل قريب من الخصم، فتضغط أكثر لكن خلفك فراغ. رقم صغير: الحبل قريب من مرماك، فأنت أأمن لكنك تضغط أقل.</p></article>
+<article><h3>بناء اللعب</h3><p>كيف تخرج الكرة من عندك. «متوازن»: قليل من كل شيء. «تمرير قصير»: زملاؤك يقتربون منك لتعطيهم الكرة.</p></article>
+<article><h3>العمق والعرض</h3><p>العمق هو الطريق في وسط الملعب نحو المرمى. العرض هو الطرفان عند خط التماس.</p></article>
+<article><h3>التمريرة البينية</h3><p>كرة تدخل من الباب المفتوح بين مدافعَين، ليركض إليها زميلك.</p></article>
+<article><h3>المرتدة</h3><p>تأخذ الكرة والخصم كله في ملعبك، فتركض إلى بيته وهو فارغ.</p></article>
+<article><h3>التسلل</h3><p>لا يجوز أن ينتظر زميلك خلف آخر مدافع قبل أن تمرر. مرّر أولًا، ثم يركض.</p></article></div></div>
+<div><h2>كيف تدخل الكود</h2><ol class="steps">
+<li><b>افتح تشكيلتك</b>من طور ألتميت تيم، ثم اضغط العصا اليسرى للداخل واختر الخطط. <button class="see" id="l3" style="display:block;margin-top:8px">شاهد على اليد</button></li>
+<li><b>تنقل بين خانات الخطط</b>حتى تصل إلى «استخدام كود».</li>
+<li><b>اكتب الكود حرفًا حرفًا</b>الحرف الكبير يختلف عن الصغير، والرموز جزء من الكود.</li>
+<li><b>قارن بما هنا</b>إذا ظهرت الأدوار أو خط الدفاع مختلفة، فعدّلها يدويًا.</li></ol></div>
+<div><h2>غيّر الخطة حسب النتيجة</h2><ol class="steps">
+<li><b>تحتاج هدفًا</b>حوّل إلى ٤-٤-٢ متوازنة، ولاعبا الوسط شاملان، والحارس متقدم.</li>
+<li><b>تحمي تقدمك</b>اجعل دور الظهيرين «دفاع»، أو انتقل إلى ٤-٢-٣-١ الضيقة.</li>
+<li><b>تُضرب خلف الدفاع</b>أنزل خط الدفاع أولًا، ٥ درجات كل مرة، قبل أن تغيّر الخطة.</li>
+<li><b>خصمك يلعب ٤-٣-١-٢</b>جرّب ٤-٣-٣، فالأجنحة تستغل المساحة التي يتركها على الطرفين.</li></ol></div>
+</div>
+</section>
+
+<section data-p="players" hidden><div class="head green"><div class="in"><h1>اللاعبون</h1><p>الأرقام الأساسية صارت أهم من المهارات الخاصة هذه السنة. انظر إلى الأرقام أولًا، ثم المهارة.</p></div></div><div class="in body"><div class="rows" id="plist"></div>
+<div><h2>قبل أن تشتري لاعبًا</h2><ol class="steps"><li><b>هل يناسب دوره في الخطة؟</b>اللاعب المتآلف مع الدور يتمركز أفضل من لاعب أغلى لا يعرفه.</li><li><b>هل عندك مدافع سريع؟</b>الخط المتقدم يحتاج قلب دفاع سريعًا على الأقل.</li><li><b>جرّبه قبل أن تحكم</b>خمس مباريات تكفي، لا مباراة واحدة.</li></ol></div></div></section>
+
+<section data-p="options" hidden><div class="head green"><div class="in"><h1>الإعدادات</h1><p>اضبطها مرة واحدة، ثم اتركها أسبوعين على الأقل حتى تتعود يدك.</p></div></div><div class="in body" id="opts"></div></section>
+
+<section data-p="training" hidden>
+<style>
+.week{background:var(--card);border-radius:18px;padding:18px 20px}.week label{display:flex;gap:12px;align-items:center;min-height:44px;padding-block:4px}
+.week input{width:24px;height:24px;flex:none;accent-color:#17543A}.week input:checked+span{text-decoration:line-through;color:var(--soft)}
+.bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:#F2B705}
+</style>
+<div class="head green"><div class="in"><h1>خطة الشهر</h1><p>٢٠ إلى ٣٠ دقيقة تدريب ثم مباراتان. ركّز كل أسبوع على شيء واحد. الخطة مقترحة، فعدّلها حسب وقتك.</p></div></div>
+<div class="in body"><div><b id="done"></b><div class="bar"><i id="pbar"></i></div></div><div class="rows" id="weeks"></div>
+<div><h2>في كل مباراة</h2><ol class="steps"><li><b>أول ١٥ دقيقة</b>راقب: هل يهاجم خصمك من العمق أم من الأطراف؟</li><li><b>إذا ضغط عليك</b>مرّر من لمسة واحدة، ثم أرسل بينية خلف خطه المتقدم.</li><li><b>إذا تكتل</b>انقل الكرة من جهة إلى جهة، ولا تركض داخل الزحام.</li><li><b>إذا تقدمت بعد الدقيقة ٧٥</b>احتفظ بالكرة ولا تستعجل الهجوم.</li><li><b>بعد خسارتين متتاليتين</b>توقف، فالعصبية تهدم ما تدربت عليه.</li></ol></div></div></section>
+
+<section data-p="fixes" hidden>
+<style>
+.why{display:grid;gap:10px}.why article{background:var(--card);border-radius:16px;padding:14px 18px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:center}
+.why p{grid-column:1/-1;color:var(--soft)}.why button{min-width:92px;min-height:48px;border:0;border-radius:12px;background:#1D4ED8;color:#fff;font-weight:700}
+.top{background:#F2B705;color:#10231B;border-radius:18px;padding:18px 20px}.top p{font-size:17px}
+.plain{min-height:44px;border:2px solid var(--line);background:none;border-radius:12px;padding:0 18px;font-weight:600}
+</style>
+<div class="head blue"><div class="in"><h1>لماذا أخسر؟</h1><p>بعد كل هدف يدخل عليك أو فرصة تضيع، اضغط السبب. الأكثر تكرارًا هو تمرينك القادم.</p></div></div>
+<div class="in body"><div class="top" id="top" aria-live="polite"></div><div class="why" id="why"></div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="plain" id="undo">تراجع عن آخر ضغطة</button><button class="plain" id="zero">ابدأ العد من جديد</button></div></div></section>
+</main>
+<style>
+.turn{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding-block:28px}.turn a{background:var(--card);border-radius:14px;padding:12px 18px;text-decoration:none;font-weight:700;font-size:17px}.turn a small{display:block;font-weight:400;color:var(--soft);font-size:14px}.turn a:last-child{text-align:end}
+footer{background:#10231B;color:#fff;padding-block:24px 40px;font-size:15px}footer a{display:inline-block;padding:8px 0;margin-inline-end:18px}
+</style>
+<style>
+dialog{border:0;border-radius:22px;padding:0;width:min(640px,calc(100vw - 20px));max-height:94vh;background:#17543A;color:#fff}dialog::backdrop{background:#000a}
+#dlg>div{padding:16px 18px 20px}#dlg header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}#dlg h2{margin:0}
+#shut{width:48px;height:48px;border:0;border-radius:12px;background:#10231B;color:#fff}#shut svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;display:block;margin:auto}
+#dlg .plain{border-color:#fff;flex:1 1 auto}.dots{display:flex;gap:6px;justify-content:center;margin-top:12px}.dots i{width:28px;height:7px;border-radius:4px;background:#5E8F76}.dots i.on{background:#F2B705}
+#dlg .pad{max-width:min(480px,62vh)}
+</style>
+<dialog id="dlg" aria-labelledby="dt"><div><header><h2 id="dt"></h2><button id="shut" aria-label="إغلاق"><svg viewBox="0 0 24 24"><path d="M5 5L19 19M19 5L5 19"/></svg></button></header><div class="pad" id="dpad"></div><div class="dots" id="dots"></div><div class="say" id="dsay" aria-live="polite"></div><div class="ctl"><button class="plain" id="dprev">السابق</button><button class="btn" id="dplay">إعادة</button><button class="plain" id="dnext">التالي</button></div></div></dialog>
+<div class="in turn" id="turn"></div>
+<footer><div class="in"><p>الأزرار حسب الإعداد الافتراضي. الأكواد منقولة من المواقع التالية كما نُشرت في ديسمبر ٢٠٢٦، ولم تُجرَّب داخل اللعبة، وقد يغيّرها أصحابها أو يغيّر تحديثٌ أثرها. الموقع غير رسمي.</p>
+<a href="https://www.fifplay.com/fc-27-controls/">الأزرار</a><a href="https://dotesports.com/ea-sports-fc/guides/ea-sports-fc-27-skills">المراوغات</a><a href="https://timesaver.gg/blog/fc-27-corners-how-to-score-defend-aerial-fortress-myth">الركنيات</a><a href="https://unplayed.gg/blog/fc-27-best-custom-tactics">أكواد الخطط ١</a><a href="https://www.easysbc.io/news/fc-27-best-formations-meta-tactics/">أكواد الخطط ٢</a><a href="https://www.mrgeek.net/blog/ea-fc-27-best-tactics">خطة ٤-٤-١-١</a><a href="https://playhub.com/blog/ea-fc/fc-27-best-settings-978062">الإعدادات</a><a href="https://allthings.how/ea-fc-27-best-playstyle-builds-for-every-role/">مهارات اللاعبين</a></div></footer>
+
+<script>{
+const $=i=>document.getElementById(i);
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const ico={O:['دائرة','M12 3.5A8.5 8.5 0 1 0 12 20.5A8.5 8.5 0 1 0 12 3.5Z'],X:['إكس','M5 5L19 19M19 5L5 19'],T:['مثلث','M12 3L21 19H3Z'],S:['مربع','M4.5 4.5H19.5V19.5H4.5Z'],
+aU:['السهم فوق','M12 21V4M5 11L12 4L19 11'],aD:['السهم تحت','M12 3V20M5 13L12 20L19 13'],aL:['السهم يسار','M21 12H4M11 5L4 12L11 19'],aR:['السهم يمين','M3 12H20M13 5L20 12L13 19'],
+'^':['لأعلى','M12 21V4M5 11L12 4L19 11'],v:['لأسفل','M12 3V20M5 13L12 20L19 13'],'<>':['يمينًا أو يسارًا','M2 12H22M7 7L2 12L7 17M17 7L22 12L17 17'],q:['لفّ من أعلى إلى الجانب','M4 5A14 14 0 0 1 19 19M12 19H19V12'],e:['لفّ من اليمين إلى اليسار من الأسفل','M20 5V10A8 8 0 0 1 4 10V6M0 10L4 5L8 10']};
+const svg=k=>`<svg viewBox="-1 -1 26 26" role="img" aria-label="${ico[k][0]}"><path d="${ico[k][1]}"/></svg>`;
+const key=k=>'OXTS'.includes(k)?`<span class="k c">${svg(k)}</span>`:/^a[UDLR]$/.test(k)?`<span class="k">${svg(k)}</span>`:ico[k]?`<span class="d">${svg(k)}</span>`:/^(\+|ثم|أو)$/.test(k)?`<span>${k}</span>`:k==='RS'||k==='LS'?`<span class="k s">${k==='RS'?'يمنى':'يسرى'}</span>`:`<span class="k">${k}</span>`;
+const keys=s=>`<div class="keys">${s.split(' ').map(key).join('')}</div>`;
+const word=m=>/[\u0600-\u06FF]/.test(m[2].replace(/ثم|أو/g,''));
+const row=m=>`<div class="row mv">${keys(m[2])}${word(m)?'<span></span>':`<button class="see" data-m="${M.indexOf(m)}" aria-label="شاهد على اليد: ${m[3]}">شاهد على اليد</button>`}<div><b>${m[3]}</b><small>${m[4]}</small></div></div>`;
+const A='attack',D='defend',K='skills',P='setpieces';
+const M=[
+[A,'التسديد','O ثم O','تسديدة أرضية','الضغطة الثانية بعد امتلاء القوة. من أضمن الطرق هذه السنة'],
+[A,'التسديد','R1 + O','تسديدة مقوّسة','من طرف المنطقة إلى الزاوية البعيدة'],
+[A,'التسديد','R1 + O ثم O','مقوّسة أرضية','من مسافة ١٠ إلى ١٥ ياردة'],
+[A,'التسديد','L1 + R1 + O','تسديدة صاروخية','فقط إذا كان أمامك فراغ ووقت'],
+[A,'التسديد','L1 + O','تسديدة ساقطة','إذا خرج الحارس من مرماه'],
+[A,'التسديد','L2 + O','تسديدة بوجه القدم الخارجي','إذا كانت الكرة على القدم الأضعف'],
+[A,'التمرير','X','تمريرة أرضية','الأساس، قصيرة ومتكررة'],
+[A,'التمرير','R1 + X','تمريرة أرضية قوية','لتخطي الضغط، أو إلى المهاجم عند نقطة الجزاء'],
+[A,'التمرير','T','تمريرة بينية','وجّه العصا بدقة، فاللعبة تتبع اتجاهك'],
+[A,'التمرير','R1 + T','تمريرة دقيقة','أنت تتحكم بالاتجاه والقوة كاملين'],
+[A,'التمرير','L1 + T','بينية عالية','إذا كان دفاع الخصم متقدمًا'],
+[A,'التمرير','T ثم T','بينية مرفوعة قليلًا','لتعبر فوق قدم المدافع'],
+[A,'التمرير','L1 + X','مرّر وانطلق','الممرر يركض للأمام، ثم أعدها له'],
+[A,'التمرير','S','عرضية أو كرة طويلة','إذا كان مهاجمك قويًا بالرأس'],
+[A,'التمرير','S ثم S','عرضية أرضية','من خط المرمى إلى زميل في المنطقة'],
+[A,'التحرك','L1','انطلاق زميل','وجّه نحوه ثم اضغط، ومرّر خلف الدفاع'],
+[A,'التحرك','L1 + R1','انطلاق مقوّس','حتى لا يقع زميلك في التسلل'],
+[A,'التحرك','L1 ثم RS','توجيه انطلاق زميل','أنت تختار الجهة التي يركض إليها'],
+[A,'التحرك','R1','ركض متحكم أو طلب دعم','مطولًا والكرة قريبة منك، ونقرة ليقترب زميل'],
+[A,'التحرك','L1 + LS','مراوغة جانبية','وجهك للمدافع وتتحرك يمينًا ويسارًا'],
+[A,'التحرك','L2','حماية الكرة','والمدافع خلفك، حتى يصل الدعم'],
+[A,'التحرك','R1 + RS','لمسة إلى الفراغ','ادفع الكرة باتجاه المساحة الخالية'],
+[A,'التحرك','O ثم X','خدعة تسديد','مع توجيه العصا إلى جهة الخروج'],
+[A,'التحرك','L2 + R2','إلغاء التسديدة الصاروخية','بعد أن تبدأها وقبل الركل، ليقفز المدافع عبثًا'],
+[D,'بالترتيب: كيف توقف الهجمة','L1','١. بدّل اللاعب مبكرًا','خذ لاعب الوسط أو الأقرب، لا قلب الدفاع'],
+[D,'بالترتيب: كيف توقف الهجمة','L2','٢. واجه المهاجم','اضغط مطولًا وابقَ بينه وبين المرمى'],
+[D,'بالترتيب: كيف توقف الهجمة','L2 + R2','٣. لاحقه إذا انطلق','أسرع، لكن تغيير الاتجاه أصعب'],
+[D,'بالترتيب: كيف توقف الهجمة','O','٤. اقطع الكرة','عندما تبتعد الكرة عن قدمه، لا قبلها'],
+[D,'حركات تحتاجها','RS','تبديل بالاتجاه','حرّك العصا نحو المدافع الذي تريده'],
+[D,'حركات تحتاجها','R1','زميل يضغط معك','مطولًا، وأنت تغلق خط التمرير'],
+[D,'حركات تحتاجها','X','احتواء أو التحام بالكتف','مطولًا. وهو التحام بالكتف إذا اخترت «الدفاع المتقدم»'],
+[D,'حركات تحتاجها','R1 + O','قطع قوي','أقوى، لكن الخطأ فيه أخطر'],
+[D,'حركات تحتاجها','S','زحلقة','آخر حل، وتجنبها داخل منطقتك'],
+[D,'حركات تحتاجها','R1 + S','زحلقة قوية','لإيقاف هجمة بعيدة عن منطقتك'],
+[D,'حركات تحتاجها','T','خروج الحارس','مطولًا، إذا انفرد بك المهاجم'],
+[D,'خطط سريعة بالأسهم','aU ثم aL','ضغط جماعي','إذا كنت متأخرًا وتريد الكرة بسرعة'],
+[D,'خطط سريعة بالأسهم','aU ثم aU','مصيدة التسلل','مخاطرة، استعملها قليلًا'],
+[D,'خطط سريعة بالأسهم','aU ثم aR','مهاجم إضافي','آخر الدقائق إذا احتجت هدفًا'],
+[D,'خطط سريعة بالأسهم','aU ثم aD','ادخلوا المنطقة','قبل أن ترفع العرضية'],
+[K,'ابدأ بهذه: نجمة ونجمتان','RS <>','دحرجة الكرة','ثبّت العصا جانبًا، لفتح زاوية التسديد'],
+[K,'ابدأ بهذه: نجمة ونجمتان','L1 + R1 + LS v','سحب الكرة للخلف','إذا اندفع المدافع نحوك'],
+[K,'ابدأ بهذه: نجمة ونجمتان','RS <>','تمويه بالجسم','نقرة سريعة للجانب، لا تثبيت'],
+[K,'ابدأ بهذه: نجمة ونجمتان','RS q','خطوة فوق الكرة','لفّة من الأعلى إلى الجانب وأنت تواجهه'],
+[K,'ابدأ بهذه: نجمة ونجمتان','L1 + R1 + RS','تمرير بين القدمين','إذا وقف المدافع أمامك وقدماه مفتوحتان'],
+[K,'بعد أن تتقنها: ٣ إلى ٥ نجوم','L2 + O ثم X','قطع بالكعب','٣ نجوم: وأنت تركض، مع يسرى للجانب'],
+[K,'بعد أن تتقنها: ٣ إلى ٥ نجوم','RS ^ ثم v','كعب إلى كعب','٤ نجوم: انطلاقة مفاجئة للأمام'],
+[K,'بعد أن تتقنها: ٣ إلى ٥ نجوم','RS ^ ثم <>','توقف وانعطاف','٤ نجوم: وأنت تركض على الطرف'],
+[K,'بعد أن تتقنها: ٣ إلى ٥ نجوم','RS <> ثم ^','دحرجة مع دوران','٤ نجوم: حركة جديدة هذه السنة'],
+[K,'بعد أن تتقنها: ٣ إلى ٥ نجوم','RS e','المطاطية','٥ نجوم: لفّة من اليمين إلى اليسار'],
+[K,'ثلاث قواعد','واحدة','حركة واحدة تكفي','بعدها مرّر أو سدّد فورًا'],
+[K,'ثلاث قواعد','المسافة','نفّذها قبل المدافع بخطوة','إذا لامسك فقد تأخرت'],
+[K,'ثلاث قواعد','النجوم','اعرف نجوم لاعبك','لا ينفذ حركة أعلى من نجومه'],
+[P,'ركنية لك','LS + S','ارفع العرضية','وجّهها إلى أطول لاعب وأفضلهم بالرأس'],
+[P,'ركنية لك','R1 + LS','تفلّت من المراقب','بعد أن تنتقل الكاميرا إلى المنطقة'],
+[P,'ركنية لك','L2 + LS','احجز المدافع','بعد أن تجد الفراغ، حتى لا يسبقك'],
+[P,'ركنية لك','O','اضرب بالرأس وأنت تتحرك','ابدأ خطوة خارج مسار الكرة ثم اهجم عليها'],
+[P,'ركنية لك','LS + X','ركنية قصيرة','نوّع بها حتى لا يتوقعك الخصم'],
+[P,'ركنية عليك','قبلها','اختر مدافعك قبل الركلة','لا تبدّل والكرة في الهواء'],
+[P,'ركنية عليك','الرجل','راقب لاعب الخصم، لا الكرة','المنطلق للقائم القريب غالبًا تمويه'],
+[P,'ركنية عليك','R1 + LS','اسبقه من جهة المرمى','كن أنت بينه وبين الشباك'],
+[P,'ركلات الجزاء','LS + O','سدّد ركلة الجزاء','إلى الزاوية، وغيّر جهتك كل مرة'],
+[P,'ركلات الجزاء','L1 + O','ركلة ساقطة في الوسط','مخاطرة، إذا كان الحارس يرتمي مبكرًا'],
+[P,'ركلات الجزاء','RS <>','ارتمِ بالحارس','اختر الجهة لحظة التسديد'],
+[P,'ركلات الجزاء','LS <>','حرّك الحارس على الخط','قبل التسديد، لتشتيت المسدد'],
+[P,'الركلات الحرة','LS + O','سدّد مباشرة','اختر لاعبًا متخصصًا بالكرات الثابتة'],
+[P,'الركلات الحرة','LS + S','ارفعها إلى المنطقة','إذا كانت الزاوية ضيقة أو بعيدة'],
+[P,'الركلات الحرة','T','الحائط يقفز','وأنت تدافع، إذا كانت الركلة قريبة'],
+[P,'الركلات الحرة','X','الحائط يندفع','مخاطرة، يترك فراغًا خلفه'],
+[P,'الركلات الحرة','L2 أو R2','حرّك الحائط','غطِّ به الزاوية القريبة']];
+document.querySelectorAll('[data-moves]').forEach(b=>{const g={};M.filter(m=>m[0]===b.dataset.moves).forEach(m=>(g[m[1]]??=[]).push(m));b.innerHTML=Object.entries(g).map(([n,r])=>`<div><h2>${n}</h2><div class="rows">${r.map(row).join('')}</div></div>`).join('')});
+
+// controller: id, x, y, w, h (viewBox units), class, name, attack, defence
+const B=[['L2',160,32,190,60,'t','L2','حماية الكرة بالجسم','مواجهة المهاجم (مطولًا)'],['R2',640,32,190,60,'t','R2','ركض سريع','ركض سريع، للحاق فقط'],['L1',160,94,210,50,'t','L1','إرسال زميل للأمام','تبديل اللاعب'],['R1',640,94,210,50,'t','R1','ركض متحكم وطلب دعم','زميل يضغط معك (مطولًا)'],
+['arrows',160,250,190,190,'arrows','الأسهم','خطط سريعة: مهاجم إضافي أو دخول المنطقة','خطط سريعة: ضغط جماعي أو مصيدة تسلل'],
+['T',626,174,86,86,'r','مثلث','تمريرة بينية','خروج الحارس (مطولًا)'],['O',702,250,86,86,'r','دائرة','تسديد أو ضربة رأس','قطع الكرة واقفًا'],['X',626,326,86,86,'r','إكس','تمريرة أرضية','احتواء، أو التحام في الدفاع المتقدم'],['S',550,250,86,86,'r','مربع','تمريرة عالية أو عرضية','زحلقة'],
+['LS',290,385,104,104,'r','العصا اليسرى','تحريك اللاعب وتوجيه الكرة','تحريك المدافع'],['RS',510,385,104,104,'r','العصا اليمنى','المراوغات ولمسة الكرة','اختيار المدافع بالاتجاه']];
+const padB=tag=>B.map(b=>`<${tag} class="b ${b[5]}" data-b="${b[0]}" ${tag==='button'?`aria-label="${b[6]}"`:''} style="left:${b[1]/8}%;top:${b[2]/5.45}%;width:${b[3]/8}%;height:${b[4]/5.45}%">${b[0]==='arrows'?'<svg viewBox="0 0 90 90"><path d="M32 3h26a4 4 0 0 1 4 4v21h21a4 4 0 0 1 4 4v26a4 4 0 0 1-4 4H62v21a4 4 0 0 1-4 4H32a4 4 0 0 1-4-4V62H7a4 4 0 0 1-4-4V32a4 4 0 0 1 4-4h21V7a4 4 0 0 1 4-4Z"/></svg>':'OXTS'.includes(b[0])?svg(b[0]):b[0]==='LS'?'يسرى':b[0]==='RS'?'يمنى':b[0]}</${tag}>`).join('');
+$('dpad').innerHTML=$('pad').innerHTML+padB('span');$('pad').insertAdjacentHTML('beforeend',padB('button'));
+const press=id=>{const b=B.find(x=>x[0]===id),c=M.filter(m=>(m[0]===A||m[0]===D)&&m[2].includes(' ')&&(id==='arrows'?/a[UDLR]/.test(m[2]):m[2].split(' ').includes(id))).slice(0,4);
+document.querySelectorAll('#pad button').forEach(e=>e.setAttribute('aria-pressed',e.dataset.b===id));
+$('info').innerHTML=`<h2 style="margin:0">${b[6]}</h2><dl><div><dt class="orange">الكرة معك</dt><dd>${b[7]}</dd></div><div><dt class="blue">مع الخصم</dt><dd>${b[8]}</dd></div></dl>${c.length?`<ul>${c.map(m=>`<li>${keys(m[2])}<button class="see" data-m="${M.indexOf(m)}">شاهد</button><span>${m[3].replace(/^.\. /,'')}</span></li>`).join('')}</ul>`:''}`};
+$('pad').onclick=e=>{const b=e.target.closest('button');if(b)press(b.dataset.b)};press('L2');
+
+// controller demo: turns a move's key string into spoken steps
+const still=matchMedia('(prefers-reduced-motion: reduce)');
+const isS=k=>k==='LS'||k==='RS',nm=k=>({O:'الدائرة',X:'الإكس',T:'المثلث',S:'المربع',aU:'السهم فوق',aD:'السهم تحت',aL:'السهم يسار',aR:'السهم يمين',LS:'العصا اليسرى',RS:'العصا اليمنى'})[k]||k;
+const fin=k=>/^[LR][12]$/.test(k)?(k[0]==='L'?'بسبابتك اليسرى':'بسبابتك اليمنى'):k==='LS'||k[0]==='a'?'بإبهامك الأيسر':'بإبهامك الأيمن';
+const way={'^':['up','للأعلى'],v:['down','للأسفل'],'<>':['side','إلى الجانب الذي تريده'],q:['arcq','لفّة من الأعلى إلى الجانب'],e:['arce','لفّة من اليمين إلى اليسار مرورًا بالأسفل'],'':['side','نحو الجهة التي تريدها']};
+const steps=m=>{const long=/مطول|حماية|لاحقه|ثبّت العصا/.test(m[3]+m[4]),out=[];let held=[],stick='',prev='';
+if(m[2]==='L3')return[{on:['LS'],t:'ضع إبهامك الأيسر على العصا اليسرى.'},{tap:'LS',t:'اضغط العصا نفسها للداخل مثل الزر، ولا تحركها.'},{t:'تظهر لك قائمة. اختر منها الخطط.'}];
+if(m[2].includes(' أو ')){const a=m[2].split(' أو ');return[...a.map((k,i)=>({tap:k,t:`${i?'أو اضغط':'اضغط'} ${nm(k)} ${fin(k)}.`})),{t:`النتيجة: ${m[3]}. ${m[4]}.`}]}
+m[2].split(' ثم ').forEach((ph,pi)=>{const it=[];ph.split(' ').filter(x=>x!=='+').forEach(x=>{if(way[x]){if(it.length&&isS(it[it.length-1].k))it[it.length-1].d=x;else it.push({k:stick,d:x})}else it.push({k:x,d:''});});
+it.forEach(x=>{if(isS(x.k))stick=x.k});
+const last=it.pop();
+it.forEach(x=>{if(isS(x.k))out.push({on:[...held],mv:x.k,d:'',t:`وجّه ب${nm(x.k)} نحو المكان الذي تريده.`});else{held.push(x.k);out.push({on:[...held],t:`اضغط ${nm(x.k)} ${fin(x.k)} ولا ترفع إصبعك.`})}});
+const w=held.length?`وأنت ضاغط ${held.map(nm).join(' و')}، `:'';
+if(isS(last.k))out.push({on:[...held],mv:last.k,d:last.d,t:`${w}حرّك ${nm(last.k)} ${way[last.d][1]}${long&&last.d==='<>'&&/ثبّت العصا/.test(m[4])?' وثبّتها':''}، ${fin(last.k)}.`});
+else out.push({on:[...held],tap:last.k,t:`${pi?'ثم بسرعة ':''}${w}اضغط ${nm(last.k)} ${prev===last.k?'مرة ثانية':long&&(!held.length||last.k==='R2')?'وابقَ ضاغطًا':'ضغطة'}، ${fin(last.k)}.${last.k==='O'&&m[1]==='التسديد'&&!pi?' كلما طالت الضغطة زادت القوة.':''}`});
+prev=last.k});
+out.push({t:`النتيجة: ${m[3].replace(/^.\. /,'')}. ${m[4]}.`});return out};
+let ds=[],di=0,dt=0;
+const dp={aU:[160,190],aD:[160,310],aL:[100,250],aR:[220,250]};
+const paint=()=>{const x=ds[di],pad=$('dpad');pad.querySelectorAll('.dp,.way').forEach(e=>e.remove());pad.querySelectorAll('.b').forEach(e=>{e.classList.remove('on','tap','up','down','side','arcq','arce');void e.offsetWidth;const k=e.dataset.b;if(x.on?.includes(k))e.classList.add('on');if(x.tap===k)e.classList.add('on','tap');if(x.mv===k)e.classList.add('on',way[x.d][0])});
+if(dp[x.tap]){const[a,b]=dp[x.tap];pad.insertAdjacentHTML('beforeend',`<span class="dp tap" style="left:${a/8}%;top:${b/5.45}%"></span>`)}
+if(x.mv){const b=B.find(q=>q[0]===x.mv);pad.insertAdjacentHTML('beforeend',`<span class="way" style="left:${b[1]/8}%;top:${(b[2]+98)/5.45}%">${svg(x.d||'<>')}</span>`)}
+$('dsay').textContent=x.t;$('dots').innerHTML=ds.map((_,i)=>`<i class="${i<=di?'on':''}"></i>`).join('');$('dprev').disabled=!di;$('dnext').disabled=di===ds.length-1};
+const run=()=>{clearInterval(dt);if(still.matches)return;dt=setInterval(()=>{if(di<ds.length-1){di++;paint()}else clearInterval(dt)},3200)};
+const demo=m=>{ds=steps(m);di=0;$('dt').textContent=m[3].replace(/^.\. /,'');$('dlg').showModal();paint();run()};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b)demo(M[b.dataset.m])});
+$('l3').onclick=()=>demo(['','','L3','ضغط العصا اليسرى للداخل','']);
+$('shut').onclick=()=>$('dlg').close();$('dlg').onclose=()=>clearInterval(dt);$('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').close()};
+$('dplay').onclick=()=>{di=0;paint();run()};$('dprev').onclick=()=>{clearInterval(dt);if(di)di--;paint()};$('dnext').onclick=()=>{clearInterval(dt);if(di<ds.length-1)di++;paint()};
+
+
+const norm=s=>s.replace(/[\u064B-\u0652]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/(^|\s)ال/g,'$1').toLowerCase();
+const find=()=>{const q=norm($('find').value.trim());try{sessionStorage.setItem('fq',$('find').value)}catch{}
+const r=q?M.filter(m=>norm(m[3]+' '+m[4]+' '+m[1]+' '+m[2]).includes(q)):[];$('found').innerHTML=q?(r.length?r.slice(0,12).map(row).join(''):'<p>لا توجد حركة بهذا الاسم. جرّب كلمة أقصر.</p>'):''};
+try{$('find').value=sessionStorage.getItem('fq')||''}catch{}
+$('find').oninput=find;find();
+
+// formations: positions [x%,y%,role,focus]
+const back=(f,g='حارس',gf='دفاع')=>[[14,72,'ظهير',f],[38,78,'قلب دفاع','دفاع'],[62,78,'قلب دفاع','دفاع'],[86,72,'ظهير',f],[50,92,g,gf]];
+const f4312=(g,gf)=>[[30,10,'مهاجم متقدم','هجوم'],[70,10,'مهاجم متقدم','هجوم'],[50,26,'مهاجم ظل','هجوم'],[20,48,'وسط شامل','قطع الكرة'],[50,53,'ارتكاز ثابت','دفاع'],[80,48,'وسط شامل','قطع الكرة'],...back('متوازن',g,gf)];
+const f4213=w=>[[50,9,'مهاجم متقدم','هجوم'],[15,19,'جناح للداخل',w],[85,19,'جناح للداخل',w],[50,33,'صانع لعب','متوازن'],[33,54,'صانع متأخر','بناء'],[67,54,'صانع متأخر','بناء'],...back('دفاع')];
+const f442=[[33,10,'مهاجم متقدم','هجوم'],[67,10,'مهاجم متقدم','هجوم'],[13,40,'جناح للداخل','متوازن'],[38,47,'وسط شامل','متوازن'],[62,47,'وسط شامل','متوازن'],[87,40,'جناح للداخل','متوازن'],...back('متوازن')];
+const bare=a=>a.map(p=>[p[0],p[1],{'مهاجم متقدم':'مهاجم','جناح للداخل':'جناح','وسط شامل':'وسط','ارتكاز ثابت':'وسط','مهاجم ظل':'صانع لعب','صانع متأخر':'ارتكاز'}[p[2]]||p[2],'']);
+const F=[
+['٤-٣-١-٢','الأكثر استخدامًا','8pUGtyUFG6o9','متوازن','متوازن','٦٠','السيطرة على العمق والتمرير السريع بين صانع اللعب والمهاجمين. لا أجنحة فيها، فالظهيران السريعان هما مصدر العرض.',f4312()],
+['٤-٣-١-٢','ضغط أعلى','@pXJw1X#J98A','متوازن','مرتفع','٦١','مثل السابقة مع ضغط أعلى وحارس متقدم. انتبه للمساحة خلف الظهيرين.',f4312('حارس متقدم','متوازن')],
+['٤-٢-١-٣','أجنحة وارتكازان','HZjHoN5NRDz#','متوازن','متوازن','٦٠','لمن يحب الأجنحة مع حماية من لاعبي ارتكاز. ثاني أكثر خطة استخدامًا.',f4213('متوازن')],
+['٤-٢-١-٣','هجوم مباشر','7ZX5UBtBF3X7','متوازن','متوازن','٥٠','بناء من الخلف ثم انتقال سريع للأمام. خطها الأقل ارتفاعًا يناسبك إذا كنت تُضرب خلف الدفاع.',f4213('هجوم')],
+['٤-٣-٣','الأكثر توازنًا','rAELNvDx1nos','متوازن','مرتفع','٦٢','توازن بين الهجوم والدفاع، ومناسبة ضد ٤-٣-١-٢. تحتاج صبرًا في الهجوم.',[[50,10,'مهاجم وهمي','هجوم'],[15,18,'جناح للداخل','متوازن'],[85,18,'جناح للداخل','متوازن'],[28,42,'وسط شامل','متوازن'],[72,42,'وسط شامل','متوازن'],[50,57,'ارتكاز ثابت','دفاع'],...back('دفاع','حارس متقدم','متوازن')]],
+['٤-١-٢-١-٢','ضيقة','zwM9k3L79xf&','متوازن','متوازن','٦٠','مثلثات قصيرة وتمرير ومتابعة من العمق. تحتاج ارتكازًا قويًا لأنه وحده.',[[33,10,'مهاجم متقدم','هجوم'],[67,10,'مهاجم متقدم','هجوم'],[50,26,'صانع لعب',''],[25,43,'وسط شامل',''],[75,43,'وسط شامل',''],[50,58,'ارتكاز ثابت','دفاع'],...back('')]],
+['٤-٤-٢','مرتدات','44SCB84AC2E5','متوازن','متوازن','٥٦','خطان من أربعة في الدفاع، ثم مرتدة مباشرة إلى المهاجمين. سهلة للمبتدئ.',f442],
+['٤-٢-٣-١','ضيقة','mQ?QFQ?uwkSn','متوازن','متوازن','٦٠','للمحافظة على التقدم في آخر المباراة، بارتكازين ثابتين.',[[50,9,'مهاجم متقدم','هجوم'],[20,27,'مهاجم ظل','هجوم'],[50,31,'صانع لعب','متوازن'],[80,27,'مهاجم ظل','هجوم'],[33,54,'ارتكاز ثابت','دفاع'],[67,54,'ارتكاز ثابت','دفاع'],...back('متوازن')]],
+['٤-٢-٣-١','واسعة','zYLd5D$79xf&','متوازن','متوازن','٦٠','توسيع الملعب بالجناحين مع ارتكازين. الأدوار غير منشورة، فستراها بعد إدخال الكود.',bare([[50,9,'مهاجم متقدم'],[13,28,'جناح للداخل'],[50,31,'صانع لعب'],[87,28,'جناح للداخل'],[33,54,'صانع متأخر'],[67,54,'صانع متأخر'],...back('')])],
+['٤-٢-١-٣','كونور وولف','FZhjfr1NPjKF','','','','مهاجم وهمي بين جناحين يدخلان للعمق. بقية الأدوار تظهر بعد إدخال الكود.',bare(f4213('')).map((p,i)=>i?p:[50,9,'مهاجم وهمي',''])],
+['٤-٤-٢','إنسبشن','?5Y8PsaE#6q@','','','','مهاجم محطة قوي بجانبه مهاجم متقدم. بقية الأدوار تظهر بعد إدخال الكود.',bare(f442).map((p,i)=>i===0?[33,10,'مهاجم محطة','']:i===1?[67,10,'مهاجم متقدم','']:p)],
+['٤-٣-١-٢','أوفي','toFXPR913rau','','','','نسخة لاعب محترف من الخطة الأشهر. الأدوار تظهر بعد إدخال الكود.',bare(f4312())],
+['٤-٤-١-١','تكز، بلا كود','','تمرير قصير','مرتفع','٦١ إلى ٦٥','خطة أحد أقوى المحترفين. لم يُنشر لها كود، فأدخل الأدوار الظاهرة على الملعب يدويًا.',[[50,9,'مهاجم متقدم','هجوم'],[50,26,'صانع لعب','متوازن'],[13,42,'جناح للداخل','متوازن'],[38,50,'صانع متأخر','بناء'],[62,50,'صانع متأخر','بناء'],[87,42,'جناح للداخل','متوازن'],...back('متوازن')]]];
+const Q={
+a:{of:[0,1,11],n:[['٤','مدافعون'],['٣','وسط'],['١','خلف الهجوم'],['٢','مهاجمان']],im:'تخيّل مجموعة أصدقاء يمشون في ممر ضيق وهم متلاصقون. الكرة تنتقل بينهم بسرعة، ومن الصعب أن يأخذها أحد.',why:'لأن عندك ناسًا كثيرين في وسط الملعب. كلما أعطيت الكرة لواحد وجدت بجانبه اثنين آخرين. وعندك مهاجمان، فإذا راقب المدافع واحدًا بقي الثاني وحده.',when:'استعملها إذا كنت تحب التمرير القصير، أو كان خصمك يترك وسط الملعب فارغًا.',no:'لا تستعملها إذا كان خصمك يهاجم دائمًا من الطرفين بأجنحة سريعة، فلا أحد عندك يحرس الطرف إلا الظهير.',df:'أغلق الباب الأوسط بلاعب الارتكاز. إذا ذهب خصمك للطرف، فاخرج إليه بلاعب الوسط القريب، واترك قلبي الدفاع في مكانهما.',tip:'لا تركض بالكرة. مرّر، ثم مرّر، ثم مرّر.',p:[[4,'لاعب الارتكاز معه الكرة. ارفع رأسك وانظر أمامك.'],[2,'مرّر أرضية إلى مهاجم الظل. هو الآن بين المدافعين.'],[1,'المهاجم الأيمن يركض للأمام. أرسل له بينية بالمثلث.'],['g','صار وحده أمام الحارس. تسديدة أرضية: هدف!']]},
+b:{of:[2,3,9],n:[['٤','مدافعون'],['٢','ارتكازان'],['١','صانع لعب'],['٣','مهاجم وجناحان']],im:'تخيّل طائرة: الجناحان يطيران على الجانبين، والمهاجم هو المقدمة، والارتكازان هما المحرك الذي يحميها من الخلف.',why:'لأن الجناحين يفتحان الملعب. المدافعون يبتعدون عن بعضهم ليراقبوهما، فيظهر باب مفتوح في الوسط. ومعك حارسان إضافيان أمام الدفاع إذا ضاعت الكرة.',when:'استعملها إذا كان عندك جناحان سريعان، أو كنت تريد هجومًا ودفاعًا معًا.',no:'لا تستعملها إذا كان جناحاك بطيئين، فقوتها كلها في سرعتهما.',df:'اترك الارتكازين أمام قلبي الدفاع مثل الجدار. لا تخرج بالاثنين معًا، واحد يضغط وواحد يبقى.',tip:'أعطِ الكرة للجناح وهو يركض، لا وهو واقف.',p:[[4,'أحد الارتكازين أخذ الكرة. الهجمة تبدأ من هنا.'],[3,'مرّرها إلى صانع اللعب في الوسط.'],[2,'الجناح الأيمن يركض في الطرف. أرسل له بينية.'],[0,'وصل قرب خط المرمى. عرضية أرضية إلى المهاجم.'],['g','لمسة واحدة أمام المرمى: هدف!']]},
+c:{of:[4],n:[['٤','مدافعون'],['٣','وسط'],['٣','مهاجم وجناحان']],im:'تخيّل مثلثات كثيرة مرسومة على الملعب. أينما كانت الكرة، تجد زميلين يصنعان معك مثلثًا.',why:'لأن فيها لاعبين في كل مكان: في الوسط وعلى الطرفين. والمهاجم «وهمي»، يرجع ليأخذ الكرة فيتبعه المدافع، ويترك خلفه فراغًا يدخله الجناح.',when:'استعملها ضد ٤-٣-١-٢ خاصة، لأن خصمك لا يملك أحدًا على الطرفين وأنت عندك جناحان.',no:'لا تستعملها إذا كنت مستعجلًا دائمًا. هذه الخطة تحتاج صبرًا حتى يفتح الباب.',df:'لاعب ارتكاز واحد يحرس العمق، فلا تسحبه من مكانه. اضغط بلاعبي الوسط الآخرين.',tip:'إذا رجع المهاجم الوهمي للخلف، فانظر إلى الجناح: هو من سيركض.',p:[[5,'الارتكاز معه الكرة. لا تستعجل.'],[3,'مرّرها إلى لاعب الوسط الأيسر.'],[0,'المهاجم الوهمي رجع ليأخذها، والمدافع خرج وراءه.'],[2,'ظهر فراغ خلف المدافع. أرسل بينية إلى الجناح الأيمن.'],['g','سدّد نحو الزاوية البعيدة: هدف!']]},
+d:{of:[5],n:[['٤','مدافعون'],['١','ارتكاز'],['٢','وسط'],['١','صانع لعب'],['٢','مهاجمان']],im:'تخيّل ماسة في وسط الملعب: واحد في الأسفل، واثنان في الجانبين، وواحد في الأعلى. الكرة تدور داخل الماسة.',why:'لأن اللاعبين قريبون جدًا من بعضهم. تمرّر وتركض وتأخذها مرة ثانية قبل أن يفهم خصمك ما حدث.',when:'استعملها إذا كنت سريع التمرير وتحب حركة «مرّر وانطلق».',no:'لا تستعملها إذا كنت مبتدئًا وتفقد الكرة كثيرًا، لأن حارسًا واحدًا فقط يقف أمام دفاعك.',df:'الارتكاز وحده في الأسفل، فاجعله ثابتًا دائمًا. إذا ضاعت الكرة، فارجع بلاعبي الوسط أولًا.',tip:'الزر `L1` مع الإكس هو صديقك في هذه الخطة.',p:[[5,'الارتكاز في أسفل الماسة معه الكرة.'],[3,'مرّرها إلى الجانب الأيسر من الماسة.'],[2,'ثم إلى صانع اللعب في أعلى الماسة.'],[0,'مرّر وانطلق مع المهاجم الأيسر.'],['g','دخلت المنطقة من بين المدافعين: هدف!']]},
+e:{of:[6,10],n:[['٤','مدافعون'],['٤','وسط'],['٢','مهاجمان']],im:'تخيّل سورين، كل سور فيه أربعة لاعبين، وأمامهما سهمان جاهزان للانطلاق.',why:'لأنها الأسهل. كل لاعب مكانه واضح: أربعة خلف وأربعة أمامهم. الخصم يجد جدارين، وإذا أخذت الكرة فعندك مهاجمان ينتظرانك.',when:'استعملها إذا كنت مبتدئًا، أو كان خصمك يهاجم بكل لاعبيه ويترك خلفه فراغًا.',no:'لا تستعملها إذا كان خصمك يملك ثلاثة في الوسط ويمرر جيدًا، فعندك اثنان فقط هناك.',df:'اترك السورين قريبين من بعضهما. لا تركض خلف الكرة، بل انتظرها عند الجدار ثم اقطعها.',tip:'لحظة تأخذ الكرة، انظر فورًا إلى المهاجمين قبل أي شيء.',p:[[3,'قطعت الكرة في الوسط. الخصم كله متقدم!'],[0,'مرّر بسرعة إلى المهاجم الأيسر.'],[1,'المهاجم الثاني يركض في الفراغ. أرسلها له.'],['g','مرتدة من ثلاث لمسات: هدف!']]},
+f:{of:[7],n:[['٤','مدافعون'],['٢','ارتكازان'],['٣','صنّاع'],['١','مهاجم']],im:'تخيّل قلعة. أمام بابها حارسان لا يتحركان أبدًا، ولا يدخل أحد من الوسط.',why:'لأن فيها ستة لاعبين يدافعون: أربعة مدافعين وارتكازان ثابتان. وثلاثة لاعبين قريبين من المهاجم يحتفظون بالكرة.',when:'استعملها وأنت فائز بهدف، في آخر ربع ساعة، لتحمي فوزك.',no:'لا تستعملها وأنت خاسر وتحتاج هدفًا بسرعة، فعندك مهاجم واحد فقط.',df:'لا تخرج بالارتكازين. دع الخصم يمرر بعيدًا، واقطع فقط إذا اقترب من منطقتك.',tip:'وأنت فائز، التمريرة الآمنة أفضل من التمريرة الجميلة.',p:[[4,'الارتكاز معه الكرة. أنت فائز، فلا تستعجل.'],[1,'مرّرها إلى اللاعب الأيسر خلف المهاجم.'],[2,'أعدها إلى صانع اللعب في الوسط.'],[0,'فُتح الباب! بينية إلى المهاجم.'],['g','هدف ثانٍ، والفوز صار أسهل!']]},
+g:{of:[8],n:[['٤','مدافعون'],['٢','ارتكازان'],['٣','صانع وجناحان'],['١','مهاجم']],im:'تخيّل مروحة مفتوحة: الجناحان بعيدان عند خطي التماس، فيصير الملعب كبيرًا على خصمك.',why:'لأن الخصم يتعب وهو يركض من طرف إلى طرف. وإذا كان متكتلًا في الوسط، فأنت تدخل من الجانبين.',when:'استعملها إذا كان خصمك يجمع كل لاعبيه في الوسط، أو كان عندك مهاجم طويل قوي بالرأس.',no:'لا تستعملها إذا كنت لا تحب العرضيات، فمعظم فرصها تأتي من الطرفين.',df:'الجناحان يرجعان مع الظهيرين، والارتكازان يحرسان الوسط.',tip:'انقل الكرة من طرف إلى طرف مرتين، وستجد الباب مفتوحًا.',p:[[5,'الارتكاز الأيمن معه الكرة، والخصم متكتل في الوسط.'],[1,'انقلها إلى الجناح الأيسر، فهو وحده.'],[2,'اسحب المدافع، ثم مرّر إلى صانع اللعب.'],[3,'بسرعة إلى الجناح الأيمن في الجهة الفارغة.'],[0,'عرضية إلى المهاجم أمام المرمى.'],['g','لمسة أخيرة: هدف!']]},
+h:{of:[12],n:[['٤','مدافعون'],['٤','وسط'],['١','صانع لعب'],['١','مهاجم']],im:'تخيّل سلّمًا: الدفاع، ثم الوسط، ثم صانع اللعب، ثم المهاجم. تصعد بالكرة درجة درجة.',why:'لأن فيها جدارين مثل ٤-٤-٢، ومعهما لاعب ذكي بين الوسط والهجوم يأخذ الكرة دائمًا.',when:'استعملها إذا كنت صبورًا وتحب التمرير القصير، وتخاف من المرتدات.',no:'لا تستعملها إذا كنت ترسل كرات طويلة دائمًا، فالمهاجم وحده في الأمام.',df:'ثمانية لاعبين في جدارين، وخط الدفاع مرتفع. اضغط بصانع اللعب، واترك الجدارين في مكانهما.',tip:'كل هجمة تمر من صانع اللعب، فاختر أفضل ممرر عندك.',p:[[3,'لاعب الوسط معه الكرة. نحن على الدرجة الثانية.'],[2,'مرّرها إلى الجناح الأيسر ليخرج إليه مدافع.'],[1,'ارجع بها إلى صانع اللعب، فقد صار حرًا.'],[0,'بينية إلى المهاجم.'],['g','وصلنا آخر السلّم: هدف!']]}};
+const R={'حارس':'يحرس المرمى ويبقى قريبًا منه.','حارس متقدم':'حارس شجاع يخرج من مرماه ليبعد الكرات الطويلة خلف الدفاع.','ظهير':'يحرس الطرف. إذا كان مكتوبًا «متوازن» فهو يساعد في الهجوم أحيانًا، وإذا كان «دفاع» فهو يبقى في الخلف.','قلب دفاع':'الجدار أمام الحارس. لا تسحبه من مكانه إلا إذا لم يبقَ غيره.','ارتكاز ثابت':'الحارس الشخصي للدفاع. يبقى أمام المدافعين ولا يهاجم.','ارتكاز':'يقف أمام المدافعين ويقطع الكرات.','صانع متأخر':'يقف في الخلف ويوزع الكرات مثل قائد الأوركسترا. الهجمة تبدأ منه.','وسط شامل':'يركض في كل مكان: يدافع ثم يهاجم. يحتاج تحمّلًا كبيرًا.','وسط':'يربط بين الدفاع والهجوم.','صانع لعب':'أذكى ممرر في الفريق. أعطه الكرة ليفتح الباب للمهاجم.','مهاجم ظل':'يختبئ خلف المهاجمين، ثم يظهر فجأة داخل المنطقة ليسجل.','جناح للداخل':'يبدأ من الطرف ثم يدخل نحو المرمى ليسدد.','جناح':'يركض على الطرف ويفتح الملعب.','مهاجم متقدم':'أقرب لاعب إلى المرمى. يركض خلف الدفاع وينتظر البينية.','مهاجم':'مهمته الأولى تسجيل الأهداف.','مهاجم وهمي':'يخدع المدافع: يرجع للخلف ليأخذ الكرة، فيترك الفراغ لغيره.','مهاجم محطة':'لاعب قوي يستلم الكرة وظهره للمرمى، ويحميها حتى يصل زملاؤه.'};
+const fam=i=>Object.values(Q).find(q=>q.of.includes(i));
+let cur=0,ps=-1,pt=0;
+$('which').innerHTML=[['أنا مبتدئ',6],['أحب التمرير في الوسط',0],['عندي أجنحة سريعة',2],['أريد أن أحمي فوزي',7],['يسجلون عليّ من خلف الدفاع',3],['خصمي يلعب ٤-٣-١-٢',4]].map(a=>`<button data-i="${a[1]}">${a[0]}</button>`).join('');
+$('which').onclick=e=>{const b=e.target.closest('button');if(b){show(+b.dataset.i);$('pitch').scrollIntoView({block:'start'})}};
+const step=()=>{const q=fam(cur),x=q.p[ps],f=F[cur],pos=x[0]==='g'?[50,1.5]:f[7][x[0]];let b=document.querySelector('.ball');if(!b){b=document.createElement('i');b.className='ball';b.style.cssText=`left:${pos[0]}%;top:${pos[1]-7}%`;$('pitch').append(b)}
+b.style.left=pos[0]+'%';b.style.top=(x[0]==='g'?2.5:pos[1]-7)+'%';document.querySelectorAll('#pitch button').forEach((e,i)=>e.setAttribute('aria-pressed',i===x[0]));$('say').textContent=x[1];$('nextp').hidden=ps===q.p.length-1};
+$('goal').onclick=()=>{clearInterval(pt);document.querySelector('.ball')?.remove();ps=0;step();if(!still.matches)pt=setInterval(()=>{if(ps<fam(cur).p.length-1){ps++;step()}else clearInterval(pt)},3400)};
+$('nextp').onclick=()=>{clearInterval(pt);if(ps<fam(cur).p.length-1)ps++;step()};
+$('pitch').onclick=e=>{const b=e.target.closest('button');if(!b)return;clearInterval(pt);document.querySelectorAll('#pitch button').forEach(x=>x.setAttribute('aria-pressed',x===b));const p=F[cur][7][b.dataset.n];$('say').textContent=`${p[2]}: ${R[p[2]]}`};
+const kid=i=>{const q=fam(i);clearInterval(pt);cur=i;ps=-1;$('nextp').hidden=false;$('say').textContent='اضغط أي لاعب لتعرف وظيفته، أو شاهد الهجمة خطوة خطوة.';$('kidh').textContent=`شرح ${F[i][0]} ببساطة`;
+$('kid').innerHTML=`<article class="w"><h3>ماذا تعني الأرقام؟</h3><p>نعدّ اللاعبين من الخلف إلى الأمام، والحارس لا يُحسب.</p><div class="nums">${q.n.map(a=>`<div><b>${a[0]}</b>${a[1]}</div>`).join('')}</div></article>`+[['تخيّلها هكذا',q.im],['لماذا نستعملها؟',q.why],['متى أستعملها؟',q.when],['متى لا أستعملها؟',q.no],['كيف أدافع بها؟',q.df],['نصيحة تتذكرها',q.tip.replace(/`/g,'')]].map(a=>`<article><h3>${a[0]}</h3><p>${a[1]}</p></article>`).join('')};
+$('pick').innerHTML=F.map((f,i)=>`<button data-i="${i}">${f[0]}<small>${f[1]}</small></button>`).join('');
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const show=i=>{const f=F[i]||F[0];save('fc-tac',i);document.querySelectorAll('#pick button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.i==i));
+$('pitch').innerHTML='<svg viewBox="0 0 100 110" aria-hidden="true" fill="none" stroke="#5E8F76" stroke-width=".5"><path d="M3 3H97V107H3ZM3 55H97M27 107V90H73V107M27 3V20H73V3"/><circle cx="50" cy="55" r="11"/></svg>'+f[7].map((p,n)=>`<button data-n="${n}" dir="rtl" style="left:${p[0]}%;top:${p[1]}%">${p[2]}${p[3]?`<span>${p[3]}</span>`:''}</button>`).join('');kid(F[i]?i:0);
+$('tinfo').innerHTML=`<h2 style="margin:0">${f[0]} <span style="color:var(--gr)">${f[1]}</span></h2>${f[2]?`<div class="code" id="code" role="img" aria-label="${esc(f[2])}">${[...f[2]].map(c=>`<span class="${/[A-Z]/.test(c)?'u':/\d/.test(c)?'n':/[a-z]/.test(c)?'':'y'}">${esc(c)}</span>`).join('')}</div><p style="font-size:14px;color:var(--soft)">الأزرق حرف كبير، والأسود أو الأبيض حرف صغير، والبرتقالي رقم، والأصفر رمز.</p><button class="btn" id="copy" style="margin-top:10px">نسخ الكود</button>`:''}${f[3]?`<div class="facts"><div>بناء اللعب<b>${f[3]}</b></div><div>أسلوب الدفاع<b>${f[4]}</b></div><div>خط الدفاع<b>${f[5]}</b></div></div>`:'<div style="height:16px"></div>'}<p style="font-size:17px">${f[6]}</p>`;
+if(f[2])$('copy').onclick=async e=>{const b=e.target;try{await navigator.clipboard.writeText(f[2]);b.textContent='تم النسخ'}catch{b.textContent='تعذر النسخ، اكتبه من الشاشة'}setTimeout(()=>b.textContent='نسخ الكود',1800)}};
+$('pick').onclick=e=>{const b=e.target.closest('button');if(b)show(+b.dataset.i)};show(load('fc-tac',0));
+
+const T=(k,n,w)=>`<div class="row"><div class="keys" style="flex-basis:128px"><span class="k">${k}</span></div><div><b>${n}</b><small>${w}</small></div></div>`;
+$('plist').innerHTML=[['الحارس','مدى الوصول والتصدي للانفراد','الطول ورد الفعل قبل كل شيء'],['الظهير','السرعة والتحمل','مصدر العرض في الخطط التي بلا أجنحة'],['قلب الدفاع','السرعة، ثم الاعتراض والقوة','واحد سريع على الأقل إذا كان خطك متقدمًا'],['الارتكاز','المواجهة والتوقع والاعتراض','واجبه حماية قلبي الدفاع، لا الهجوم'],['وسط شامل','التمرير البيني والقوي مع المواجهة','والتحمل، لأنه يركض بين المنطقتين'],['صانع لعب','التمرير البيني والتمريرات القصيرة','اللعبة تتبع اتجاهك، فدقة الممرر تفرق'],['مهاجم ظل','السرعة والتسديد الأرضي','يصل متأخرًا إلى المنطقة، فيجب أن ينهي جيدًا'],['الجناح','السرعة والتسديد المقوّس','ومراوغة أربع نجوم أو أكثر إن أمكن'],['المهاجم','السرعة والتسديد الأرضي والمقوّس','ولمسة أولى نظيفة تحت الضغط']].map(a=>T(...a)).join('');
+$('opts').innerHTML=[['الكاميرا',[['تعاونية','نوع الكاميرا','تكشف أكبر مساحة من الملعب'],['٢٠','الارتفاع','لترى انطلاقات زملائك مبكرًا'],['٠','التقريب: شاشة ٢١ إلى ٢٧ بوصة','وأنت قريب من الشاشة'],['٣ إلى ٥','التقريب: شاشة ٣٢ إلى ٤٣ بوصة','جرّب ثم ثبّت'],['١٠ إلى ٢٠','التقريب: تلفاز ٥٠ بوصة أو أكبر','وأنت بعيد عن الشاشة'],['إيقاف','اهتزاز الكاميرا','يشتت النظر'],['إيقاف','التقريب عند التسديدة الصاروخية','يصعّب متابعة الكرة']]],
+['الدفاع والتبديل',[['تنافسي','الإعداد الجاهز','مساعداته هي المسموحة في المباريات المصنفة'],['متقدم','أسلوب الدفاع','إن أربكك، فابدأ بالعادي أسبوعًا'],['تشغيل','مساعدة صد التمريرات','تعينك على إغلاق خط التمرير'],['الهوائية والسائبة','التبديل التلقائي','يبدّل لك في الكرات العالية والسائبة فقط'],['بلا','مساعدة الحركة عند التبديل','اللاعب يتحرك بأمرك من أول لحظة'],['الأقرب للكرة','اللاعب التالي','حتى تعرف دائمًا من ستتحكم به'],['كلاسيكي','التبديل بالعصا اليمنى','والحساسية ٤']]],
+['التمرير والتسديد',[['بمساعدة','التمرير الأرضي','ثبات أكثر تحت الضغط'],['نصف يدوي','التمرير البيني والبيني العالي','يرسل الكرة إلى الفراغ الذي تريده'],['بمساعدة','العرضيات والكرات الطويلة',''],['متأخر','تثبيت مستقبل التمريرة','يتيح لك تغيير رأيك قبل الركل'],['دقيق','التسديد','ابدأ بوضع المساعدة إن وجدته صعبًا'],['تشغيل','توقيت التسديد','ضغطة ثانية لحظة الركل. تدرّب عليها قبل المباريات']]],
+['اليد',[['إيقاف','تأثير الزناد','ضغطة الزر تبقى ثابتة في يدك'],['إيقاف','الركض التدريجي','الركض كامل من أول ضغطة'],['إيقاف','المراوغات المبسطة','لتختار الحركة بنفسك'],['إيقاف','الاهتزاز','اختياري، حسب راحتك']]]].map(([n,r])=>`<div><h2>${n}</h2><div class="rows">${r.map(a=>T(...a)).join('')}</div></div>`).join('');
+
+const W=[['الأسبوع ١: الدفاع',['عشر دقائق مواجهة وتبديل ضد الحاسوب','مباراة كاملة بلا زحلقة','مباراة كاملة بلا ركض سريع في الدفاع','جرّب التبديل بالعصا اليمنى طوال مباراة','شاهد كل هدف دخل عليك واكتب سببه']],['الأسبوع ٢: التمرير والانطلاقات',['ثلاث تمريرات على الأقل قبل كل هجمة','استعمل انطلاق الزميل في كل هجمة','٢٠ تمريرة بينية في التدريب','سجّل هدفًا بمرّر وانطلق','ثبّت خطة واحدة وأدخل كودها']],['الأسبوع ٣: الإنهاء',['٢٠ تسديدة أرضية كل يوم','٢٠ تسديدة مقوّسة كل يوم','٢٠ مقوّسة أرضية من ١٠ إلى ١٥ ياردة','سجّل هدفًا من عرضية أرضية','جرّب توقيت التسديد في التدريب']],['الأسبوع ٤: المراوغة والثابتة',['أتقن دحرجة الكرة وسحبها للخلف','تجاوز المدافع بحركة ثم مرّر فورًا','١٠ ركنيات مع التفلّت من المراقب','١٠ ركلات جزاء في زوايا مختلفة','العب مع صديق أقوى منك']]];
+const ck=load('fc-plan',{});
+$('weeks').innerHTML=W.map(([n,t],i)=>`<div class="week"><h3>${n}</h3>${t.map((x,j)=>`<label><input type="checkbox" id="w${i}-${j}" ${ck[`w${i}-${j}`]?'checked':''}><span>${x}</span></label>`).join('')}</div>`).join('');
+const ar=n=>n.toLocaleString('ar-EG'),prog=()=>{const n=document.querySelectorAll('#weeks input:checked').length;$('done').textContent=`أنجزت ${ar(n)} من ${ar(20)}`;$('pbar').style.width=n*5+'%'};
+$('weeks').onchange=e=>{ck[e.target.id]=e.target.checked;save('fc-plan',ck);prog()};prog();
+
+const Y=[['through','كرة بينية خلف الدفاع','أنزل خط الدفاع ٥ درجات، ولا تسحب قلب الدفاع من مكانه. بدّل إلى المدافع القريب من المنطلق قبل التمريرة.'],['dribble','تجاوزني بمراوغة','لا تندفع. اضغط المواجهة مطولًا، واترك له الخارج، واقطع فقط حين تبتعد الكرة عن قدمه.'],['cutback','عرضية أرضية أمام المرمى','لا تتبع حامل الكرة إلى خط المرمى. قف على خط التمريرة واترك زميلًا يضغط عليه.'],['corner','ركنية أو رأسية','اختر مدافعك قبل الركلة، وراقب لاعب الخصم لا الكرة، واسبقه من جهة المرمى.'],['lost','فقدت الكرة أمام منطقتي','لا تراوغ في ثلثك الأخير. مرّر من لمسة، أو أرسلها طويلة إذا أُغلقت الحلول.'],['switch','بدّلت إلى اللاعب الخطأ','استعمل العصا اليمنى بدل الزر، وبدّل قبل أن تُلعب التمريرة لا بعدها.'],['finish','ضيعت فرصًا كثيرة','سدّد أرضيًا من داخل المنطقة، ولا تسدد وأنت تركض بأقصى سرعة أو والمدافع ملاصق.'],['create','لا أصنع فرصًا','أرسل زميلًا للأمام في كل هجمة، وانقل الكرة من جهة إلى جهة قبل البينية.']];
+let H=load('fc-why',[]);
+const why=()=>{const n=Object.fromEntries(Y.map(y=>[y[0],H.filter(h=>h===y[0]).length])),t=[...Y].sort((a,b)=>n[b[0]]-n[a[0]])[0];
+$('why').innerHTML=Y.map(y=>`<article><h3>${y[1]}</h3><button data-w="${y[0]}" aria-label="أضف مرة: ${y[1]}">+ ${ar(n[y[0]])}</button><p>${y[2]}</p></article>`).join('');
+$('top').innerHTML=H.length?`<h2 style="margin:0">تمرينك القادم: ${t[1]}</h2><p>تكرر ${ar(n[t[0]])} من أصل ${ar(H.length)}. ${t[2]}</p>`:'<h2 style="margin:0">لم تسجل شيئًا بعد</h2><p>العب مباراة، ثم ارجع واضغط سبب كل هدف دخل عليك. العد محفوظ في هذا الجهاز فقط.</p>';$('undo').disabled=$('zero').disabled=!H.length};
+$('why').onclick=e=>{const b=e.target.closest('button');if(!b)return;const w=b.dataset.w;H.push(w);save('fc-why',H);why();document.querySelector(`[data-w=${w}]`).focus()};
+$('undo').onclick=()=>{H.pop();save('fc-why',H);why()};
+$('zero').onclick=e=>{const b=e.target;if(b.dataset.s){H=[];save('fc-why',H);why();b.dataset.s='';b.textContent='ابدأ العد من جديد'}else{b.dataset.s=1;b.textContent='اضغط مرة ثانية للتأكيد';setTimeout(()=>{b.dataset.s='';b.textContent='ابدأ العد من جديد'},3000)}};why();
+
+const L=[...document.querySelectorAll('#nav a')],ids=L.map(a=>a.hash.slice(1));
+const go=()=>{let i=ids.indexOf(location.hash.slice(1));if(i<0)i=0;document.querySelectorAll('[data-p]').forEach(s=>s.hidden=s.dataset.p!==ids[i]);
+L.forEach((a,j)=>j===i?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));const n=$('nav'),r=L[i].getBoundingClientRect(),c=n.getBoundingClientRect();n.scrollLeft+=r.left+r.width/2-c.left-c.width/2;
+const p=L[(i-1+L.length)%L.length],x=L[(i+1)%L.length];$('turn').innerHTML=`<a href="${p.hash}"><small>السابق</small>${p.textContent}</a><a href="${x.hash}"><small>التالي</small>${x.textContent}</a>`;scrollTo(0,0)};
+addEventListener('hashchange',go);go();
+}</script>
+</body>
+</html>
