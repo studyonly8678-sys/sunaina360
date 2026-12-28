@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>حياة أسد</title>
+<meta name="claude:search" content="لعبة محاكاة ثلاثية الأبعاد بالعربي تعيش فيها حياة أسد كاملة في السافانا: تكبر من شبل، تصيد وتأكل وتشرب وتنام، تقاتل الأسود والضباع، تكوّن زمرة ثم تموت وتكمل بشبلك. 3D lion life simulator, open world savanna survival game with day and night.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#fff6e3;--dk:#24160b;--gold:#ffc24a;--red:#e2452f;--pl:rgba(36,22,11,.62);
+ --t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;background:#2a1a0d;color:var(--ink);font:700 16px/1.5 Tajawal,"Segoe UI",Tahoma,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none;overscroll-behavior:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:0}
+h1,h2{font:400 52px/1.05 Lalezar,Tajawal,sans-serif;margin:0}
+button{font:inherit;color:inherit;border:0;cursor:pointer;min-height:44px}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+[hidden]{display:none!important}
+.big{background:var(--gold);color:var(--dk);font-weight:800;font-size:18px;padding:12px 26px;border-radius:12px;box-shadow:0 4px 0 #a86a12}
+.big:active{transform:translateY(3px);box-shadow:0 1px 0 #a86a12}
+.big.alt{background:var(--ink);box-shadow:0 4px 0 #a8946c}
+#hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+#me{position:absolute;top:calc(12px + var(--t));right:calc(14px + var(--r));width:204px;background:var(--pl);border-radius:14px;padding:9px 13px 11px}
+#who{display:flex;justify-content:space-between;align-items:baseline;font-size:14px}#who b{font:400 23px/1.2 Lalezar,sans-serif;color:var(--gold)}
+.bar{display:grid;grid-template-columns:44px 1fr;gap:8px;align-items:center;font-size:13px;line-height:1.35}
+.bar i{display:block;height:8px;border-radius:5px;background:rgba(255,246,227,.2);overflow:hidden}.bar u{display:block;height:100%;width:100%;border-radius:5px;background:var(--c)}
+.bar.low{color:#ff9d86;animation:lo 1s infinite alternate}@keyframes lo{to{opacity:.55}}
+#map{position:absolute;top:calc(12px + var(--t));left:calc(14px + var(--l));width:116px;height:116px;border-radius:50%;border:3px solid rgba(255,246,227,.75);background:#a58449}
+#goal{position:absolute;top:calc(138px + var(--t));left:calc(14px + var(--l));width:178px;font-size:14px;line-height:1.35;background:var(--pl);border-radius:12px;padding:6px 12px 8px}#goal span{display:block;color:var(--gold);font-size:13px}
+#toast{position:absolute;top:19%;left:50%;transform:translateX(-50%);width:min(440px,calc(100% - 40px));text-align:center;font-size:20px;line-height:1.4;font-weight:800;opacity:0;transition:opacity .35s}
+#prompt{position:absolute;bottom:calc(30% + 0px);left:50%;transform:translateX(-50%);background:var(--ink);color:var(--dk);text-shadow:none;border-radius:12px;padding:8px 18px;pointer-events:auto;font-weight:800;font-size:17px;white-space:nowrap}
+#prompt kbd,.k kbd{font:700 13px Tajawal,sans-serif;background:rgba(0,0,0,.18);border-radius:5px;padding:1px 7px;margin-inline-start:7px}
+#acts{position:absolute;bottom:calc(16px + var(--b));left:0;right:0;display:flex;justify-content:center;gap:8px;pointer-events:none}
+.k{pointer-events:auto;background:var(--pl);border-radius:12px;padding:6px 13px;font-size:15px;touch-action:none}.k.on{background:var(--gold);color:var(--dk);text-shadow:none}
+#sys{position:absolute;top:calc(12px + var(--t));left:calc(142px + var(--l));display:flex;gap:6px}#sys button{pointer-events:auto;background:var(--pl);border-radius:12px;width:44px;padding:9px}#sys svg{display:block;width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#joy{position:absolute;left:calc(22px + var(--l));bottom:calc(24px + var(--b));width:128px;height:128px;border-radius:50%;background:rgba(36,22,11,.35);border:2px solid rgba(255,246,227,.4);pointer-events:auto;touch-action:none;display:none}
+#joy i{position:absolute;left:36px;top:36px;width:52px;height:52px;border-radius:50%;background:rgba(255,246,227,.75)}
+.mk{position:absolute;left:0;top:0;font-size:14px;background:var(--pl);border-radius:9px;padding:2px 10px;white-space:nowrap}
+#vig{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 45%,rgba(170,20,0,.75));opacity:0}
+#zz{position:absolute;inset:0;background:#0b0a16;opacity:0;transition:opacity .6s}
+body.touch #joy{display:block}body.touch kbd{display:none}
+body.touch #acts{left:auto;right:calc(12px + var(--r));bottom:calc(18px + var(--b));width:208px;display:grid;grid-template-columns:repeat(3,64px);gap:8px;direction:ltr}
+body.touch .k{width:64px;height:54px;padding:0;font-size:14px}body.touch [data-a=atk]{grid-area:1/2/2/4;width:136px;height:66px;background:var(--red);font-size:18px}body.touch [data-a=run]{grid-area:1/1/2/2;height:66px}
+body.touch #prompt{bottom:calc(236px + var(--b))}
+.scr{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:max(22px,var(--t)) max(6vw,22px) calc(34px + var(--b));background:linear-gradient(transparent 25%,rgba(36,18,6,.88));overflow:auto}
+.scr h1{font-size:clamp(64px,13vw,128px);color:var(--ink);text-shadow:0 4px 0 rgba(60,28,6,.75)}
+.scr p{margin:4px 0 16px;max-width:560px;font-size:17px}.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+#load{height:12px;border-radius:7px;background:rgba(255,246,227,.25);max-width:420px;overflow:hidden}#load i{display:block;height:100%;width:3%;background:var(--gold)}
+#keys{margin:14px 0 0;font-size:14px;max-width:720px}
+#mini{display:flex;flex-wrap:wrap;gap:6px 26px;margin:0 0 18px;font-size:16px}#mini b{color:var(--gold);font-size:22px;margin-inline-end:5px}
+@media(max-width:560px){#me{width:164px;padding:7px 10px 9px}#map{width:92px;height:92px}#goal{top:calc(162px + var(--t));width:150px}#sys{left:calc(14px + var(--l));top:calc(112px + var(--t))}#toast{top:30%;font-size:18px}#acts{flex-wrap:wrap;padding-inline:10px}}
+@media(max-height:460px){#toast{top:42%;font-size:17px}#goal{top:calc(66px + var(--t));left:calc(142px + var(--l))}.scr h1{font-size:60px}.scr p{margin-bottom:8px}}
+@media(prefers-reduced-motion:reduce){.bar.low{animation:none}#toast,#zz{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="c" tabindex="0" aria-label="عالم اللعبة"></canvas>
+<div id="hud" hidden>
+ <div id="zz"></div><div id="vig"></div>
+ <div id="me"><div id="who"><b></b><span></span></div><div id="bars"></div></div>
+ <canvas id="map" width="232" height="232"></canvas>
+ <div id="sys"><button id="bView" aria-label="تغيير زاوية النظر"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button><button id="bMute" aria-label="الصوت"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="wv" d="M16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/></svg></button><button id="bPause" aria-label="إيقاف مؤقت"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button></div>
+ <div id="goal"><span>هدفك</span><div></div></div>
+ <div id="marks"></div>
+ <div id="toast" role="status"></div>
+ <button id="prompt" hidden></button>
+ <div id="joy"><i></i></div>
+ <div id="acts"></div>
+</div>
+<div class="scr" id="title"><h1>حياة أسد</h1><p>تولد شبل، تكبر، تصيد، تقاتل على زمرتك، وتموت ملك. وبعدها يكمل شبلك المشوار.</p>
+ <div id="load"><i></i></div>
+ <div class="row" id="starts" hidden><button class="big" id="sCont" hidden>كمّل حياتك</button><button class="big" id="sCub">ابدأ شبل</button><button class="big alt" id="sAd">ابدأ أسد بالغ</button></div>
+ <div id="keys"></div></div>
+<div class="scr" id="pause" hidden><h2>وقفة راحة</h2><p>حياتك محفوظة على هذا الجهاز.</p><div class="row"><button class="big" id="pGo">ارجع للسافانا</button><button class="big alt" id="pNew">حياة جديدة</button></div></div>
+<div class="scr" id="end" hidden><h2>مات الأسد</h2><p id="why"></p><div id="mini"></div><div class="row"><button class="big" id="eHeir" hidden>كمّل بشبلك</button><button class="big alt" id="eNew">حياة جديدة</button></div></div>
+<script src="three.min.js"></script>
+<script src="world.js"></script>
+<script src="animals.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
