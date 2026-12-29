@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>تاجر فيفا ٢٧</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="احسب ربحك في سوق انتقالات فيفا ٢٧: بكم تشتري، وبكم تبيع، ومن اللاعبين اللي تتاجر فيهم.">
+<meta name="description" content="احسب ربحك في سوق انتقالات فيفا ٢٧: بكم تزايد، وبكم تبيع، ومن اللاعبين اللي تتاجر فيهم.">
 <meta name="theme-color" content="#0F3B29">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&family=Readex+Pro:wght@400;500;600;700&display=swap">
 <style>
@@ -57,15 +57,14 @@ dl{margin:10px 0 0;display:grid;gap:2px}dl div{display:flex;justify-content:spac
 </style>
 </head>
 <body>
-<header><div class="in"><h1>تاجر فيفا ٢٧</h1><p>اشترِ أرخص من السوق، وبِع بسعر السوق.</p></div></header>
+<header><div class="in"><h1>تاجر فيفا ٢٧</h1><p>زايد بحد، أو اشترِ وقت الرخص وبِع وقت الغلا.</p></div></header>
 <nav aria-label="الأقسام"><div class="in"><a href="#calc">احسبها</a><a href="#players">اللاعبين</a><a href="#ways">طرق الربح</a></div></nav>
 <main>
 <section id="s-calc"><div class="in">
  <div class="today" id="today"></div>
  <div class="seg" id="mode"><button data-v="buy" aria-pressed="true">أبي أشتري</button><button data-v="sell" aria-pressed="false">شريت وأبي أبيع</button></div>
  <label>أرخص سعر فوري في السوق الحين<input id="m" data-n inputmode="numeric" autocomplete="off" placeholder="مثال: ٣١٬٠٠٠"></label>
- <label id="lb"><span id="pt">السعر اللي لقيته (اختياري)</span><input id="p" data-n inputmode="numeric" autocomplete="off"></label>
- <div id="margin"><p style="font-weight:600;margin-bottom:6px">كم تبي تربح؟</p><div class="seg" id="mg"><button data-v=".90" aria-pressed="false">قليل<br>وأسرع</button><button data-v=".87" aria-pressed="true">متوسط</button><button data-v=".82" aria-pressed="false">كثير<br>وأصعب</button></div></div>
+ <label id="lb"><span id="pt">بكم بتاخذه؟ (اختياري)</span><input id="p" data-n inputmode="numeric" autocomplete="off"></label>
  <div id="out" aria-live="polite"></div>
 </div></section>
 <section id="s-players" hidden><div class="in">
@@ -79,16 +78,16 @@ dl{margin:10px 0 0;display:grid;gap:2px}dl div{display:flex;justify-content:spac
  <h2>شنو أسوي كل يوم؟</h2><div class="wk" id="wk"></div>
  <p class="note">الجدول مبني على آخر ثلاث دفعات فقط، فتأكد من السعر قبل ما تشتري.</p>
  <h2>خمس طرق للربح</h2>
- <details class="how" open><summary><h3>١. الصيد</h3><span>الأسرع، ويحتاج تركيز</span></summary><ol><li>اعرف أرخص سعر فوري للاعب، واكتبه في «احسبها».</li><li>حط «أقصى شراء فوري» على الرقم اللي يطلع لك.</li><li>ابحث وكرر كل كم ثانية. أغلب المرات ما يطلع شي، وهذا طبيعي.</li><li>أول ما يطلع لاعب اشتره، واعرضه على طول.</li></ol></details>
+ <details class="how" open><summary><h3>١. بطاقات التحديات</h3><span>الأسهل: تشتري بالسعر العادي وقت الرخص، وتبيع بعد كم يوم</span></summary><ol><li>هالبطاقات يطلبها الناس عشان تحديات بناء التشكيلات.</li><li>اشترِها لما ترخص بعد نزول الدفعة الجديدة، من ليلة الجمعة إلى السبت.</li><li>بِعها الثلاثاء أو الأربعاء.</li><li>لا تحط فيها أكثر من نصف عملاتك.</li></ol></details>
  <details class="how"><summary><h3>٢. المزايدة</h3><span>أهدأ، وتناسب اللي ما يبي يستعجل</span></summary><ol><li>حط «أقصى سعر» على حد الشراء، وخل «أقصى شراء فوري» على «أي».</li><li>أضف البطاقات اللي باقي لها دقايق إلى قائمة المراقبة.</li><li>زايد لما يبقى حوالي ٢٠ ثانية.</li><li>إذا تعدّى السعر حدك، اتركها.</li></ol></details>
- <details class="how"><summary><h3>٣. بطاقات التحديات</h3><span>لاعبين ٨٥ إلى ٨٧، شراء بالجملة</span></summary><ol><li>هالبطاقات يطلبها الناس عشان تحديات بناء التشكيلات.</li><li>اشترِها لما ترخص بعد نزول الدفعة الجديدة، من ليلة الجمعة إلى السبت.</li><li>بِعها الثلاثاء أو الأربعاء.</li><li>لا تحط فيها أكثر من نصف عملاتك.</li></ol></details>
- <details class="how"><summary><h3>٤. أنماط الكيمياء</h3><span>نفس اللاعب، بس عليه نمط مطلوب</span></summary><ol><li>في ناس يعرضون اللاعب وينسون أن عليه نمط غالي.</li><li>للمهاجمين ابحث عن نمط <bdi>Hunter</bdi>، وللمدافعين <bdi>Shadow</bdi>.</li><li>قارن سعره بأرخص نسخة عليها نفس النمط.</li><li>إذا كان تحت حد الشراء، اشتره واعرضه بسعر النمط.</li></ol></details>
- <details class="how"><summary><h3>٥. باقات البرونز</h3><span>لما تكون عملاتك قليلة</span></summary><ol><li>افتح باقة برونز رخيصة من المتجر.</li><li>لا تبِع اللاعبين بيع سريع، شوف سعر كل واحد في السوق.</li><li>اعرض اللي له قيمة، والباقي استخدمه في التحديات.</li><li>جرّب خمس باقات واحسب. إذا ما ربحت، وقّف.</li></ol></details>
+ <details class="how"><summary><h3>٣. أنماط الكيمياء</h3><span>نفس اللاعب، بس عليه نمط مطلوب</span></summary><ol><li>في ناس يعرضون اللاعب وينسون أن عليه نمط غالي.</li><li>للمهاجمين ابحث عن نمط <bdi>Hunter</bdi>، وللمدافعين <bdi>Shadow</bdi>.</li><li>قارن سعره بأرخص نسخة عليها نفس النمط.</li><li>إذا كان تحت حد الشراء، اشتره واعرضه بسعر النمط.</li></ol></details>
+ <details class="how"><summary><h3>٤. باقات البرونز</h3><span>لما تكون عملاتك قليلة</span></summary><ol><li>افتح باقة برونز رخيصة من المتجر.</li><li>لا تبِع اللاعبين بيع سريع، شوف سعر كل واحد في السوق.</li><li>اعرض اللي له قيمة، والباقي استخدمه في التحديات.</li><li>جرّب خمس باقات واحسب. إذا ما ربحت، وقّف.</li></ol></details>
+ <details class="how"><summary><h3>٥. الصيد</h3><span>صعب ونادر، جرّبه دقايق بس</span></summary><ol><li>اعرف أرخص سعر فوري للاعب.</li><li>حط «أقصى شراء فوري» أقل منه بـ١٠٪ أو أكثر.</li><li>ابحث وكرر كل كم ثانية. أغلب المرات ما يطلع شي، وهذا طبيعي.</li><li>أول ما يطلع لاعب اشتره، واعرضه على طول.</li></ol></details>
  <h2>لا تخسر عملاتك</h2>
  <div class="res"><p>• اللعبة تاخذ ٥٪ من كل بيعة، والموقع حاسبها لك.</p><p>• لا تحط أكثر من نصف عملاتك في التجارة.</p><p>• لا تشترِ لاعب لأن سعره يرتفع بسرعة.</p><p>• لا تستخدم برامج شراء تلقائي ولا تشترِ عملات، حسابك ممكن ينحظر.</p></div>
 </div></section>
 </main>
-<script src="prices.js"></script>
+<script src="prices.js?2"></script>
 <script>
 const $=i=>document.getElementById(i),D=window.DATA,TAX=.95;
 const ar=n=>Math.round(n).toLocaleString('ar-u-nu-arab');
@@ -101,33 +100,32 @@ const down=n=>Math.floor(n/step(n)+1e-9)*step(n),up=n=>Math.ceil(n/step(n)-1e-9)
 const near=n=>Math.round(n/step(n))*step(n);
 const under=n=>down(n-1);
 const net=n=>Math.floor(n*TAX+1e-6);
-let mode='buy',mg=.87;
+let mode='buy';const BID=.92;
 const row=(a,b)=>`<div><dt>${a}</dt><dd>${b}</dd></div>`;
 const sign=n=>n<0?`خسارة ${ar(-n)}`:ar(n);
 function calc(){
  const m=num($('m').value),p=num($('p').value),o=$('out');
- if(!m||(mode=='sell'&&!p)){o.innerHTML=`<div class="res"><p>${mode=='buy'?'اكتب أرخص سعر في السوق، ويطلع لك بكم تشتري وبكم تبيع.':'اكتب السعرين، وأقول لك تبيع الحين أو تنتظر.'}</p></div>`;return}
+ if(!m||(mode=='sell'&&!p)){o.innerHTML=`<div class="res"><p>${mode=='buy'?'اكتب أرخص سعر في السوق، ويطلع لك حد المزايدة، ومتى تربح لو شريته الحين.':'اكتب السعرين، وأقول لك تبيع الحين أو تنتظر.'}</p></div>`;return}
  const s=under(m);
  if(mode=='buy'){
-  const b=near(m*mg);
-  if(!p){const g=net(s)-b;o.innerHTML=`<div class="res ok"><p>لا تشترِ بأكثر من</p><p class="big">${ar(b)}</p><dl>${row('اعرضه بـ',ar(s))}${row('يوصلك بعد الضريبة',ar(net(s)))}${row('ربحك',ar(g))}${row('نسبة الربح',pct(g/b))}</dl></div>`;return}
-  const g=net(s)-p,k=p<=b;
-  o.innerHTML=`<div class="res ${k?'ok':'no'}"><p class="big">${k?'اشترِ':'لا تشترِ'}</p><p>${k?'السعر زين، واعرضه على طول.':g>0?`ربحه قليل. انتظر ${ar(b)} أو أقل.`:`بتخسر بعد الضريبة. انتظر ${ar(b)} أو أقل.`}</p><dl>${row('اعرضه بـ',ar(s))}${row('يوصلك بعد الضريبة',ar(net(s)))}${row('ربحك',sign(g))}${row('نسبة الربح',g<0?'—':pct(g/p))}</dl></div>`;
+  const b=near(m*BID),z=p||m,be=up(z/TAX),t=up(z*1.1/TAX);
+  if(p&&p<m){const g=net(s)-p,k=g>0;
+   o.innerHTML=`<div class="res ${k?'ok':'no'}"><p class="big">${k?'خذه':'لا تاخذه'}</p><p>${k?'واعرضه على طول.':'لو بعته الحين بتخسر بعد الضريبة.'}</p><dl>${row('اعرضه بـ',ar(s))}${row('يوصلك بعد الضريبة',ar(net(s)))}${row('ربحك',sign(g))}</dl></div>`;return}
+  o.innerHTML=`<div class="res ok"><h3>زايد عليه</h3><p>حدك الأعلى في المزايدة</p><p class="big">${ar(b)}</p><dl>${row('اعرضه بـ',ar(s))}${row('ربحك على الأقل',ar(net(s)-b))}</dl></div><div class="res" style="margin-top:12px"><h3>أو اشترِه بـ${ar(z)} وانتظر</h3><p>لا تبيعه اليوم بنفس السعر، بتخسر الضريبة. اشترِه بس إذا سعره نازل عن المعتاد.</p><dl>${row('ما تخسر إذا وصل',ar(be))}${row('تربح ١٠٪ إذا وصل',ar(t))}</dl></div>`;
  }else{
   const g=net(s)-p,be=up(p/TAX);
   o.innerHTML=`<div class="res ${g>0?'ok':'no'}"><p>${g>0?'بِعه الحين، واعرضه بـ':'انتظر، ولا تبيعه بأقل من'}</p><p class="big">${ar(g>0?s:be)}</p><dl>${row(g>0?'ربحك':'لو بعته الحين',sign(g))}${g>0?row('نسبة الربح',pct(g/p)):''}${row('أقل سعر ما تخسر فيه',ar(be))}</dl></div>`;
  }
 }
 function seg(id,f){$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;[...$(id).children].forEach(x=>x.setAttribute('aria-pressed',x==b));f(b.dataset.v);calc()}}
-seg('mg',v=>mg=+v);
-seg('mode',v=>{mode=v;$('margin').hidden=v=='sell';$('pt').textContent=v=='sell'?'بكم شريته؟':'السعر اللي لقيته (اختياري)'});
+seg('mode',v=>{mode=v;$('pt').textContent=v=='sell'?'بكم شريته؟':'بكم بتاخذه؟ (اختياري)'});
 document.addEventListener('input',e=>{if(!e.target.matches('[data-n]'))return;const n=num(e.target.value);e.target.value=n?ar(n):'';
  if(e.target.id=='coins'){store.set('coins',n);list()}else if(e.target.id=='m'||e.target.id=='p')calc()});
 // اللاعبين
 const mine=store.get('mine')||{},DAY=864e5;
 for(const k in mine)if(Date.now()-mine[k].t>DAY)delete mine[k];
 const price=c=>mine[c[1]+c[2]]?.v||c[5];
-const vals=c=>{const n=price(c),b=near(n*.87),s=under(n);return{n,b,s,g:net(s)-b}};
+const vals=c=>{const n=price(c),b=near(n*BID),s=under(n);return{n,b,s,g:net(s)-b}};
 const trend=c=>c[6]?(c[5]-c[6])/c[6]:null;
 function list(){
  const coins=num($('coins').value),so=$('sort').value;
@@ -136,13 +134,13 @@ function list(){
  $('info').textContent=`${ar(a.length)} لاعب. الأسعار من ${new Date(D.date+'T12:00').toLocaleDateString('ar-u-nu-arab-ca-gregory',{day:'numeric',month:'long'})}. اكتب السعر اللي تشوفه في اللعبة ويتعدل الحساب.`;
  $('list').innerHTML=a.map(({c,i,n,b,s,g,t})=>`<article class="pl" data-i="${i}"><div class="top"><div class="rt ${c[4]}">${ar(c[2])}</div><div><h3>${c[0]}</h3><small>${c[3]}، ${c[4]=='h'?'بطل أساسي':'نسخة الشتاء'}</small>${t===null?'':`<small class="${t>=0?'up':'dn'}">${t>=0?'صعد':'نزل'} ${pct(Math.abs(t))} خلال يومين تقريبًا</small>`}</div><button class="cp" data-c="${c[1]}" aria-label="انسخ اسم ${c[0]} للبحث"><bdi>${c[1]}</bdi></button></div><label class="now"><span>أرخص سعر الحين</span><input data-n data-k="${c[1]+c[2]}" inputmode="numeric" autocomplete="off" value="${ar(n)}"></label><div class="nums">${nums({b,s,g})}</div></article>`).join('')||'<div class="res"><p>ما في لاعب يناسب عملاتك الحين. جرّب باقات البرونز من «طرق الربح».</p></div>';
 }
-const nums=v=>`<div><small>اشترِ بحد</small><b>${ar(v.b)}</b></div><div><small>اعرضه بـ</small><b>${ar(v.s)}</b></div><div><small>ربحك</small><b class="up">${ar(v.g)}</b></div>`;
+const nums=v=>`<div><small>زايد لين</small><b>${ar(v.b)}</b></div><div><small>اعرضه بـ</small><b>${ar(v.s)}</b></div><div><small>ربحك</small><b class="up">${ar(v.g)}</b></div>`;
 $('list').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;const n=num(e.target.value);if(n)mine[k]={v:n,t:Date.now()};else delete mine[k];store.set('mine',mine);const el=e.target.closest('.pl');el.querySelector('.nums').innerHTML=nums(vals(D.cards[el.dataset.i]))});
 $('list').addEventListener('click',async e=>{const b=e.target.closest('.cp');if(!b)return;try{await navigator.clipboard.writeText(b.dataset.c);const h=b.innerHTML;b.textContent='تم النسخ';setTimeout(()=>b.innerHTML=h,1200)}catch(_){}});
 $('sort').onchange=list;
 // اليوم بتوقيت البحرين
 const now=new Date(Date.now()+3*36e5),iso=now.toISOString().slice(0,10),wd=now.getUTCDay();
-const W=[["الأحد","صِد وزايد. خل بطاقات ٨٥ إلى ٨٧ عندك."],["الاثنين","صِد وزايد، وراقب سعر بطاقات ٨٥ إلى ٨٧."],["الثلاثاء","بِع بطاقات ٨٥ إلى ٨٧."],["الأربعاء","كمّل البيع. وإذا تبي بطاقة جديدة غالية، هذا وقتها."],["الخميس","لا تشترِ كثير. خل عملاتك جاهزة."],["الجمعة","الدفعة الجديدة عادةً ٩ الليل. بعدها ابدأ اشترِ ٨٥ إلى ٨٧ إذا رخصت."],["السبت","كمّل شراء ٨٥ إلى ٨٧ الرخيصة."]];
+const W=[["الأحد","زايد. خل بطاقات ٨٥ إلى ٨٧ عندك."],["الاثنين","زايد، وراقب سعر بطاقات ٨٥ إلى ٨٧."],["الثلاثاء","بِع بطاقات ٨٥ إلى ٨٧."],["الأربعاء","كمّل البيع. وإذا تبي بطاقة جديدة غالية، هذا وقتها."],["الخميس","لا تشترِ كثير. خل عملاتك جاهزة."],["الجمعة","الدفعة الجديدة عادةً ٩ الليل. بعدها ابدأ اشترِ ٨٥ إلى ٨٧ إذا رخصت."],["السبت","كمّل شراء ٨٥ إلى ٨٧ الرخيصة."]];
 $('wk').innerHTML=[5,6,0,1,2,3,4].map(i=>`<div class="${i==wd?'on':''}"><b>${W[i][0]}</b><span>${W[i][1]}</span></div>`).join('');
 const nw=D.news.find(x=>iso<=x.to)||{t:'اليوم '+W[wd][0],d:W[wd][1]};
 $('today').innerHTML=`<b>${nw.t}</b>${nw.d}`;
