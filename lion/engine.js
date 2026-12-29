@@ -72,7 +72,7 @@ function patch(m,key,uni,vs,fs,vh='',fh=''){m.customProgramCacheKey=()=>key;m.on
 const TONE=`
 vec3 agx(vec3 v){const mat3 m=mat3(.842479062253094,.0423282422610123,.0423756549057051,.0784335999999992,.878468636469772,.0784336,.0792237451477643,.0791661274605434,.879142973793104);
  v=m*max(v,1e-6);v=clamp((log2(v)+12.47393)/16.5,0.,1.);vec3 a=v*v,b=a*a;v=15.5*b*a-40.14*b*v+31.96*b-6.868*a*v+.4298*a+.1191*v-.00232;
- v=pow(max(v,0.),vec3(1.24));float l=dot(v,vec3(.2126,.7152,.0722));v=l+(v-l)*uGr.x;
+ v=pow(max(v,0.),vec3(1.36));float l=dot(v,vec3(.2126,.7152,.0722));v=l+(v-l)*uGr.x;
  const mat3 n=mat3(1.19687900512017,-.0528968517574562,-.0529716355144438,-.0980208811401368,1.15190312990417,-.0980434501171241,-.0990297440797205,-.0989611768448433,1.15107367264116);return max(n*v,0.);}
 `;
 const FSQ={g:(()=>{const g=new T.BufferGeometry;g.setAttribute('position',new T.BufferAttribute(new Float32Array([-1,-1,0,3,-1,0,-1,3,0]),3));return g})(),cam:new T.OrthographicCamera(-1,1,1,-1,0,1),s:new T.Scene};
@@ -88,7 +88,7 @@ const PP={rt:null,b:[],down:pass('uniform sampler2D t;uniform vec2 px;uniform fl
   c+=texture2D(tb,vUv).rgb*uFx.x+texture2D(tr,vUv).rgb*uFx.z;c*=uEx*uTint;
   c=agx(c);float l=dot(c,vec3(.3,.6,.1));c=mix(vec3(l)*vec3(.92,.98,1.1),c,uGr.y);
   c*=1.-uGr.z*smoothstep(.12,.62,dot(q,q)*1.35);c=mix(c,c*vec3(1.06,.5,.42),uFx.w*smoothstep(.08,.5,dot(q,q)));
-  c=pow(c,vec3(1.));c+=(fract(sin(dot(vUv*917.+uTm,vec2(12.9898,78.233)))*43758.5453)-.5)/190.;gl_FragColor=vec4(c,1.);}`,{t:{value:null},tb:{value:null},tr:{value:null},uGr:{value:new T.Vector4(1.22,1,.42,0)},uFx:{value:new T.Vector4(.0,0,0,0)},uTint:{value:new V3(1,1,1)},uTm:{value:0},uEx:{value:1}})};
+  c=pow(c,vec3(1.));c+=(fract(sin(dot(vUv*917.+uTm,vec2(12.9898,78.233)))*43758.5453)-.5)/190.;gl_FragColor=vec4(c,1.);}`,{t:{value:null},tb:{value:null},tr:{value:null},uGr:{value:new T.Vector4(1.30,1,.24,0)},uFx:{value:new T.Vector4(.0,0,0,0)},uTint:{value:new V3(1,1,1)},uTm:{value:0},uEx:{value:1}})};
 const BLACK=new T.DataTexture(new Uint8Array([0,0,0,255]),1,1);BLACK.needsUpdate=true;
 let VW=1,VH=1,PXR=1,dynR=1,FOVK=1;
 function size(){VW=innerWidth;VH=innerHeight;PXR=Math.min(devicePixelRatio||1,QP.px)*dynR;renderer.setPixelRatio(PXR);renderer.setSize(VW,VH,false);camera.aspect=VW/VH;camera.updateProjectionMatrix();
