@@ -117,7 +117,7 @@ function setSky(tod,rain,dry,px,py,pz){let i=0;while(i<KEYS.length-2&&KEYS[i+1][
   const cl=skyU.uClC.value;cl.set(lerp(c[0]*1.45,.055,nightK),lerp(c[1]*1.42,.065,nightK),lerp(c[2]*1.42,.10,nightK));
   const fl=SKY.flash;U.uFl.value=fl;const lv=sstep(.0,.10,day?Math.max(0,sunV.y+.02):1);sun.color.setRGB(c[0],c[1],c[2]);sun.intensity=I*(1-.80*r)*lerp(.35,1,lv)+fl*2;U.uSunC.value.set(c[0],c[1],c[2]).multiplyScalar(sun.intensity);sun2.intensity=0;
   const as=m(6,_k),k6=[as[0],as[1],as[2]],ag=m(7,_k);const ab=lerp(1.75,1.5,nightK)*(1+fl*4);hemi.color.setRGB(k6[0],k6[1],k6[2]);hemi.groundColor.setRGB(ag[0],ag[1],ag[2]);hemi.intensity=ab;U.uAmbS.value.set(...k6).multiplyScalar(ab);U.uAmbG.value.set(...ag).multiplyScalar(ab);
-  PP.fin.uniforms.uEx.value=lerp(A[9],B[9],t)*(1.32+r*.2);
+  PP.fin.uniforms.uEx.value=lerp(A[9],B[9],t)*(1.32+r*.2)*SET.br;
   // ظل ملتصق بشبكة البكسل
   for(const[l,R,S]of[[sun,QP.shR,QP.sh],[sun2,FARR,Math.min(2048,QP.sh)]]){if(l==sun2&&(!sun2.castShadow||(l.p0&&Math.hypot(l.p0.x-px,l.p0.z-pz)<22&&l.d0.dot(L)>.9998)))continue;const tx=R*2/S,q=l==sun?1:4;l.target.position.set(Math.round(px/tx/q)*tx*q,py,Math.round(pz/tx/q)*tx*q);l.position.copy(l.target.position).addScaledVector(L,l==sun?85:450);l.target.updateMatrixWorld();l.updateMatrixWorld();if(l==sun2){l.p0=new V3(px,py,pz);l.d0=L.clone();l.shadow.needsUpdate=true}}
 }

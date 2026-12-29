@@ -1,6 +1,6 @@
 'use strict';
 // الصوت: عينات حيوانات ومؤثرات قصيرة فقط. ممنوع أي ضجيج خلفية مستمر (طلب صاحب اللعبة)
-let AC=null,MG=null,NB=null,RG=null;const BUF={},LST={},SET=Object.assign({q:-1,sens:1,vol:.85,vib:1,inv:0,rain:1,cam:1},(()=>{try{return JSON.parse(localStorage.getItem('lion-set'))||{}}catch(e){return{}}})());
+let AC=null,MG=null,NB=null,RG=null;const BUF={},LST={},SET=Object.assign({q:-1,sens:1,vol:.85,vib:1,inv:0,rain:1,cam:1,br:1,eco:0},(()=>{try{return JSON.parse(localStorage.getItem('lion-set'))||{}}catch(e){return{}}})());
 const saveSet=()=>{try{localStorage.setItem('lion-set',JSON.stringify(SET))}catch(e){}};
 function audio(){if(AC){if(AC.state!='running')AC.resume?.();return}try{AC=new(window.AudioContext||window.webkitAudioContext)();const c=AC.createDynamicsCompressor();c.threshold.value=-12;c.ratio.value=6;c.attack.value=.004;c.release.value=.22;MG=AC.createGain();MG.gain.value=SET.vol;c.connect(MG).connect(AC.destination);AC.out=c;
   NB=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;

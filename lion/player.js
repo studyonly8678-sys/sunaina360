@@ -61,7 +61,7 @@ function context(){if(busy()||P.cl||P.grab||P.lunge>0)return null;if(G.sleep)ret
   let c=null,m=9;for(const a of A)if(a.dead&&a.meat>1&&a!==P){const d=d2(a,P)-a.R-P.R;if(d<1.0&&d<m){m=d;c=a}}if(c&&G.food<98)return['كل',()=>eat(c),'meat',c];
   if(waterAt()&&G.water<97)return['اشرب',drink,'drop'];
   if(EV.cur?.use){const e=EV.cur.use();if(e)return e}
-  let l=null;m=2.1;for(const a of A)if(isFam(a)&&!a.dead&&a.role!='father'){const d=d2(a,P)-a.R;if(d<m){m=d;l=a}}if(l){if(l.role=='mother'&&G.age<1.3&&G.food<92)return['ارضع',()=>nurse(l),'drop'];if(l.role=='cub')return['العب معه',()=>playWith(l),'paw'];if(l.role=='pride'&&G.age>=3.8&&G.lands.length&&!G.preg&&G.cubs.length<6&&!(l.bc>0))return['تقرّب من '+(l.nm||'اللبؤة'),()=>bond(l),'heart'];if((l.role=='mother'||l.role=='brother'||l.role=='sib'||l.role=='pride'||l.role=='kin')&&!(l.nz>U.uT.value))return['سلّم عليه'.replace('عليه',l.k=='lioness'?'عليها':'عليه'),()=>nuzzle(l),'heart']}
+  let l=null;m=boss||P.foeT>0?-9:2.1;for(const a of A)if(isFam(a)&&!a.dead&&a.role!='father'){const d=d2(a,P)-a.R;if(d<m){m=d;l=a}}if(l){if(l.role=='mother'&&G.age<1.3&&G.food<92)return['ارضع',()=>nurse(l),'drop'];if(l.role=='cub')return['العب معه',()=>playWith(l),'paw'];if(l.role=='pride'&&G.age>=3.8&&G.lands.length&&!G.preg&&G.cubs.length<6&&!(l.bc>0))return['تقرّب من '+(l.nm||'اللبؤة'),()=>bond(l),'heart'];if((l.role=='mother'||l.role=='brother'||l.role=='sib'||l.role=='pride'||l.role=='kin')&&!(l.nz>U.uT.value))return['سلّم عليه'.replace('عليه',l.k=='lioness'?'عليها':'عليه'),()=>nuzzle(l),'heart']}
   if(c)return['كل',()=>toast('شبعان الحين.'),'meat',c];return null}
 const use=()=>{const c=context();if(c)c[1]()};
 function eat(c){P.eat=c;P.et=0;P.tyaw=dirTo(P,c);setCrouch(0);P.es=snd('eat',.75)}

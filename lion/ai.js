@@ -69,7 +69,7 @@ function populate(){for(const[k,n,p]of HERDS){const c=PLACE[p]();mkHerd(k,n,c.x,
 // انتباه الفريسة: نظر + شم مع الريح
 let VIS=1;function visib(){if(!P||P.dead)return 0;const v=P.sp/14,g=tallAt(P.x,P.z)>.4;P.inGrass=g;let q=P.crouch?.42:lerp(.72,1.35,clamp(v*1.2));if(g)q*=P.crouch?.32:.62;q*=lerp(1,.66,nightK)*lerp(.55,1,P.sc)*(1-.085*sk('ste'))*(P.sp<.25&&P.crouch?.7:1)*[.8,1,1.2][G.diff];if(P.cl)q=1.6;return q}
 function senseHerd(h,dt){if(!P||P.dead){h.aw=Math.max(0,h.aw-dt*.2);return}let best=1e9,m0=null;for(const m of h.m){const d=d2(m,P);if(d<best){best=d;m0=m}}h.dP=best;h.nm=m0;if(!m0)return;const q=D[h.k],r=62*(q.sight||1)*VIS;let inc=0;if(best<r)inc+=(1-best/r)*1.3*VIS;const dx=(m0.x-P.x)/best,dz=(m0.z-P.z)/best,al=dx*wind.x+dz*wind.z;h.wd=al;if(al>.55&&best<58*wind.s*2)inc+=.20*(1-best/(116*wind.s))*(al);if(best<2.5&&!P.crouch)inc+=2;if(inc>0)h.aw=Math.min(1,h.aw+inc*dt);else h.aw=Math.max(0,h.aw-dt*.09);if(P.ch>.5)h.aw=Math.min(h.aw,.7)}
-function herdStep(h,dt){h.t-=dt;senseHerd(h,dt);const q=D[h.k];
+function herdStep(h,dt){if(h.tmp&&!h.mig){for(const m of[...h.m])if(!P||d2(m,P)>VIEW()*.75||!(m.b&&m.b.g.visible)&&d2(m,P)>70)gone(m);if(!h.m.length){HD.splice(HD.indexOf(h),1);return}}h.t-=dt;senseHerd(h,dt);const q=D[h.k];
   if(h.m.length<h.n){h.back-=dt;if(h.back<0){h.back=rnd(50,100);addTo(h,0,130)}}
   if(!h.m.length){const s=spot(0,0,EDGE-60,160);h.x=s.x;h.z=s.z;return}
   if(h.fl>0){h.fl-=dt;let x=0,z=0;for(const m of h.m){x+=m.x;z+=m.z}h.x=h.tx=x/h.m.length;h.z=h.tz=z/h.m.length;if(h.fl<=0)h.aw=.25;return}
@@ -166,7 +166,7 @@ function lionAI(a,dt){const live=P&&!P.dead,d=live?d2(a,P):1e9,r=ROCKS[a.rock]||
     const lead=G.lead;if(lead){const e=Math.hypot(lead.x-a.x,lead.z-a.z);if(d>16){a.tsp=0;a.tyaw=dirTo(a,P);a.look=P}else if(e>4)steer(a,lead.x,lead.z,3.1);else a.tsp=0;return}if(d>22){steer(a,P.x,P.z,d>40?8:3);return}}
   const hx=r.x-r.sx*(r.L*.62)+Math.sin(a.id*1.9)*8,hz=r.z-r.sz*(r.L*.62)+Math.cos(a.id*1.9)*8,e=Math.hypot(hx-a.x,hz-a.z);if(e>3.5&&!(a.rs>0)){steer(a,hx,hz,e>40?7:e>14?3.2:1.6)}else{a.tsp=0;a.rs=e>9?0:1;a.w={lie:a.id%4?1:0,sleep:(nightK<.5&&a.id%3==0)?1:0}}}
 /* تحديث الكل */
-function stepAll(dt){VIS=visib();for(const h of HD)herdStep(h,dt);packStep(dt);G.carc=null;let bc=170;for(const c of A)if(c.dead&&c.meat>2&&c!==P){const d=P?d2(c,P):0;if(d<bc){bc=d;G.carc=c}}
+function stepAll(dt){VIS=visib();for(const h of[...HD])herdStep(h,dt);packStep(dt);G.carc=null;let bc=170;for(const c of A)if(c.dead&&c.meat>2&&c!==P){const d=P?d2(c,P):0;if(d<bc){bc=d;G.carc=c}}
   for(let i=A.length-1;i>=0;i--){const a=A[i];if(!a||a.gone)continue;if(a===P)continue;const d=P?d2(a,P):0;let s=dt;if(d>150){a.acu=(a.acu||0)+dt;if((a.fr+i)%6){a.fr++;continue}s=Math.min(a.acu,.4);a.acu=0;a.fr++}
     if(a.dead){a.dt0+=s;if(a.meat<=1&&!a.rot){a.rot=1;a.dt0=0}if((a.rot&&a.dt0>22||a.dt0>240)&&d>14||a.rot&&a.dt0>60){if(a.role=='hyena'){}gone(a);continue}const g=Math.max(hAt(a.x,a.z),-.45);a.y=damp(a.y,g,8,s);a.sp=0;sync(a,s);continue}
     if(a.fly)flyAI(a,s);else if(a.st!='held'){a.herd?herdAI(a,s):a.role=='hyena'?hyAI(a,s):a.role=='croc'?crocAI(a,s):a.k=='cheetah'||a.k=='leopard'?catAI(a,s):a.role=='jackal'?jackAI(a,s):lionAI(a,s);if(!a.gone)moveA(a,s)}if(!a.gone)sync(a,s)}
