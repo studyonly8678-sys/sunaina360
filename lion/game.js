@@ -8,15 +8,16 @@ const d2=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z), wrap=a=>{a=(a+Math.PI)%TAU;return(a
 let AC=null,master,muted=false,nbuf;
 function audio(){if(AC){AC.resume&&AC.resume();return}try{AC=new(window.AudioContext||webkitAudioContext)();master=AC.createGain();master.gain.value=muted?0:.8;master.connect(AC.destination);
  nbuf=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);const d=nbuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
- const mkN=(f,q,type)=>{const s=AC.createBufferSource();s.buffer=nbuf;s.loop=true;const b=AC.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=q;const g=AC.createGain();g.gain.value=0;s.connect(b).connect(g).connect(master);s.start();return g};
- AC.wind=mkN(320,.6,'bandpass');AC.rain=mkN(2600,.3,'highpass');
- const o=AC.createOscillator(),am=AC.createOscillator(),ag=AC.createGain(),g=AC.createGain();o.frequency.value=4300;am.type='square';am.frequency.value=17;ag.gain.value=0;am.connect(ag.gain);o.connect(ag).connect(g).connect(master);g.gain.value=0;o.start();am.start();AC.cri=g}catch(e){AC=null}}
-function growl(v=1,f=88,len=2,at=0){if(!AC)return;const t=AC.currentTime+at,g=AC.createGain(),lp=AC.createBiquadFilter(),o=AC.createOscillator(),o2=AC.createOscillator(),n=AC.createBufferSource(),ng=AC.createGain(),am=AC.createOscillator(),ag=AC.createGain();
- o.type='sawtooth';o2.type='square';for(const[x,m]of[[o,1],[o2,.502]]){x.frequency.setValueAtTime(f*.75*m,t);x.frequency.linearRampToValueAtTime(f*1.35*m,t+len*.25);x.frequency.exponentialRampToValueAtTime(f*.55*m,t+len)}
- lp.type='lowpass';lp.Q.value=3;lp.frequency.setValueAtTime(f*3,t);lp.frequency.linearRampToValueAtTime(f*9,t+len*.3);lp.frequency.linearRampToValueAtTime(f*2.5,t+len);
- n.buffer=nbuf;n.loop=true;ng.gain.value=.35;am.frequency.value=26;ag.gain.value=.35;const tr=AC.createGain();tr.gain.value=.65;am.connect(ag).connect(tr.gain);
- o.connect(lp);o2.connect(lp);n.connect(ng).connect(lp);lp.connect(tr).connect(g).connect(master);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+len*.18);g.gain.exponentialRampToValueAtTime(.001,t+len);
- for(const x of[o,o2,n,am]){x.start(t);x.stop(t+len+.05)}}
+ // المطر فقط صوت مستمر، وهادي
+ const r=AC.createBufferSource(),b=AC.createBiquadFilter();r.buffer=nbuf;r.loop=true;b.type='lowpass';b.frequency.value=1400;AC.rain=AC.createGain();AC.rain.gain.value=0;r.connect(b).connect(AC.rain).connect(master);r.start();
+ for(const k in SND){const u=Uint8Array.from(atob(SND[k]),c=>c.charCodeAt(0));AC.decodeAudioData(u.buffer,q=>{BUF[k]=q},()=>{})}}catch(e){AC=null}}
+const BUF={},live={};
+// تشغيل صوت حيوان: الصوت، القوة، السرعة، وكل قناة توقف اللي قبلها
+function play(k,v=1,rate=1,ch){if(!AC||!BUF[k]||v<=.01)return;const t=AC.currentTime,s=AC.createBufferSource(),g=AC.createGain(),f=AC.createBiquadFilter();s.buffer=BUF[k];s.playbackRate.value=rate*rnd(.96,1.04);
+ f.type='lowpass';f.frequency.value=1200+14000*Math.min(1,v);g.gain.value=v;s.connect(f).connect(g).connect(master);s.start();if(ch){const o=live[ch];if(o)o.g.gain.setTargetAtTime(0,t,.06);live[ch]={g}}}
+const roarS=(v,ch)=>play(Math.random()<.5?'roar1':'roar2',v,1,ch);
+// صوت اللاعب حسب عمره: الشبل يموء والكبير يزمجر
+const voice=(v)=>G.age<2?play('cub',v,1,'me'):play('snarl',v,G.age<4?1.2:1,'me');
 function puff(f,len,v,type='bandpass'){if(!AC)return;const t=AC.currentTime,s=AC.createBufferSource(),b=AC.createBiquadFilter(),g=AC.createGain();s.buffer=nbuf;b.type=type;b.frequency.value=f;s.connect(b).connect(g).connect(master);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+len);s.start(t,rnd());s.stop(t+len)}
 const near=(a,r=70)=>P?clamp(1-d2(a,P)/r,0,1):0;
 
@@ -58,7 +59,7 @@ const goal=()=>GOALS.find(g=>!(G.start>=(g[3]||99))&&(G.n[g[1]]||0)<(g[4]||1));
 let toastT=0;function toast(s,d=4.5){if(!s)return;$('toast').textContent=s;$('toast').style.opacity=1;toastT=d}
 
 /* ---------- الموت ---------- */
-function die(why){if(P.dying)return;P.dying=true;P.want={dead:1};P.tsp=0;mode='end';G.why=why;P.meat=0;growl(.5,60,1.6);try{localStorage.removeItem(KEYSAVE)}catch(e){}
+function die(why){if(P.dying)return;P.dying=true;P.want={dead:1};P.tsp=0;mode='end';G.why=why;P.meat=0;play('snarl',.6,.7,'me');try{localStorage.removeItem(KEYSAVE)}catch(e){}
  $('zz').style.opacity=0;setTimeout(()=>{if(mode!='end')return;const n=G.n,h=G.cubs.length;$('why').textContent=why+(h?' بس دمك باقي في أشبالك.':'');
   $('mini').innerHTML=[[G.age.toFixed(1),'سنة عشتها'],[n.kill||0,'فريسة'],[(n.hyena||0),'ضبع'],[n.cubs||0,'شبل'],[G.gen,'الجيل']].map(x=>`<span><b>${x[0]}</b>${x[1]}</span>`).join('');
   $('eHeir').hidden=!h;$('hud').hidden=true;$('end').hidden=false},3800)}
@@ -83,7 +84,7 @@ function spook(h,from){for(const m of h.m)if(m.st!='charge'){m.st='flee';m.t=rnd
 function visib(){const run=P.sp/9;return(inp.crouch?.42:1)*(tallAt(P.x,P.z)>.4?.62:1)*lerp(1,.72,nightK)*(P.sp<.3?.75:.85+run*.6)*lerp(.5,1,P.scale)}
 function herdAI(a,dt,vis){const h=a.herd,S=a.S,d=d2(a,P),liveP=!P.dying,run=S.run*Math.sqrt(a.scale);a.t-=dt;
  if(a.k=='elephant'){ if(a.st=='charge'){a.want={};steer(a,P.x,P.z,run);if(d<3.6*a.scale+1&&a.cd<=0){a.cd=2.5;a.want={atk:1};hurt(S.dmg*a.scale,'داسك فيل غاضب.');P.kx=Math.sin(a.yaw)*14;P.kz=Math.cos(a.yaw)*14}if(d>32||a.t<0||!liveP)a.st='idle';return}
-  if(liveP&&d<9){a.st='charge';a.t=7;growl(.6*near(a),190,1.3);if(!G.n.eleW){G.n.eleW=1;toast('الفيل عصّب! ابعد عنه فورًا.')}return}}
+  if(liveP&&d<9){a.st='charge';a.t=7;play('eleph',.9*near(a));if(!G.n.eleW){G.n.eleW=1;toast('الفيل عصّب! ابعد عنه فورًا.')}return}}
  else if(liveP&&a.st!='flee'&&a.st!='charge'){const R=S.sense*vis,behind=Math.cos(wrap(dirTo(a,P)-a.yaw))<-.2?.7:1;
   if(d<R*behind){a.al=(a.al||0)+dt*(1.6-d/(R+1))*1.5;if(a.al>.9){if(a.k=='buffalo'){if(d<6||a.hp<a.max&&d<18){a.st='charge';a.t=6}else{a.st='watch';a.t=1}}else{spook(h,P);puff(700,.2,.25*near(a))}}else if(a.al>.25){a.st='watch';a.t=.6}}else a.al=Math.max(0,(a.al||0)-dt*.35)}
  if(a.st=='flee'){a.want={};a.al=1;const f=a.from||P,dd=d2(a,f),an=dirTo(f,a)+Math.sin(U.time.value*1.3+a.id*2)*.45;const tir=a.t<3?.86:1;steer(a,a.x+Math.sin(an)*10,a.z+Math.cos(an)*10,run*tir*(a.hp<a.max?.88:1));a.turn=5;if(Math.hypot(a.x,a.z)>EDGE-25)a.tyaw=Math.atan2(-a.x,-a.z)+.6;if(a.t<0&&dd>42){a.st='idle';a.al=0;h.x=a.x;h.z=a.z}return}
@@ -100,13 +101,13 @@ function hyAI(a,dt){const d=d2(a,P),live=!P.dying,pk=G.pack;a.t-=dt;a.turn=5;
   if(Math.random()<dt*.3)laugh(a);return}
  const c=carcassNear(a,80);if(c){if(d2(a,c)>1.5){a.want={};steer(a,c.x,c.z,7)}else{face(a,c);a.want={eat:1};c.meat-=dt*1.2}return}
  if(pk.t<=0){const s=spot(pk.x,pk.z,90);pk.x=s.x;pk.z=s.z;pk.t=rnd(18,40)}a.want={};const gx=pk.x+Math.sin(a.id*2)*5,gz=pk.z+Math.cos(a.id*2)*5;if(Math.hypot(gx-a.x,gz-a.z)>3)steer(a,gx,gz,2.6);else a.tsp=0}
-function laugh(a){if(!AC||near(a)<=0)return;const t=AC.currentTime,g=AC.createGain(),o=AC.createOscillator();o.type='triangle';g.gain.value=0;for(let i=0;i<6;i++){o.frequency.setValueAtTime(520+i*50,t+i*.13);o.frequency.linearRampToValueAtTime(820+i*40,t+i*.13+.08);g.gain.setValueAtTime(.16*near(a),t+i*.13);g.gain.linearRampToValueAtTime(0,t+i*.13+.11)}o.connect(g).connect(master);o.start(t);o.stop(t+.9)}
+function laugh(a){if(U.time.value-(laugh.t||-9)<4)return;laugh.t=U.time.value;play('hyena',.6*near(a))}
 function lionAI(a,dt){const d=d2(a,P),r=ROCKS[a.rock],live=!P.dying;a.t-=dt;a.turn=4;a.follow=(a.follow||0)-dt;
  if(a.ref){const c=a.ref;dress(a,c.age,c.male)}if(a.role=='sib')dress(a,Math.min(G.age,2.9),false);
  if(a.role=='rival'){ if(a.st=='flee'){a.want={};const an=dirTo(P,a);steer(a,a.x+Math.sin(an)*9,a.z+Math.cos(an)*9,11);if(a.t<0&&d>70)kill(a);return}
-  if(live&&G.age>=2&&d<(a.mad?60:28)){if(!a.mad){a.mad=1;growl(1,82,2);a.want={roar:1};a.cd=1.6;toast('الأسد المسيطر شافك! قاتله أو اهرب.');}
+  if(live&&G.age>=2&&d<(a.mad?60:28)){if(!a.mad){a.mad=1;roarS(.8*near(a,90),'rv');a.want={roar:1};a.cd=1.6;toast('الأسد المسيطر شافك! قاتله أو اهرب.');}
    if(a.cd>1.25&&d>3){face(a,P);return}
-   if(d>2.7){a.want={};steer(a,P.x,P.z,d>12?10:6)}else{face(a,P);if(d>1.9)a.tsp=3;if(a.cd<=0){a.cd=rnd(1.5,2.2);a.wind=.38;a.want={atk:1};growl(.5,120,.5)}else if(a.cd<1)a.want={}}
+   if(d>2.7){a.want={};steer(a,P.x,P.z,d>12?10:6)}else{face(a,P);if(d>1.9)a.tsp=3;if(a.cd<=0){a.cd=rnd(1.5,2.2);a.wind=.38;a.want={atk:1};play('snarl',.55*near(a),.92)}else if(a.cd<1)a.want={}}
    if(a.wind>0){a.wind-=dt;if(a.wind<=0&&d<2.9&&Math.cos(wrap(dirTo(a,P)-a.yaw))>.2){hurt(15,'مت في قتال مع أسد ثاني.');P.slow=.3}}return}
   a.mad=0;a.hp=Math.min(a.max,a.hp+dt*4)}
  // اللبؤات يدافعن ويصطدن معك
@@ -130,13 +131,13 @@ function strike(t,dm,by){if(t.dead)return;t.hp-=dm;t.slow=t.S.H>2?.2:1.4;blood(t
  if(t.herd)spook(t.herd,P)}
 function rivalWon(){cnt('win');cam.shake=.4;if(G.owned)toast('طردت الأسد الغريب! زمرتك بأمان.',6);else{G.owned=true;G.cubCd=0;toast('هزمته! الزمرة والصخرة صارت لك.',6)}G.chal=0;save()}
 function attack(){if(mode!='play'||P.dying||G.sleep||P.atkCd>0)return;if(G.st<8){toast('تعبت، خذ نفس.',1.5);return}
- P.act=null;P.atkCd=.62;G.st-=9;P.strikeT=.17;P.want.atk=1;const fast=P.sp>3||inp.crouch;if(fast){P.leap=.42;P.lsp=Math.max(P.sp,inp.crouch?15:13)*lerp(.65,1,P.scale)}growl(.35,lerp(260,115,sstep(0,4,G.age)),.45);
+ P.act=null;P.atkCd=.62;G.st-=9;P.strikeT=.17;P.want.atk=1;const fast=P.sp>3||inp.crouch;if(fast){P.leap=.42;P.lsp=Math.max(P.sp,inp.crouch?15:13)*lerp(.65,1,P.scale)}voice(.5);
  // مساعدة التصويب
  let b=null,m=8;for(const a of animals)if(a!=P&&!a.dead&&foe(a)){const d=d2(a,P),k=Math.abs(wrap(dirTo(P,a)-P.yaw));if(d<m&&k<.9){m=d;b=a}}if(b){P.tyaw=dirTo(P,b);P.yaw+=wrap(P.tyaw-P.yaw)*.7;P.aim=b}else P.aim=null}
 const foe=a=>a.herd||a.k=='hyena'||a.role=='rival';
 function land(){let b=null,m=9;for(const a of animals)if(a!=P&&!a.dead&&foe(a)){const d=d2(a,P)-(a.S.r||.6)*a.scale,k=Math.cos(wrap(dirTo(P,a)-P.yaw));if(d<1.95*Math.max(.7,P.scale)&&k>.1&&d<m){m=d;b=a}}
  if(!b)return false;const sneak=b.herd&&(b.al||0)<.9&&b.st!='flee'?1.9:1;if(b.herd&&b.k!='elephant'){G.prey=b;G.preyT=14}strike(b,34*power()*sneak*(G.food<=0?.7:1)*rnd(.9,1.15),P);cam.shake=.25;P.leap=0;return true}
-function roar(){if(mode!='play'||P.dying||G.sleep||P.roarCd>0)return;P.roarCd=4;P.act=null;P.roarT=1.9;const big=G.age>=3;growl(big?1.1:.35,lerp(300,86,sstep(0,4.5,G.age)),big?2.3:.8);if(big){growl(.6,80,1,2.2);cam.shake=.3}
+function roar(){if(mode!='play'||P.dying||G.sleep||P.roarCd>0)return;P.roarCd=G.age>=3?6.5:2;P.act=null;P.roarT=1.9;const big=G.age>=3;if(big){roarS(1,'me');cam.shake=.3}else voice(.7);
  if(!big){for(const a of animals)if(a.role=='mother')a.follow=15;toast('ناديت أمك.',2);return}
  let f=0;for(const a of animals){const d=d2(a,P);if(a.k=='hyena'&&d<45&&!a.dead){a.st='flee';a.t=12;f++}else if(a.herd&&d<60&&a.k!='elephant'&&a.k!='buffalo')spook(a.herd,P);else if(a.role=='pride'&&G.owned&&d<160){a.follow=60;f+=10}else if(a.role=='rival'&&d<90)a.mad=1}
  toast(f>=10?'زمرتك سمعتك وجاية معك للصيد.':f?'هربت الضباع من زئيرك!':'',3)}
@@ -160,10 +161,10 @@ function context(){if(G.sleep)return['نوم','اصحى',wake];if(P.act)return n
  const c=carcassNear(P,3.2);if(c&&d2(P,c)<1.6+1.1*c.scale*(c.S.r||.5)+.5)return['eat',`كُل ${c.S.name}`,()=>{P.act={k:'eat',c}}];
  if(waterAhead())return['drink','اشرب',()=>{P.act={k:'drink'}}];
  if(G.owned&&G.age>=4){const l=animals.find(a=>a.role=='pride'&&d2(a,P)<3.4);if(l)return['bond','تقرّب من اللبؤة',()=>bond(l)]}
- const m=animals.find(a=>(a.role=='mother'||a.role=='cub'||a.role=='sib')&&d2(a,P)<2.6);if(m)return['nuz',m.role=='mother'?'تمسّح بأمك':m.role=='cub'?'العب مع شبلك':'العب مع أخوك',()=>{P.act={k:'nuz',c:m,t:2};G.en=Math.min(100,G.en+4);growl(.2,150,.8);toast(['ارتحت وصار مزاجك أحسن.','لحظة حلوة مع العائلة.'][nid%2],2.5)}];
+ const m=animals.find(a=>(a.role=='mother'||a.role=='cub'||a.role=='sib')&&d2(a,P)<2.6);if(m)return['nuz',m.role=='mother'?'تمسّح بأمك':m.role=='cub'?'العب مع شبلك':'العب مع أخوك',()=>{P.act={k:'nuz',c:m,t:2};G.en=Math.min(100,G.en+4);play(G.age<2||m.role=='cub'?'cub':'purr',.4);toast(['ارتحت وصار مزاجك أحسن.','لحظة حلوة مع العائلة.'][nid%2],2.5)}];
  return null}
 function waterAhead(){for(const r of[.3,.9,1.5])if(hAt(P.x+Math.sin(P.yaw)*r,P.z+Math.cos(P.yaw)*r)<.03)return true;return false}
-function bond(l){P.act={k:'nuz',c:l,t:3};growl(.25,95,1.4);if(G.preg>0)toast('لبؤتك حامل، انتظر شوي.',3);else if(G.cubs.length>3)toast('عندك أشبال كفاية تهتم فيهم.',3);else{G.preg=.55;toast('صار بينكم مودة. بعد كم ساعة بتولد لك أشبال.',4)}}
+function bond(l){P.act={k:'nuz',c:l,t:3};play('purr',.6);if(G.preg>0)toast('لبؤتك حامل، انتظر شوي.',3);else if(G.cubs.length>3)toast('عندك أشبال كفاية تهتم فيهم.',3);else{G.preg=.55;toast('صار بينكم مودة. بعد كم ساعة بتولد لك أشبال.',4)}}
 const use=()=>{if(mode!='play'||P.dying)return;const c=context();c&&c[2]()};
 
 /* ---------- تحديث اللاعب ---------- */
@@ -182,7 +183,7 @@ function player(dt){const ad=power(),mag=Math.min(1,Math.hypot(inp.x,inp.y));P.a
  if(P.kx){P.x+=P.kx*dt;P.z+=P.kz*dt;P.kx*=1-dt*5;P.kz*=1-dt*5;if(Math.abs(P.kx)+Math.abs(P.kz)<.4)P.kx=0}
  if(run&&P.sp>8){G.st-=dt*lerp(15,9.5,Math.min(1,ad));if(Math.random()<dt*14)emit(P.x+rnd(-.2,.2),P.y+.1,P.z,rnd(-.5,.5),rnd(.3,.9),rnd(-.5,.5),[.55,.4,.24],.8,.4)}else G.st+=dt*(P.tsp>3?7:14)*(G.food>0&&G.water>0?1:.45);
  G.st=clamp(G.st,0,60+G.en*.4);P.pant=lerp(P.pant,sstep(55,10,G.st),dt*2);
- if(P.sp>1&&(P.stp=(P.stp||0)+P.sp*dt)>1.3+P.sp*.1){P.stp=0;puff(wade<1?900:170,.09,wade<1?.25:inp.crouch?.04:.14,wade<1?'bandpass':'lowpass')}
+ if(P.sp>1&&(P.stp=(P.stp||0)+P.sp*dt)>1.3+P.sp*.1){P.stp=0;puff(wade<1?900:170,.09,wade<1?.12:inp.crouch?.02:.07,wade<1?'bandpass':'lowpass')}
  move(P,dt)}
 
 /* ---------- الحياة والوقت ---------- */
@@ -281,7 +282,7 @@ function size(){renderer.setPixelRatio(ratio);renderer.setSize(innerWidth,innerH
 function step(dt){U.time.value+=dt;if(mode=='play'){life(dt);if(mode=='play')player(dt)}else if(mode=='end')move(P,dt);world(dt);parts(dt);vultures(dt);camUpd(dt);
  U.pc.value.set(P.x,P.z);U.pl.value.set(P.x,P.y,P.z);setSky(G.tod,G.rain,P.x,P.y,P.z);
  rainM.visible=G.rain>.15;if(rainM.visible){rainM.material.opacity=G.rain*.35;rainM.position.copy(camera.position);rainM.position.y-=(U.time.value*17)%6-1+3}
- if(AC){const t=AC.currentTime;AC.wind.gain.setTargetAtTime(.05+P.sp*.008,t,.3);AC.rain.gain.setTargetAtTime(G.rain*.12,t,.3);AC.cri.gain.setTargetAtTime(nightK*(1-G.rain)*.018,t,.5)}
+ if(AC){const t=AC.currentTime;AC.rain.gain.setTargetAtTime(mode=='play'?G.rain*.05:0,t,.3)}
  if(mode=='play'){hud(dt);if((saveT+=dt)>6){saveT=0;save()}}}
 function frame(t){requestAnimationFrame(frame);const raw=(t-last)/1000;last=t;if(mode=='load'||mode=='pause')return;step(clamp(raw,.001,.05));renderer.render(scene,camera);
  if(raw>.03&&raw<.5){if(++low>70&&ratio>.7){ratio*=.82;size();low=0}}else if(low>0)low-=.5}
