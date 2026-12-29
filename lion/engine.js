@@ -22,11 +22,11 @@ const scene=new T.Scene(),camera=new T.PerspectiveCamera(55,1,.12,2600);scene.fo
 const sun=new T.DirectionalLight(0xffffff,3),sun2=new T.DirectionalLight(0xffffff,0),hemi=new T.HemisphereLight(0xbcd4ff,0x8a6a40,1);
 for(const l of[sun,sun2]){l.castShadow=true;scene.add(l,l.target)}scene.add(hemi);
 const FARR=170;
-function setShadow(){for(const[l,r,s]of[[sun,QP.shR,QP.sh],[sun2,FARR,Math.min(2048,QP.sh)]]){const c=l.shadow.camera;c.left=c.bottom=-r;c.right=c.top=r;c.near=1;c.far=l==sun?170:900;c.updateProjectionMatrix();l.shadow.mapSize.set(s,s);l.shadow.radius=l==sun?1.6:1.3;l.shadow.bias=l==sun?-.0006:-.0012;l.shadow.normalBias=l==sun?.028:.35;if(l.shadow.map){l.shadow.map.dispose();l.shadow.map=null}}
+function setShadow(){for(const[l,r,s]of[[sun,QP.shR,QP.sh],[sun2,FARR,Math.min(2048,QP.sh)]]){const c=l.shadow.camera;c.left=c.bottom=-r;c.right=c.top=r;c.near=1;c.far=l==sun?170:900;c.updateProjectionMatrix();l.shadow.mapSize.set(s,s);l.shadow.radius=l==sun?1.6:1.3;l.shadow.bias=l==sun?-.00016:-.0012;l.shadow.normalBias=l==sun?.034:.35;if(l.shadow.map){l.shadow.map.dispose();l.shadow.map=null}}
   sun2.castShadow=QP.casc>1;sun2.shadow.autoUpdate=false;sun2.shadow.needsUpdate=true}
 
 /* متغيرات مشتركة لكل المواد */
-const U={uT:{value:0},uWind:{value:new T.Vector4(1,0,.5,0)},uSunD:{value:new V3(0,1,0)},uSunC:{value:new V3(1,1,1)},uFogA:{value:new V3(.7,.8,.9)},uFogB:{value:new V3(1,.9,.7)},uFogP:{value:new T.Vector4(.0011,.012,0,.94)},uAmbS:{value:new V3(.5,.6,.8)},uAmbG:{value:new V3(.3,.25,.2)},uWet:{value:0},uDry:{value:0},uNight:{value:0},uPl:{value:new V3},uShM:{value:null},uShX:{value:new T.Matrix4},uFl:{value:0}};
+const U={uT:{value:0},uWind:{value:new T.Vector4(1,0,.5,0)},uSunD:{value:new V3(0,1,0)},uSunC:{value:new V3(1,1,1)},uFogA:{value:new V3(.7,.8,.9)},uFogB:{value:new V3(1,.9,.7)},uFogP:{value:new T.Vector4(.0011,.012,0,.94)},uAmbS:{value:new V3(.5,.6,.8)},uAmbG:{value:new V3(.3,.25,.2)},uWet:{value:0},uDry:{value:0},uNight:{value:0},uPl:{value:new V3},uShM:{value:null},uShX:{value:new T.Matrix4},uFl:{value:0},uPo:{value:new T.Vector4(0,0,-1,0)}};
 const NOISE=`
 float h11(float p){p=fract(p*.1031);p*=p+33.33;p*=p+p;return fract(p);}
 float h21(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}

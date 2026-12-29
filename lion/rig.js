@@ -10,16 +10,18 @@ const SP={ // نمط الجلد وثوابت الرسم
  hyena:{pat:'hyena',k:[.55,.8,0,1.2],eye:[.10,.06,.03]},jackal:{pat:'plain',k:[.32,.42,0,2],eye:[.45,.25,.06]},hare:{pat:'plain',k:[.1,.2,0,4],eye:[.35,.18,.05]},croc:{pat:'croc',k:[1.0,.4,0,.8],eye:[.55,.45,.08]},ostrich:{pat:'feather',k:[2,2,0,.7],eye:[.10,.06,.03]},flamingo:{pat:'feather',k:[2,2,0,1.4],eye:[.8,.7,.25]},vulture:{pat:'feather',k:[2,2,0,1.4],eye:[.2,.12,.05]}};
 const V4=T.Vector4,_c=new T.Color;
 function mkUni(sp){const S=SPEC[sp],o=SP[sp]||{k:[1,1,0,1]};return{uK:{value:new V4(...(S.info.k||o.k))},uTi:{value:new V4(1,1,1,0)},uEy:{value:new V3(...S.eye)},uEyC:{value:new V3(...(o.eye||[.1,.06,.03]))},uSh:{value:new V3(8,.016,0)},uBl:{value:0},uWt:{value:0},uFlash:{value:0},uMane:{value:o.mane??1},uSwy:{value:1},uMv:{value:new V3},uMc:{value:new V4(1,1,1,0)}}}
+const SIT0={lion:-.125,lioness:-.12,leopard:-.025,cheetah:-.115,hyena:-.085,jackal:-.045,hare:-.02};
 function spec(sp){if(SPEC[sp]?.ready)return SPEC[sp];const S=decode(sp),o=SP[sp]||{};S.uni=mkUni(sp);S.mat=furMat(sp,o.pat||'plain');if(S.hair){S.hm=hairMat(S);S.hd=hairMat(S,1)}S.an=ANI[S.info.kind]||ANI.hoof;S.ready=1;
   // حل زاوية الرقبة ليصل الفم للأرض
   const P=S.P,n1=P('neck1'),n2=P('neck2'),hd=P('head'),m=S.info.mouth||[0,hd?.[1]-.05,hd?.[2]+.3];if(n1&&n2&&hd){const rot=(p,o,a)=>{const y=p[1]-o[1],z=p[2]-o[2],c=Math.cos(a),s=Math.sin(a);return[p[0],o[1]+y*c-z*s,o[2]+y*s+z*c]};
     S.reach=(ty,k2=.55,kh=-.5)=>{let lo=0,hi=2.5;const f=a=>{let q=rot(m,hd,a*kh);q=rot(q,n2,a*k2);q=rot(q,n1,a);return q[1]};for(let i=0;i<18;i++){const a=(lo+hi)/2;f(a)>ty?lo=a:hi=a}return lo}}
+  const tb=['t1','t2','t3','t4'].filter(n=>S.bi[n]!==undefined);if(tb.length&&S.info.kind!='croc'&&S.info.kind!='bird'){S.tail=tb.map((n,i)=>{const a=P(n),b=P(tb[i+1]);if(!b)return{n};const y=b[1]-a[1],z=a[2]-b[2];return{n,L:Math.hypot(y,z),b0:Math.atan2(y,z)}});const l=S.tail.length;if(l>1)S.tail[l-1]={n:tb[l-1],L:S.tail[l-2].L*.9,b0:S.tail[l-2].b0};else S.tail=null}
   S.bel=S.info.belly??S.hip*.68;const g=S.an,H=S.hip;
   const cat=S.info.kind=='cat'||S.info.kind=='dog';
   S.pose={crouch:{dy:-.24*H,pel:-.05,chs:.05,n1:.55,n2:.12,hd:-.52,t1:-.15,t2:.05,t3:.25,ear:.2},
    lie:cat?{dy:-S.bel+.02*H,pit:0,pel:.02,chs:-.06,n1:-.05,n2:-.05,hd:.10,t1:.05,t2:.55,t3:.35,t4:.2,Fk:1,Fa:-.62,Fb:1.52,Fc:1.55,Fp:0,Fl:.04,Hk:1,Ha:1.28,Hb:-1.38,Hc:1.5,Hp:0,Hl:.26}:{dy:-S.bel+.03*H,pel:0,chs:0,n1:0,hd:0,Fk:1,Fa:-.35,Fb:1.75,Fc:-1.5,Fp:-1.5,Fl:.05,Hk:1,Ha:1.30,Hb:-1.3,Hc:1.45,Hp:.2,Hl:.22},
    sleep:{dy:-S.hip+(S.info.half||.17*H)*1.05,rol:1.42,pel:-.06,chs:.05,n1:.12,n2:.10,hd:.12,t1:-.2,t2:.35,t3:.2,Fk:1,Fa:.42,Fb:.62,Fc:.2,Fp:.35,Fl:0,Hk:1,Ha:.55,Hb:-.35,Hc:.45,Hp:.45,Hl:0,jaw:.02},
-   sit:{dy:-.16*H,pit:-.62,pel:-.35,chs:.18,n1:.05,n2:.05,hd:.32,t1:.1,t2:.55,t3:.3,Hk:1,Ha:1.55,Hb:-1.0,Hc:1.5,Hp:0,Hl:.16},
+   sit:{dy:-.16*H+(SIT0[sp]||0),pit:-.62,pel:-.35,chs:.18,n1:.05,n2:.05,hd:.32,t1:.1,t2:.55,t3:.3,Hk:1,Ha:1.55,Hb:-1.0,Hc:1.5,Hp:0,Hl:.16},
    swim:{dy:-.62*H,pit:-.10,n1:-.18,hd:.12,t1:.35,Fk:.85,Hk:.85},
    roar:{n1:.02,n2:-.12,hd:-.14,jaw:.62,chs:-.05,pit:-.03,ear:.5,t1:.12},
    growl:{n1:.22,hd:-.16,jaw:.30,ear:1,dy:-.05*H},
@@ -85,6 +87,8 @@ class Body{
     if(b.w1L){const fw=this.fly||0,a=Math.sin(t*TAU*(this.flap||2.4))*(this.glide?.12:1);for(const[s,n]of[[1,'L'],[-1,'R']]){b['w1'+n].rotation.set(0,s*(fw?0:(p.wg||0)*.3),s*(fw*(.75*a+.1)+(this.spread||0)*.9));b['w2'+n].rotation.set(0,0,s*(fw*(.5*Math.sin(t*TAU*(this.flap||2.4)-1)-.05)+(this.spread||0)*.2))}}
     // الأرجل
     for(const n of['pelvis','chest','body'])b[n]?.updateMatrix();const Bm=B.matrix;
+    // الذيل ما ينزل تحت الأرض
+    if(S.tail&&b.pelvis&&Math.abs(p.rol)<.7&&(w.sit>.02||w.lie>.02||w.crouch>.02||av>.1)){_m1.multiplyMatrices(Bm,b.pelvis.matrix);_v.copy(b.t1.position).applyMatrix4(_m1);let y=_v.y,z=_v.z,q=p.pit+p.pel;for(const s of S.tail){const e=b[s.n];q+=e.rotation.x;let a=s.b0+q;const g=.035*h+.012-this.slope[0]*(z-s.L*.7);if(y+s.L*Math.sin(a)<g){const n=Math.asin(clamp((g-y)/s.L,-1,1));e.rotation.x+=n-a;q+=n-a;a=n}y+=s.L*Math.sin(a);z-=s.L*Math.cos(a)}}
     const phs=S.legs.length>2?[0,lerp(lerp(.5,.5,G1),.12,G2),lerp(lerp(.25,.5,G1),.62,G2),lerp(lerp(.75,1,G1),.50,G2)]:[0,.5];const sinY=Math.sin(this.g.rotation.y),cosY=Math.cos(this.g.rotation.y);
     for(let i=0;i<S.legs.length;i++){const L=S.legs[i],hd=L.hind||S.legs.length<3,par=b[L.par],pp=S.P(L.par),q=(f+phs[i])%1;let z,y,th3,ft,stn;const lift=h*A.lift*lerp(lerp(.09,.15,G1),hd?.24:.30,G2),ctr=lerp(.0,hd?.10:.12,G2)*h;
       if(q<duty){const u=q/duty;stn=1;z=ctr+st*(.5-u);y=0;th3=lerp(.26,-.42,u)*(hd?.9:1);ft=u>.75?(u-.75)*2.2:0}
@@ -99,7 +103,7 @@ class Body{
       const rx=L.dx,ln=Math.hypot(X,Y),lat=Math.atan2(X,-Y)-Math.atan2(rx,Math.sqrt(Math.max(1e-4,ln*ln-rx*rx))),y2=-Math.sqrt(Math.max(1e-4,ln*ln-rx*rx));
       const a3=L.a3+th3+pt,Wz=Z-L.l3*Math.sin(a3),Wy=y2+L.l3*Math.cos(a3);let D=Math.hypot(Wz,Wy);const mx=(L.l1+L.l2)*.998;D=clamp(D,Math.abs(L.l1-L.l2)*1.05+.001,mx);const td=Math.atan2(Wz,-Wy),al=Math.acos(clamp((L.l1*L.l1+D*D-L.l2*L.l2)/(2*L.l1*D),-1,1)),kn=S.info.knee?.[hh]??(hd?1:-1),t1=td+kn*al,Kz=L.l1*Math.sin(t1),Ky=-L.l1*Math.cos(t1),Dz=D*Math.sin(td),Dy=-D*Math.cos(td),t2=Math.atan2(Dz-Kz,-(Dy-Ky));
       let r1=-(t1-L.a1),r2=-(t2-L.a2),r3=-(a3-L.a3),r4=ft+pt-this.slope[0]*.6,rl=lat;
-      if(k>.001){const g=hh=='F',n1=-(p[hh+'a']-L.a1),n2=-(p[hh+'b']-L.a2),n3=-(p[hh+'c']-L.a3);let ex=0;if(dz>.01)ex=(L.side<0?-.10:.22)*dz;r1=lerp(r1,n1,k);r2=lerp(r2,n2,k);r3=lerp(r3,n3,k);r4=lerp(r4,p[hh+'p'],k);rl=lerp(rl,p[hh+'l']*L.side+ex,k)}
+      if(k>.001){const g=hh=='F',n1=-(p[hh+'a']-L.a1),n2=-(p[hh+'b']-L.a2),n3=-(p[hh+'c']-L.a3);let ex=0;if(dz>.01){const Lr=(L.l1+L.l2+L.l3)*.92,sr=Math.max(.5,Math.sin(p.rol)),x=((L.side>0?.17:.045)*h-B.position.y+Lr*Math.cos(p.rol))/sr;ex=Math.asin(clamp((x-L.j[0][0])/Lr,-.7,.7))*dz}r1=lerp(r1,n1,k);r2=lerp(r2,n2,k);r3=lerp(r3,n3,k);r4=lerp(r4,p[hh+'p'],k);rl=lerp(rl,p[hh+'l']*L.side+ex,k)}
       if(sw>0&&!L.hind&&L.side==sl){const a=this.sA;r1=lerp(r1,-(a[0]-L.a1),sw);r2=lerp(r2,-(a[1]-L.a2),sw);r3=lerp(r3,-(a[2]-L.a3),sw);r4=lerp(r4,a[3],sw);rl=lerp(rl,a[4]*L.side,sw)}
       const N=L.n;b[N+'u'].rotation.set(r1,0,rl);b[N+'l'].rotation.set(r2-r1,0,0);b[N+'f'].rotation.set(r3-r2,0,0);b[N+'p'].rotation.set(r4-r3,0,-rl*.7)}
     if(this.hair){const m=this.u.uMv.value,sp=clamp(av/12,0,1);m.set(damp(m.x,-this.turn*.02,6,dt),damp(m.y,sp*.02+p.dy*-.2,8,dt),damp(m.z,-sp*.06,6,dt));this.u.uSwy.value=1+sp*1.6}
