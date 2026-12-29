@@ -16,6 +16,8 @@ const UI={dirty:1,av:[],hudT:0,mapT:0,tab:'map',open:0,bt:{},
  level(){this.toast(`المستوى ${G.lvl}! عندك نقطة مهارة جديدة.`,4.2,'star');this.dirty=1},
  quest(q){this.toast('مهمة جديدة: '+q.t,4,'flag')},
  boss(a){$('#boss').hidden=!a;if(a){$('#boss b').textContent=a.nm||'أسد خصم'}},
+ // أثر المخالب في نظرة عيون الأسد: يمين ثم يسار ثم بالنص
+ claw(i){const e=$('#claw');e.firstElementChild.style.transform=['','scaleX(-1)','rotate(32deg) scale(1.12)'][i]||'';e.animate?.(CALM?[{opacity:.5},{opacity:0}]:[{opacity:0,clipPath:'inset(0 0 100% 0)'},{opacity:.9,clipPath:'inset(0 0 45% 0)',offset:.22},{opacity:.8,clipPath:'inset(0 0 0 0)',offset:.45},{opacity:0,clipPath:'inset(45% 0 0 0)'}],{duration:CALM?260:360,easing:'ease-out'})},
  sleep(v){$('#zz').className=v?'on':''},qte(v){$('#qte').hidden=!v},qteUp(c){const e=$('#qte'),r=lerp(2.1,.72,c.ph);e.children[0].style.transform=`scale(${r.toFixed(3)})`;e.className=Math.abs(c.ph-.80)<.21*.62?'hot':Math.abs(c.ph-.8)<.21?'warm':'';e.children[2].firstChild.style.transform=`scaleX(${clamp(c.g).toFixed(3)})`},
  qteHit(q){const e=$('#qte');e.animate?.([{filter:q>0?'brightness(2.2)':'brightness(.5)'},{filter:'none'}],240)},mash(v){$('#mash').hidden=!v},mashUp(p){$('#mash i').style.transform=`scaleX(${clamp(p).toFixed(3)})`},
  start(){for(const s of $$('.scr'))s.hidden=true;$('#hud').hidden=false;this.close();this.boss(null);this.qte(0);this.mash(0);this.sleep(0);this.on('crouch',0);this.on('run',0);inp.run=0;$('#story').className='';this.dirty=1;canvas.focus({preventScroll:true})},

@@ -16,7 +16,7 @@ class Ani{constructor(k,x,z,o={}){Object.assign(this,{id:++nid,k,x,z,y:hAt(x,z),
   get H(){return(SPEC[this.k]?.hip||.8)*this.sc}get R(){return D[this.k].r*this.sc}}
 const POOL={},VIEW=()=>MOBILE?[150,175,210,240][QI]:[180,215,260,300][QI];
 function take(a){const p=POOL[a.k]??=[];let b=p.pop();if(!b){b=new Body(a.k)}a.b=b;scene.add(b.g);b.setScale(a.sc,a.ch);b.act=null;b.v=b.vs=a.sp;b.air=0;b.pant=0;b.fly=0;b.glide=0;b.spread=0;b.tr=0;for(const k in b.w)b.w[k]=b.want[k]=a.w[k]||0;if(a.dead)b.w.dead=1;b.gy.fill(0);if(a.own)dressB(a);else if(b.u!==b.S.uni){const u=b.u;u.uBl.value=u.uWt.value=u.uFlash.value=0;u.uTi.value.set(1,1,1,0)}b.onStep=i=>step(a,i)}
-function drop(a){if(!a.b)return;scene.remove(a.b.g);if(a.b.sh)a.b.shells(0);(POOL[a.k]??=[]).push(a.b);a.b=null}
+function drop(a){if(!a.b)return;scene.remove(a.b.g);if(a===P)hideB(a.b,false);if(a.b.sh)a.b.shells(0);(POOL[a.k]??=[]).push(a.b);a.b=null}
 function gone(a){drop(a);a.gone=1;const i=A.indexOf(a);if(i>=0)A.splice(i,1);if(a.herd){const j=a.herd.m.indexOf(a);if(j>=0)a.herd.m.splice(j,1)}}
 const maneFor=q=>sstep(1.1,5,q),sizeFor=q=>lerp(.30,1,sstep(-.6,3.6,q)),childFor=q=>1-sstep(.1,2.4,q);
 function dressB(a){const b=a.b,u=b.own();u.uTi.value.set(...(COAT[a.coat]||COAT.gold),0);u.uMc.value.set(...(MANE[a.mane]||MANE.brown));u.uMane.value=a.k=='lion'?maneFor(a.age??5):0}

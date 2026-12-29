@@ -26,7 +26,7 @@ function setShadow(){for(const[l,r,s]of[[sun,QP.shR,QP.sh],[sun2,FARR,Math.min(2
   sun2.castShadow=QP.casc>1;sun2.shadow.autoUpdate=false;sun2.shadow.needsUpdate=true}
 
 /* متغيرات مشتركة لكل المواد */
-const U={uT:{value:0},uWind:{value:new T.Vector4(1,0,.5,0)},uSunD:{value:new V3(0,1,0)},uSunC:{value:new V3(1,1,1)},uFogA:{value:new V3(.7,.8,.9)},uFogB:{value:new V3(1,.9,.7)},uFogP:{value:new T.Vector4(.0011,.012,0,.94)},uAmbS:{value:new V3(.5,.6,.8)},uAmbG:{value:new V3(.3,.25,.2)},uWet:{value:0},uDry:{value:0},uNight:{value:0},uPl:{value:new V3},uShM:{value:null},uShX:{value:new T.Matrix4},uFl:{value:0},uPo:{value:new T.Vector4(0,0,-1,0)}};
+const U={uT:{value:0},uNr:{value:new T.Vector2},uPc:{value:new T.Vector4(0,0,-1,.1)},uWind:{value:new T.Vector4(1,0,.5,0)},uSunD:{value:new V3(0,1,0)},uSunC:{value:new V3(1,1,1)},uFogA:{value:new V3(.7,.8,.9)},uFogB:{value:new V3(1,.9,.7)},uFogP:{value:new T.Vector4(.0011,.012,0,.94)},uAmbS:{value:new V3(.5,.6,.8)},uAmbG:{value:new V3(.3,.25,.2)},uWet:{value:0},uDry:{value:0},uNight:{value:0},uPl:{value:new V3},uShM:{value:null},uShX:{value:new T.Matrix4},uFl:{value:0},uPo:{value:new T.Vector4(0,0,-1,0)}};
 const NOISE=`
 float h11(float p){p=fract(p*.1031);p*=p+33.33;p*=p+p;return fract(p);}
 float h21(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
