@@ -276,8 +276,8 @@ function kerbs(Q,i,j,R){const ox=i*CELL,oz=j*CELL;for(const e of G.near(ox+CELL/
     const N=[];for(let k=k0;k<=k1;k++){const a=Math.max(k0,k-1),b=Math.min(k1,k+1);let dx=G.px[b]-G.px[a],dz=G.pz[b]-G.pz[a];const q=Math.hypot(dx,dz)||1;N.push([-dz/q,dx/q])}
     for(const g of[-1,1]){if(g>0?sd<.05:Math.max(md>.1?1:0,sd)<.05)continue;let al=0;
       for(let k=k0;k<k1;k++){const ax=G.px[k]-ox,az=G.pz[k]-oz,bx=G.px[k+1]-ox,bz=G.pz[k+1]-oz,l=Math.hypot(bx-ax,bz-az);if(l<.05)continue;const mx=(ax+bx)/2,mz=(az+bz)/2,hiR=h0>=0&&Math.max(G.ph[h0+k-k0],G.ph[h0+k+1-k0])>.05;
-        if(mx>=0&&mz>=0&&mx<CELL&&mz<CELL&&!hiR){const n=Math.max(1,Math.round(l/2)),na=N[k-k0],nb=N[k+1-k0],P=(t,o)=>{const x=na[0]+(nb[0]-na[0])*t,z=na[1]+(nb[1]-na[1])*t;return[ax+(bx-ax)*t+x*g*o,az+(bz-az)*t+z*g*o]};let from=-1;
-          for(let m=0;m<=n;m++){let ok=m<n;if(ok){const c=P((m+.5)/n,hw+.1);R.near(c[0],c[1],9,(d,qx,qz,w,c2,f)=>{if(f!==e&&c2<9&&d<w+.25)ok=false})}
+        if(mx>=0&&mz>=0&&mx<CELL&&mz<CELL&&!hiR){const n=Math.max(1,Math.round(l/1.4)),na=N[k-k0],nb=N[k+1-k0],P=(t,o)=>{const x=na[0]+(nb[0]-na[0])*t,z=na[1]+(nb[1]-na[1])*t;return[ax+(bx-ax)*t+x*g*o,az+(bz-az)*t+z*g*o]};let from=-1;const fr=[];for(let m=0;m<=n;m++){const c=P(m/n,hw+.1);let q=true;R.near(c[0],c[1],9,(d,qx,qz,w,c2,f)=>{if(f!==e&&c2<9&&d<w+.12)q=false});fr.push(q)}
+          for(let m=0;m<=n;m++){const ok=m<n&&fr[m]&&fr[m+1];
             if(ok&&from<0)from=m;if(from>=0&&(!ok||m-from>=12)){const t0=from/n,t1=m/n,B=Q[(mx>CELL/2?1:0)+(mz>CELL/2?2:0)],a=P(t0,hw+.01),b=P(t1,hw+.01),c=P(t1,hw+.17),d=P(t0,hw+.17),ya=T.h(a[0]+ox,a[1]+oz),yb=T.h(b[0]+ox,b[1]+oz),u0=(al+l*t0)/4,u1=(al+l*t1)/4,ly=bw?L.kerb:L.concrete,tn=bw?0:30,H=.125,nx=na[0]*g,nz=na[1]*g;
               up4(B,a,b,ya-.12,yb-.12,ya+H,yb+H,u0,u1,0,.45,ly,tn,-nx,-nz);up4(B,d,c,ya-.12,yb-.12,ya+H,yb+H,u0,u1,0,.45,ly,tn,nx,nz);up(B,[[a[0],ya+H,a[1]],[b[0],yb+H,b[1]],[c[0],yb+H,c[1]],[d[0],ya+H,d[1]]],[[u0,.5],[u1,.5],[u1,.95],[u0,.95]],ly,tn,3,[0,1,0],1);from=ok?m:-1}}}
         al+=l}}}}

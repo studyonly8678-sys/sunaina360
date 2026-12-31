@@ -170,7 +170,7 @@ export function facadeMaterial(tx){
     if(I.w>4.5){ // parts of a shop front
      int id=int(I.y+.5);float pl=max(0.,log2(d*.13*1080./uRes.y+.01));
      if(I.w<5.5){vec3 q=vec3(-dot(v,T),-v.y,max(dot(v,n),.03));c=shopIn(uv0,q,id,pl)*(.60*uOpen+.02)*(1.+uNight*.35)/max(uExp,.4)*.72;vec3 r=reflect(-v,normalize(n+vec3(hash1(floor(uv0))-.5)*.012));float f=.055+.945*pow(1.-max(dot(n,v),0.),5.);c=c*(1.-f)+envAt(r,.03)*f+gloss(vec3(.05),.09,wp,n,v,0.,sh);}
-     else if(I.w<6.5){vec4 t=texture(uSign,vec3(uv0,I.y));vec3 a=lin(t.rgb);c=lit(a,wp,n,o,sh)+gloss(vec3(.04),.35,wp,n,v,.7,sh)+a*uNight*uOpen*2.1;}
+     else if(I.w<6.5){vec4 t=texture(uSign,vec3(uv0,I.y));vec3 a=lin(t.rgb);c=lit(a,wp,n,o,sh)+gloss(vec3(.04),.35,wp,n,v,.7,sh)+a*uNight*uOpen*1.25;}
      else c=vec3(.9)*(ambient(n)+uSun*max(dot(n,uSunDir),0.)*sh)+vec3(1.,.90,.70)*4.*uNight*uOpen;
      oC=vec4(finish(fogTo(c,wp)),1.);return;}
 #endif
@@ -206,7 +206,7 @@ export function facadeMaterial(tx){
      float far=smoothstep(.25,.9,max(fwidth(uv0.x),fwidth(uv0.y))*2.);float on=mix(step(h,.40),.36,far);if(I.w<.5)c+=m.r*uNight*on*mix(vec3(1.,.74,.40),vec3(.86,.93,1.),step(.83,fract(h*13.)))*(.30+.55*fract(h*31.))*(.55+dot(t.rgb,vec3(.9)));
 #endif
     }
-    c+=m.g*a*(uNight*1.75+.12);
+    c+=m.g*a*(uNight*.45+.10);
     if(I.w>3.5)c=vec3(3.,.12,.06)*(.25+step(.5,fract(uTime*.6+I.z*.1)));else if(I.w>1.5)c+=vec3(.05,.9,.32)*uNight*.8;
     oC=vec4(finish(fogTo(c,wp)),1.);}`})}
 /** how brightly shops are lit: 1 open, small when closed */
