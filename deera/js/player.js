@@ -31,7 +31,7 @@ export class Player extends Body{
     this.tick(dt)}
   walking(dt,wx,wz,m,o){const g=this.g,P=g.phys,inp=g.input;this.state='foot';const aim=inp.is('aim')&&this.weapon>0,run=inp.is('run')&&this.stam>.02&&!this.carry&&m>.5,slow=(g.hush?.62:1)*(this.room?this.room.def.pace||.60:1);let s=m<.08?0:run?RUN:inp.kind==='keys'?JOG:m>.92?JOG+1.1:WALK+(JOG-WALK)*clamp((m-.35)/.55,0,1);if(this.carry)s=Math.min(s,2.7);if(aim)s=Math.min(s,1.7);s*=slow*(o.wet>.3?.55:1)*(o.kind===3?.88:1);
     if(this.anim==='punch'&&this.t<.34||this.anim==='toss'&&this.t<.5||this.anim==='offer')s*=.15;
-    this.stam=clamp(this.stam+(run&&s>5?-dt*.055:dt*.14),0,1);const a=1-Math.exp(-(this.on?11:2)*dt);this.vx+=(wx*s-this.vx)*a;this.vz+=(wz*s-this.vz)*a;
+    this.stam=clamp(this.stam+(run&&s>5?-dt*.055*(this.fitk||1):dt*.14),0,1);const a=1-Math.exp(-(this.on?11:2)*dt);this.vx+=(wx*s-this.vx)*a;this.vz+=(wz*s-this.vz)*a;
     this.x+=this.vx*dt;this.z+=this.vz*dt;const hit=this.walls(P);this.wall=hit;!this.room&&g.traffic&&g.traffic.block(this);
     // vertical
     const q=P.ground(this.x,this.z,this.y+.55,gr);this.gy=q.h;this.kind=q.kind;this.edge=q.e;

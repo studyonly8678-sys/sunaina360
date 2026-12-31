@@ -9,6 +9,11 @@ import{Gps}from'./gps.js';
 import{Police}from'./police.js';
 import{ZONES,SIGHTS,SERVICES,zoneAt}from'./places.js';
 import{extend}from'./desk.js';
+import{Rooms}from'./rooms.js';
+import{Things}from'./things.js';
+import{Games}from'./games.js';
+import{Life}from'./life.js';
+import{trade}from'./trade.js';
 
 const LS={get(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 const SAVE='deera-save',SET='deera-set';
@@ -44,7 +49,7 @@ async function main(state){
   let ti=0;tip.textContent=TIPS[Math.floor(Math.random()*TIPS.length)];const tt=setInterval(()=>{tip.textContent=TIPS[(ti+=1+Math.floor(Math.random()*3))%TIPS.length]},4200);
   await Promise.race([Promise.all(fonts),new Promise(r=>setTimeout(r,3500))]);
   const data=await loadData(Q,p=>step(p*.5));const g=window.g=new Game(R,Q,new Input(cv));g.set=set;g.audio=new Audio(set);g.ui=new UI(g,document.getElementById('ui'));g.gps=new Gps(g);g.world.fail=e=>console.error(e);
-  await g.load(data,p=>step(.5+p*.42));const pace=g.pc=new Pace(g,Q.px);pace.size();g.add(new Police(g));extend(g,{LS,SAVE,SET,save,TIPS});g.ui.ready();
+  await g.load(data,p=>step(.5+p*.42));const pace=g.pc=new Pace(g,Q.px);pace.size();g.add(new Police(g));extend(g,{LS,SAVE,SET,save,TIPS});new Things(g);new Games(g);const rm=new Rooms(g);g.add({update:dt=>rm.update(dt),prompt:()=>rm.prompt(),use:()=>rm.use()});g.add(new Life(g));trade(g);g.ui.ready();
   for(const k of['sens','inv','dens','day'])g.setq(k,set[k],1);
   // ---------------------------------------------------------------- saving
   function save(why){if(!g.started||g.story?.busy)return false;const p=g.player,o={v:1,S:g.S,x:p.room?p.room.sx:p.x,z:p.room?p.room.sz:p.z,h:p.h,at:Date.now()};if(g.life)g.life.save(o);LS.set(SAVE,o);if(why)g.ui.toast('انحفظ لعبك','check');return true}

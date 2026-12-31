@@ -5,7 +5,7 @@ import{PL}from'./pics.js';
 const PI=Math.PI,TAU=PI*2;
 /** roughness, metal, light of its own, pattern code, close-up layer (255 = none) */
 export const MT={paint:[.93,0,0,0,6],matte:[.82,0,0,0,255],plastic:[.34,0,0,0,255],gloss:[.10,0,0,0,255],paper:[.62,0,0,0,255],steel:[.30,1,0,0,255],chrome:[.08,1,0,0,255],brass:[.22,1,0,0,255],iron:[.46,.55,0,0,255],wood:[.40,0,0,0,8],raw:[.80,0,0,0,8],marble:[.09,0,0,0,9],stone:[.75,0,0,0,4],cloth:[.96,0,0,0,7],leather:[.44,0,0,0,11],carpet:[1,0,0,0,10],rubber:[.86,0,0,0,4],
-  tile60:[.15,0,0,1,255],tile30:[.22,0,0,2,255],planks:[.36,0,0,3,8],slab:[.07,0,0,4,9],weave:[1,0,0,5,10],mirror:[.02,1,0,6,255],ceil:[.95,0,0,7,6],glaze:[.12,0,0,8,255],brick:[.9,0,0,9,4],metro:[.10,0,0,10,255],panel:[.32,0,0,12,8],fire:[1,0,1,11,255],lamp:[1,0,1,0,255],glow:[.6,0,.45,0,255],screen:[.12,0,.62,0,255],lit:[.5,0,.30,0,255]};
+  tile60:[.15,0,0,1,255],tile30:[.22,0,0,2,255],planks:[.36,0,0,3,8],slab:[.07,0,0,4,9],weave:[1,0,0,5,10],mirror:[.02,1,0,6,255],ceil:[.95,0,0,7,6],glaze:[.12,0,0,8,255],brick:[.9,0,0,9,4],metro:[.10,0,0,10,255],panel:[.52,0,0,12,8],fire:[1,0,1,11,255],lamp:[1,0,1,0,255],glow:[.6,0,.45,0,255],screen:[.12,0,.62,0,255],lit:[.5,0,.30,0,255]};
 class Sink{constructor(c=6000){this.cap=c;this.f=new Float32Array(c*6);this.b=new Uint8Array(c*16);this.own=new Int16Array(c);this.dim=new Float32Array(c);this.n=0;this.x=new Uint32Array(c*3);this.m=0}
   grow(){const c=this.cap*2,g=(T,a,k)=>{const q=new T(c*k);q.set(a);return q};this.f=g(Float32Array,this.f,6);this.b=g(Uint8Array,this.b,16);this.own=g(Int16Array,this.own,1);this.dim=g(Float32Array,this.dim,1);this.cap=c}
   tri(a,b,c){if(this.m+3>this.x.length){const q=new Uint32Array(this.x.length*2);q.set(this.x);this.x=q}this.x[this.m++]=a;this.x[this.m++]=b;this.x[this.m++]=c}}
@@ -99,13 +99,20 @@ const HEAD=`uniform highp sampler2DArray uPics;uniform sampler2D uFl,uMir;unifor
 vec3 envR(vec3 r,float rough){vec3 k=max((uB1-vP)/(r+sign(r)*1e-4+1e-5),(uB0-vP)/(r+sign(r)*1e-4+1e-5));float t=min(min(k.x,k.y),k.z);vec3 d=vP+r*t-uPr;d=normalize(mix(d,r*length(d),smoothstep(.35,.9,rough)));d=vec3(d.x*uYaw.x+d.z*uYaw.y,d.y,-d.x*uYaw.y+d.z*uYaw.x);if(uEnvK>.5)return textureLod(uEnv,d,rough*5.5).rgb/max(uExp,.01);return uRA*(1.05+d.y*.8);}
 float gl2(vec2 g,vec2 hw){vec2 w=fwidth(g)+1e-5,d=.5-abs(fract(g)-.5),l=clamp((hw-d)/w+.5,0.,1.);l=mix(l,hw*2.,clamp(w*1.6-.6,0.,1.));return 1.-(1.-l.x)*(1.-l.y);}
 vec2 ab(float rough,float nv){vec4 c0=vec4(-1.,-.0275,-.572,.022),c1=vec4(1.,.0425,1.04,-.04),r=rough*c0+c1;float a=min(r.x*r.x,exp2(-9.28*nv))*r.x+r.y;return vec2(-1.04,1.04)*a+r.zw;}`;
-const FS=HEAD+`const float SC[12]=float[12](1.5,2.4,2.3,1.3,3.2,2.2,1.6,.22,1.15,2.4,.55,.38);const float SK[12]=float[12](1.,1.,1.,1.,.7,1.,.22,1.1,.75,.0,1.5,1.0);const float SB[12]=float[12](1.,1.,1.,1.,1.1,1.,.05,1.25,1.7,1.7,1.2,1.0);
+const FS=HEAD+`
+#ifdef OUT
+uniform mat4 modelMatrix;
+#endif
+const float SC[12]=float[12](1.5,2.4,2.3,1.3,3.2,2.2,1.6,.22,1.15,2.4,.55,.38);const float SK[12]=float[12](1.,1.,1.,1.,.7,1.,.22,1.1,.75,.0,1.5,1.0);const float SB[12]=float[12](1.,1.,1.,1.,1.1,1.,.05,1.25,1.7,1.7,1.2,1.0);
 void main(){if(uDepth>.5){oC=vec4(1.);return;}vec3 N=normalize(vN),V=normalize(vE),n=N;float rough=max(vM.x,.03),metal=vM.y,em=vM.z;int code=int(vM.w*255.+.5),dl=int(vD+.5);vec3 c=vC;vec3 L=vL;float ao=vA.x;
  vec2 du=dFdx(vT.xy),dv=dFdy(vT.xy);vec3 A=abs(N);vec2 p=A.y>.6?vP.xz:A.x>A.z?vP.zy:vP.xy;vec2 px=dFdx(p),py=dFdy(p);float LY=vT.z,al2=1.;
  if(code==5){float z=floor(LY+.5),l=floor(z/4.),k=z-l*4.;vec2 q=(vec2(mod(k,2.),floor(k/2.))+.006+fract(vT.xy)*.988)*.5;c*=textureGrad(uPics,vec3(q,l),du*.5,dv*.5).rgb;}
  else if(LY>-.5)c*=textureGrad(uPics,vT,du,dv).rgb;
  vec3 al=lin(c);
+
+#ifndef OUT
  if(A.y>.9&&N.y>0.&&vP.y<.03){vec4 f=texture(uFl,(vP.xz-uFR.xy)*uFR.zw);L=f.rgb*f.rgb*4.;ao=f.a;}
+#endif
  vec2 q=LY>-.5?p:vT.xy,qx=LY>-.5?px:du,qy=LY>-.5?py:dv;vec2 sl=vec2(0.);
  if(code==1||code==2||code==4||code==8){float s=code==1?.6:code==2?.3:code==4?.9:.2;vec2 g=p/s,id=floor(g);float h=hash1(id+3.7),e=gl2(g,vec2(code==4?.0011:.0021)/s);al*=1.+(h-.5)*(code==4?.05:.07);n=normalize(N+vec3(hash1(id+9.1)-.5,0.,hash1(id+5.3)-.5)*(code==8?.03:.010)*(1.-abs(N)));al=mix(al,al*vec3(.60,.58,.55),e);rough=mix(rough,.8,e);if(code==4)q+=vec2(hash1(id)*7.,h*5.);}
  else if(code==10){vec2 g=p/vec2(.2,.1);g.x+=.5*mod(floor(g.y),2.);vec2 id=floor(g);float e=gl2(g,vec2(.010,.020)),h=hash1(id);al*=.95+.09*h;n=normalize(N+(vec3(hash1(id+1.),hash1(id+2.),hash1(id+4.))-.5)*.05);al=mix(al,al*.62,e);rough=mix(rough,.85,e);}
@@ -115,6 +122,10 @@ void main(){if(uDepth>.5){oC=vec4(1.);return;}vec3 N=normalize(vN),V=normalize(v
  else if(code==7){vec2 g=p/.6;float e=gl2(g,vec2(.020)),f=gl2(g,vec2(.034));al*=mix(1.,.62,f*(1.-e));}
  float wet=0.;
  if(dl<12&&code!=8){float s=1./SC[dl];vec4 d=det(dl,q*s,qx*s,qy*s);vec3 q1=dFdx(vP),q2=dFdy(vP);float D=qx.x*qy.y-qx.y*qy.x;if(abs(D)>1e-14){vec3 T=(q1*qy.y-q2*qx.y)/D,B=(q2*qx.x-q1*qy.x)/D;float lt=length(T),lb=length(B);if(lt>1e-5&&lb>1e-5)n=normalize(n+(T/lt*(d.x-.5)+B/lb*(d.y-.5))*SK[dl]);}al*=clamp(1.+(d.z-.5)*2.*SB[dl],.2,1.9);rough=clamp(rough+(d.z-.5)*-.25,.03,1.);}
+
+#ifdef OUT
+ {mat3 MM=mat3(modelMatrix);vec3 nw=normalize(MM*n),vw=normalize(uCam-vW),gn=normalize(MM*N);if(!gl_FrontFacing){nw=-nw;gn=-gn;}float sh=shadowAt(vW,gn);vec3 fz=mix(vec3(.04),al,metal);vec3 oo=lit(al*(1.-metal),vW,nw,ao,sh)+gloss(fz,rough,vW,nw,vw,ao,sh);if(em>0.){float k=em*(code==11?(3.4+1.4*sin(uTime*11.+vP.x*9.)*sin(uTime*7.3+vP.y*7.)):4.2);oo=al*k*(uRoom>.5?1.:mix(.55,1.,uNight));}oC=vec4(finish(fogTo(oo,vW)),1.);return;}
+#endif
  float tilt=dot(n-N,vec3(.35,.75,.55))*.9;L*=clamp(1.+tilt,.35,1.7);
  float nv=max(dot(n,V),.03);vec3 R=reflect(-V,n),f0=mix(vec3(.04),al,metal);vec3 E;
  bool fl=uMK.x>.5&&uMK.x<1.5&&N.y>.9&&vP.y<.03;bool mi=code==6;
@@ -128,5 +139,8 @@ const GFS=HEAD+`void main(){if(uDepth>.5)discard;vec3 N=normalize(vN),V=normaliz
 let M=null;
 /** materials are made once and shared by every room */
 export function material(pics){if(M)return M;const U=v=>({value:v}),one=new THREE.DataTexture(new Uint8Array([127,127,127,255]),1,1);one.needsUpdate=true;const un={uPics:U(pics),uFl:U(one),uMir:U(one),uFR:U(new THREE.Vector4()),uMK:U(new THREE.Vector4()),uB0:U(new THREE.Vector3()),uB1:U(new THREE.Vector3()),uPr:U(new THREE.Vector3()),uYaw:U(new THREE.Vector2(1,0)),uMM:U(new THREE.Matrix4()),uEye:U(new THREE.Vector3())};
-  return M={un,one,solid:mat({vs:VS,fs:FS,uniforms:un}),glass:mat({vs:VS,fs:GFS,uniforms:un,transparent:true,depthWrite:false,side:THREE.DoubleSide})}}
+  return M={un,one,solid:mat({vs:VS,fs:FS,uniforms:un}),free:mat({vs:VS,fs:FS,uniforms:un,defines:{OUT:1},side:THREE.DoubleSide}),glass:mat({vs:VS,fs:GFS,uniforms:un,transparent:true,depthWrite:false,side:THREE.DoubleSide})}}
 export function mesh(sink,m,order){const g=new THREE.BufferGeometry(),n=sink.n,f=new THREE.InterleavedBuffer(sink.f.slice(0,n*6),6),b=new THREE.InterleavedBuffer(sink.b.slice(0,n*16),16);g.setAttribute('aP',new THREE.InterleavedBufferAttribute(f,3,0));g.setAttribute('aT',new THREE.InterleavedBufferAttribute(f,3,3));for(const[k,o]of[['aN',0],['aC',4],['aM',8],['aL',12]])g.setAttribute(k,new THREE.InterleavedBufferAttribute(b,4,o,true));g.setIndex(new THREE.BufferAttribute(n<65536?new Uint16Array(sink.x.subarray(0,sink.m)):sink.x.slice(0,sink.m),1));const q=new THREE.Mesh(g,m);q.frustumCulled=false;q.renderOrder=order;q.layers.set(3);return q}
+
+/** loose things (a cup, a stall, a tent): lit by whatever is around them, in a room or outside. Returns a group */
+export function thing(fn,o={}){const k=new Kit();fn(k);const G=new THREE.Group(),a=mesh(k.O,M.free,o.order||12);a.layers.set(0);if(o.shadow!==0){a.layers.enable(1);if(o.far)a.layers.enable(2)}a.layers.enable(3);G.add(a);if(k.G.n){const g=mesh(k.G,M.glass,80);g.layers.set(0);g.layers.enable(3);G.add(g)}G.kit=k;return G}

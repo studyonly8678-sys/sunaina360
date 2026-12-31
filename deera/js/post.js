@@ -5,7 +5,7 @@ const VS='out vec2 uvO;void main(){uvO=position.xy*.5+.5;gl_Position=vec4(positi
 const HEAD='precision highp float;precision highp sampler2D;\n#define uv uvO\nin vec2 uvO;out vec4 oC;\n';
 const mk=(fs,uniforms,defines={})=>new THREE.ShaderMaterial({glslVersion:THREE.GLSL3,vertexShader:VS,fragmentShader:HEAD+fs,uniforms,defines,depthTest:false,depthWrite:false,blending:THREE.NoBlending,toneMapped:false});
 const U=v=>({value:v});
-const DEPTH=`uniform sampler2D tD;uniform vec4 uP;float Z(vec2 q){float d=textureLod(tD,q,0.).r;return uP.z*uP.w/(uP.w-d*(uP.w-uP.z));}vec3 V(vec2 q){float z=Z(q);return vec3((q*2.-1.)*uP.xy*z,z);}\n`;
+const DEPTH=`uniform sampler2D tD;uniform vec4 uP;float Z(vec2 q){float d=textureLod(tD,q,0.).r;return uP.z*uP.w/(uP.w-d*(uP.w-uP.z));}vec3 V(vec2 q){vec2 f=vec2(textureSize(tD,0));q=(floor(q*f)+.5)/f;float z=Z(q);return vec3((q*2.-1.)*uP.xy*z,z);}\n`;
 export class Post{
   constructor(R,Q){this.R=R;this.Q=Q;const x=R.extensions;this.on=Q.post>0&&!!(x.has('EXT_color_buffer_float')||x.has('EXT_color_buffer_half_float'));C.uHdr.value=this.on?1:0;this.k=1;if(!this.on)return;
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array([-1,-1,0,3,-1,0,-1,3,0]),3));this.q=new THREE.Mesh(g);this.q.frustumCulled=false;this.sc=new THREE.Scene();this.sc.add(this.q);this.cam=new THREE.Camera();
@@ -43,7 +43,7 @@ export class Post{
     const wt=new THREE.DataTexture(new Uint8Array([255,255,255,255]),1,1);wt.needsUpdate=true;this.white=wt;const bt=new THREE.DataTexture(new Uint8Array([0,0,0,255]),1,1);bt.needsUpdate=true;this.black=bt}
   /** w,h: size of the drawing buffer; k: share of it that the scene is drawn at */
   size(w,h,k=this.k){if(!this.on)return;const W=Math.round(w*k),H=Math.round(h*k);this.w=w;this.h=h;this.k=k;if(this.W===W&&this.H===H)return;this.W=W;this.H=H;for(const t of this.all||[])t.dispose();
-    const d=new THREE.DepthTexture(W,H,THREE.UnsignedIntType);d.minFilter=d.magFilter=THREE.NearestFilter;this.main=this.rt(W,H,{depth:d,samples:this.Q.msaa||0});const a=this.Q.post>1?.5:.5;this.a0=this.rt(Math.round(W*a),Math.round(H*a),{type:THREE.UnsignedByteType,format:THREE.RGBAFormat});this.a1=this.rt(Math.round(W*a),Math.round(H*a),{type:THREE.UnsignedByteType,format:THREE.RGBAFormat});
+    const d=new THREE.DepthTexture(W,H,THREE.UnsignedIntType);d.minFilter=d.magFilter=THREE.NearestFilter;this.main=this.rt(W,H,{depth:d,samples:this.Q.msaa||0});const a=this.Q.post>1?.5:.5;this.a0=this.rt(Math.round(W*a),Math.round(H*a),{type:THREE.HalfFloatType,format:THREE.RGBAFormat});this.a1=this.rt(Math.round(W*a),Math.round(H*a),{type:THREE.HalfFloatType,format:THREE.RGBAFormat});
     this.b=[];this.u=[];let x=W>>1,y=H>>1;for(let i=0;i<6&&Math.min(x,y)>5;i++){this.b.push(this.rt(x,y));this.u.push(this.rt(x,y));x>>=1;y>>=1}this.r0=this.rt(W>>2,H>>2);this.all=[this.main,this.a0,this.a1,...this.b,...this.u,this.r0]}
   pass(m,t){this.q.material=m;this.R.setRenderTarget(t);this.R.render(this.sc,this.cam)}
   /** renders the scene; then everything the eye does */

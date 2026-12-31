@@ -25,7 +25,7 @@ export class Car{
     if(ground){
       const sp=Math.abs(u),lim=.60/(1+Math.pow(sp/(15.5*t.s),1.55)*1.05)+.028,slipA=v>4?Math.atan2(w,sp):0;let target=inp.steer*lim*t.s;if(u>5)target+=clamp(slipA*.62,-.38,.38)*(1-Math.abs(inp.steer)*.35);
       this.steer+=clamp(target-this.steer,-dt*(3.6-Math.min(2,sp*.03)),dt*(3.6-Math.min(2,sp*.03)));const de=this.steer;
-      const vm=t.v/3.6,hp=.55+.45*clamp(this.hp/60,0,1),Pw=t.p*hp,at=G*mu*.62;let ax=0,gas=inp.gas,br=inp.brake;
+      const vm=t.v/3.6,hp=.55+.45*clamp(this.hp/60,0,1),Pw=t.p*hp*(this.boost||1),at=G*mu*.62;let ax=0,gas=this.dry?0:inp.gas,br=inp.brake;
       if(gas>0){if(u<-.6){br=Math.max(br,gas);gas=0}else ax+=gas*Math.min(at*(t.big?.52:1),Pw/Math.max(sp,3))}
       if(inp.brake>0&&u<.9){br=0;ax-=inp.brake*Math.min(at*.6,Pw*.45/Math.max(sp,3))*clamp(1-sp/11,0,1)}
       ax-=Math.sign(u)*Math.min(sp/dt,br*G*mu*.98+(inp.hand?G*mu*.42:0)+(gas||inp.brake?0:.55)+.10+drag*(1+sp*.06));ax-=u*sp*(Pw/(vm*vm*vm))*.93;

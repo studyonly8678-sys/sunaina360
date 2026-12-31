@@ -228,3 +228,40 @@ kbd{display:inline-block;min-width:1.7em;text-align:center;font:700 .86em Tajawa
 .shot img{display:block;width:100%;margin-bottom:.4rem}
 .shot.out{opacity:0;translate:0 2rem}
 .cine0 .hud,.cine0 .touch,.cine0 .bubbles{visibility:hidden}
+
+/* ---------- everyday life ---------- */
+.needs{display:flex;gap:.45rem;margin-top:.2rem;direction:ltr}
+.needs i{position:relative;width:1.9rem;height:1.9rem;border-radius:.55rem;background:linear-gradient(0deg,#2fb5acd0 var(--v),#0a1013b0 var(--v));display:grid;place-items:center;font-style:normal;transition:background .4s}
+.needs i[data-k=eat]{background:linear-gradient(0deg,#d98a2fd0 var(--v),#0a1013b0 var(--v))}
+.needs i[data-k=rest]{background:linear-gradient(0deg,#7a6ad0d0 var(--v),#0a1013b0 var(--v))}
+.needs .i{width:1.2rem;height:1.2rem}
+.needs .low{box-shadow:0 0 0 .13rem #ff5a4d;animation:pulse .6s infinite alternate}
+.banner.calm{top:18%;animation:fi .8s}
+.banner.calm .t{font-family:Aref,Tajawal;font-size:clamp(2.2rem,6vmin,4rem);background:#12403acc;clip-path:none;border-radius:.8rem;padding:.25em 1em .15em;color:#f3eccf}
+.shop footer{display:flex;gap:.6rem;align-items:center;padding:.7rem 1rem calc(.7rem + var(--sab));background:#0c1417;flex-wrap:wrap}
+.shop .tot{font-weight:500;font-size:1.02rem;margin-inline-end:auto}.shop .tot b{color:#a8e6a1;font-weight:900;font-size:1.25rem}
+.go2{display:flex;gap:.5rem;align-items:center;background:#26343a;border-radius:.7rem;padding:.6rem 1.1rem .5rem;border:.13rem solid transparent}
+.go2.m{background:var(--gold);color:#22170a}.go2[disabled]{opacity:.4}.go2.sel,.go2:hover,.go2:focus-visible{border-color:#fff;outline:0}
+.pick{padding:0;gap:0;position:relative}.pick .add{display:flex;align-items:center;gap:.9rem;flex:1;padding:.7rem 1rem .6rem;text-align:start;border-radius:.6rem}
+.pick .add.sel,.pick .add:focus-visible{outline:.13rem solid var(--gold)}
+.pick .less{width:2.6rem;height:2.6rem;border-radius:.6rem;background:#3a2226;font-size:1.5rem;line-height:1;margin-inline-end:.5rem}
+.pick em{font-style:normal;font-weight:900;min-width:1.9rem;text-align:center;background:var(--gold);color:#22170a;border-radius:1rem;margin-inline-end:.7rem;padding:.1rem .4rem 0}
+.game{position:absolute;left:50%;bottom:calc(15% + var(--sab));transform:translateX(-50%);width:min(34rem,88vw);background:#0e171bdc;border-radius:1.1rem;padding:.8rem 1.4rem .7rem;text-align:center;pointer-events:auto;touch-action:none}
+.game .gt{font-family:Rakkas;font-size:1.5rem;color:var(--gold);line-height:1.3}.game small{font-weight:500;color:#cfdad6}
+.lane{position:relative;height:3.6rem;margin:.3rem 3rem;direction:ltr}
+.lane:before{content:'';position:absolute;left:0;right:-1rem;top:50%;height:.18rem;background:linear-gradient(90deg,#f0b84a,#f0b84a00)}
+.lane .ring{position:absolute;left:0;top:50%;width:3.2rem;height:3.2rem;margin:-1.6rem;border-radius:50%;border:.25rem solid var(--gold);background:#f0b84a22}
+.lane b{position:absolute;top:50%;width:2.1rem;height:2.1rem;margin:-1.05rem;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#ffd98a 45%,#c0842a);box-shadow:0 .2rem .5rem #0008}
+.lane .hit{animation:hitb .35s both}.lane .miss{opacity:.15!important;filter:grayscale(1)}
+@keyframes hitb{to{transform:scale(2.4);opacity:0}}
+.gm{height:1.9rem;font-size:1.3rem;font-weight:900}.gm.good{color:#a8e6a1}.gm.mid{color:var(--gold)}.gm.bad{color:#ff9d8f}.gm.pop{animation:pop .2s}
+.rod{width:auto;left:auto;right:calc(7% + var(--sar));bottom:16%;transform:none;display:grid;grid-template-columns:3.4rem 1rem;gap:.7rem;justify-content:center}
+.rod .gt,.rod small{grid-column:1/3;max-width:11rem}
+.reel{position:relative;height:min(17rem,44vh);background:linear-gradient(#1f8fa8,#0b3a56);border-radius:.8rem;overflow:hidden}
+.reel .zone{position:absolute;left:.2rem;right:.2rem;background:#a8e6a166;border:.13rem solid #a8e6a1;border-radius:.6rem}
+.reel b{position:absolute;left:50%;transform:translate(-50%,50%);color:#ffe7b0}.reel .i{width:2.1rem;height:2.1rem}
+.prog{position:relative;background:#0a1013;border-radius:.5rem;overflow:hidden}.prog i{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(#a8e6a1,#f0b84a)}
+.rod.on .zone{background:#a8e6a1aa}
+.flash{position:absolute;inset:0;background:#fff;animation:fla .5s both}@keyframes fla{to{opacity:0}}
+.shot.port img{width:11rem}
+.t .needs i{width:1.65rem;height:1.65rem}
