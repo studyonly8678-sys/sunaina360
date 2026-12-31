@@ -46,7 +46,7 @@ export class Driver{
 }
 // =================================================================================================
 export class Scene{
-  constructor(g,M){this.g=g;this.M=M;this.d={};this.W=[];this.P=[];this.C=[];this.T=[];this.D=[];this.E=new Set();this.mk=[];this.bl=[];this.dead=null;this.cin=false;this.i=0}
+  constructor(g,M){this.g=g;this.M=M;this.d={};this.W=[];this.P=[];this.C=[];this.T=[];this.D=[];this.E=new Set();this.A=new Set();this.mk=[];this.bl=[];this.dead=null;this.cin=false;this.i=0}
   get S(){return this.g.S}
   get p(){return this.g.player}
   ok(){if(this.dead)throw this.dead}
@@ -56,7 +56,9 @@ export class Scene{
   wait(t){return this.until(()=>false,{max:t})}
   /** called every frame until the function that is given back is called, or the step is over */
   each(f){this.E.add(f);return()=>this.E.delete(f)}
-  tick(dt){for(const d of this.D)if((d.t-=dt)<=0){d.think(.04);d.t=.04}for(const f of[...this.E]){try{f(dt)}catch(e){if(e instanceof Halt)return;console.error(e);this.E.delete(f)}}let tl=null;
+  /** the same for the whole chapter: smoke, a load on a car, a rope */
+  always(f){this.A.add(f);return()=>this.A.delete(f)}
+  tick(dt){for(const d of this.D)if((d.t-=dt)<=0){d.think(.04);d.t=.04}for(const L of[this.A,this.E])for(const f of[...L]){try{f(dt)}catch(e){if(e instanceof Halt)return;console.error(e);L.delete(f)}}let tl=null;
     for(let i=0;i<this.W.length;i++){const w=this.W[i];w.el+=dt;let r=false;try{r=w.fn(dt)}catch(e){this.W.splice(i--,1);w.no(e);continue}if(r){this.W.splice(i--,1);w.yes(r);continue}if(w.o.max!==undefined&&w.el>=w.o.max){this.W.splice(i--,1);w.yes(false);continue}if(w.o.time!==undefined){if(!w.o.quiet)tl=[w.o.time-w.el,w.o.label];if(w.el>=w.o.time){this.W.splice(i--,1);if(w.o.fail){this.g.story.halt('fail',w.o.fail);return}w.yes(false)}}}
     if(tl){this.g.ui.timer(tl[0],tl[1]);this.tl=1}else if(this.tl){this.g.ui.timer(null);this.tl=0}}
   fail(why){this.g.story.halt('fail',why);throw this.dead}
@@ -109,25 +111,25 @@ export class Scene{
   async meet(q,t,o={}){const g=this.g,p=g.player,m=this.mark(q.x,q.z,{r:.7,h:.4,y:q.y,arrow:1,ah:2.35});g.ui.goal(t,o.s);if(o.gps!==false)g.gps.set(q.x,q.z);let hit=0;const old=q.talk;q.talk=()=>{hit=1};try{await this.until(()=>{m.x=q.x;m.z=q.z;m.y=q.y;if(q.dead)return true;return!p.car&&(hit||o.auto!==false&&g.dist(q.x,q.z)<(o.r||1.9)&&p.state==='foot'&&!p.room===!q.room)},o)}finally{q.talk=old;this.unmark(m);if(g.gps.t&&!g.gps.t.own)g.gps.clear();g.ui.goal('')}}
   async place(x,z,h){await this.g.tele(x,z,h);this.ok()}
   // ------------------------------------------------------------------ the point to start again from
-  snap(){const g=this.g,p=g.player,S=g.S,c=p.car,r=p.room;this.sv={x:r?r.sx:p.x,z:r?r.sz:p.z,h:p.h,car:c,room:p.room?p.room.def:null,hour:S.hour,money:S.money,bag:{...S.bag},d:{...this.d},P:this.P.map(o=>({o,v:{x:o.x,y:o.y,z:o.z,h:o.h,st:o.st,act:o.act,hide:o.hide,ctl:o.ctl,talk:o.talk,enemy:o.enemy,hp:o.hp,inCar:o.inCar,tm:o.tm,fixed:o.fixed},on:g.peds.l.includes(o)})),C:this.C.map(o=>({o,v:{x:o.x,y:o.y,z:o.z,yaw:o.yaw,hp:o.hp,dmg:o.dmg,locked:o.locked,free:o.free,nick:o.nick},on:g.traffic.cars.includes(o)})),T:[...this.T],kv:this.kv&&{...this.kv}}}
+  snap(){const g=this.g,p=g.player,S=g.S,c=p.car,r=p.room;this.sv={x:r?r.sx:p.x,z:r?r.sz:p.z,h:p.h,car:c,room:p.room?p.room.def:null,hour:S.hour,money:S.money,bag:{...S.bag},d:{...this.d},P:this.P.map(o=>({o,v:{x:o.x,y:o.y,z:o.z,h:o.h,st:o.st,act:o.act,hide:o.hide,ctl:o.ctl,talk:o.talk,enemy:o.enemy,hp:o.hp,inCar:o.inCar,tm:o.tm,fixed:o.fixed},on:g.peds.l.includes(o)})),C:this.C.map(o=>({o,v:{x:o.x,y:o.y,z:o.z,yaw:o.yaw,hp:o.hp,dmg:o.dmg,locked:o.locked,free:o.free,nick:o.nick},on:g.traffic.cars.includes(o)})),T:[...this.T],A:new Set(this.A),kv:this.kv&&{...this.kv}}}
   /** everything back as it stood at the start of the step */
-  async back(){const g=this.g,p=g.player,s=this.sv,S=g.S;await g.ui.fade(1,.45);this.rest();g.leaveAll();if(p.car)p.leave(true);p.state='foot';p.hp=100;p.air=1;p.dive=undefined;p.lock=0;p.hide=false;p.carry=null;p.weapon=0;g.police.clear();g.slow=1;S.hour=s.hour;S.money=s.money;S.bag={...s.bag};this.d={...s.d};
+  async back(){const g=this.g,p=g.player,s=this.sv,S=g.S;await g.ui.fade(1,.45);this.rest();g.leaveAll();if(p.car)p.leave(true);p.state='foot';p.hp=100;p.air=1;p.dive=undefined;p.lock=0;p.hide=false;p.carry=null;p.weapon=0;g.police.clear();g.slow=1;S.hour=s.hour;S.money=s.money;S.bag={...s.bag};this.d={...s.d};this.A=new Set(s.A);
     for(const o of[...this.P])if(!s.P.some(q=>q.o===o))this.remove(o);for(const o of[...this.C])if(!s.C.some(q=>q.o===o))this.remove(o);for(const o of[...this.T])if(!s.T.includes(o))this.remove(o);await g.tele(s.x,s.z,s.h);
     for(const{o,v,on}of s.P){Object.assign(o,v);o.vx=o.vz=0;o.dead=!on;const i=g.peds.l.indexOf(o);if(on&&i<0)g.peds.l.push(o);if(!on&&i>=0)g.peds.l.splice(i,1);if(!this.P.includes(o))this.P.push(o);o.play(o.act||'idle')}for(const{o,v,on}of s.C){Object.assign(o,v);o.vx=o.vz=o.r=0;o.sunk=0;o.fuel=1;o.dry=0;o.pilot=null;o.driver=null;o.taken=false;const i=g.traffic.cars.indexOf(o);if(on&&i<0)g.traffic.cars.push(o);if(!on&&i>=0)g.traffic.cars.splice(i,1);if(!this.C.includes(o))this.C.push(o);o.y+=.3;o.place(g.phys)}
     if(s.car&&g.traffic.cars.includes(s.car)){if(s.car.hp<=0)s.car.hp=100;p.sit(s.car)}g.lastH=undefined;g.input.on=!g.paused;await g.ui.fade(0,.6)}
   /** end of a step or a failure: marks, texts and the camera go away */
   rest(){const g=this.g;for(const m of[...this.mk])this.unmark(m);this.bl.length=0;this.E.clear();this.W.length=0;for(const d of this.D){d.c.pilot=null}this.D=[];g.ui.sub();g.ui.goal('');g.ui.timer(null);g.ui.bar(null);g.gps.clear();g.games.stop();if(this.cin||g.cut){this.cin=false;g.cut=false;g.ui.cine(false);g.cam.cut(null)}g.player.emote=null;g.noExit=null;g.police.quiet=false;for(const q of this.P)g.ui.tag(q)}
-  close(){const g=this.g;this.rest();for(const q of this.P){if(q.dead||q.stays)continue;q.ctl=null;q.hide&&!q.inCar&&(q.dead=true);if(q.inCar){g.peds.remove(q);continue}q.keep=false;q.fixed=null;q.enemy=null;q.talk=null;q.act='idle';q.st='idle';q.tm=2+R()*3;q.way=null;const n=g.phys.nearest(q.x,q.z,90,e=>g.world.G.cls[e]>=2&&g.world.G.cls[e]<=8);if(n&&!q.dead)q.way={e:n.e,dir:1,side:n.u>0?1:-1,s:n.s};if(q.dead)g.peds.remove(q)}for(const c of this.C){if(!c.owned){c.keep=false;c.mine=c===g.player.car||c.mine}c.pilot=null;c.locked=false}for(const t of this.T)t.kill();g.input.on=!g.paused;g.slow=1;g.audio.score(0);g.ui.fade(0,.3)}
+  close(){const g=this.g;this.rest();this.A.clear();for(const q of this.P){if(q.dead||q.stays)continue;q.ctl=null;q.hide&&!q.inCar&&(q.dead=true);if(q.inCar){g.peds.remove(q);continue}q.keep=false;q.fixed=null;q.enemy=null;q.talk=null;q.act='idle';q.st='idle';q.tm=2+R()*3;q.way=null;const n=g.phys.nearest(q.x,q.z,90,e=>g.world.G.cls[e]>=2&&g.world.G.cls[e]<=8);if(n&&!q.dead)q.way={e:n.e,dir:1,side:n.u>0?1:-1,s:n.s};if(q.dead)g.peds.remove(q)}for(const c of this.C){if(!c.owned){c.keep=false;c.mine=c===g.player.car||c.mine}c.pilot=null;c.locked=false}for(const t of this.T)t.kill();g.input.on=!g.paused;g.slow=1;g.audio.score(0);g.ui.fade(0,.3)}
 }
 const g_cut=(g,s)=>g.cam.cut(s&&{...s});
 // =================================================================================================
 export class Story{
   constructor(g){this.g=g;g.story=this;this.now=null;this.s=null;this.last=0}
   get busy(){return!!this.now}
-  /** plays M={id,name,sub,steps:[async s=>…],end(s,r)}; gives 'done' or 'quit' */
+  /** plays M={id,name,sub,steps:[async s=>…],tidy(s,r),end(s,r)}; gives 'done' or 'quit' */
   async start(M,data){const g=this.g;if(this.now)return'busy';if(g.save)g.save();this.now=M;const s=this.s=new Scene(g,M);if(data)Object.assign(s.d,data);let i=0,r='done';g.gps.clear();if(M.name&&!M.quiet)g.ui.banner(M.name,M.sub||'','gold',3);
-    for(;;){s.dead=null;try{for(;i<M.steps.length;i++){s.i=i;s.snap();await M.steps[i](s);s.ok();for(const m of[...s.mk])s.unmark(m);g.ui.goal('')}break}catch(e){if(!(e instanceof Halt)){console.error(e);r='error';break}if(e.kind==='quit'){r='quit';break}s.rest();g.audio.score(0);g.slow=1;if(e.kind==='fail'){g.input.on=false;g.audio.jingle(false);await g.ui.banner(M.failT||'ما ضبطت',e.why||'','dark',2.3);const k=await g.ui.menu({title:M.name||'نعيد؟',sub:e.why||'',lock:1,items:[{t:'حاول مرّة ثانية',s:'من آخر نقطة',i:'redo'},{t:'اتركها الحين',i:'x'}]});if(k!==0){r='quit';break}}try{await s.back()}catch(q){console.error(q);r='error';break}}}
-    s.close();if(M.end)try{await M.end(s,r)}catch(e){console.error(e)}this.now=null;this.s=null;this.last=g.time;if(g.save)g.save();return r}
+    for(;;){s.dead=null;try{for(;i<M.steps.length;i++){s.i=i;s.snap();await M.steps[i](s);s.ok();for(const m of[...s.mk])s.unmark(m);s.E.clear();g.ui.goal('');g.ui.bar(null)}break}catch(e){if(!(e instanceof Halt)){console.error(e);r='error';break}if(e.kind==='quit'){r='quit';break}s.rest();g.audio.score(0);g.slow=1;if(e.kind==='fail'){g.input.on=false;g.audio.jingle(false);await g.ui.banner(M.failT||'ما ضبطت',e.why||'','dark',2.3);const k=await g.ui.menu({title:M.name||'نعيد؟',sub:e.why||'',lock:1,items:[{t:'حاول مرّة ثانية',s:'من آخر نقطة',i:'redo'},{t:'اتركها الحين',i:'x'}]});if(k!==0){r='quit';break}}try{await s.back()}catch(q){console.error(q);r='error';break}}}
+    s.close();if(M.tidy)try{M.tidy(s,r)}catch(e){console.error(e)}if(M.end)try{await M.end(s,r)}catch(e){console.error(e)}this.now=null;this.s=null;this.last=g.time;if(g.save)g.save();return r}
   halt(kind,why){const s=this.s;if(!s||s.dead)return;s.dead=new Halt(kind,why);for(const w of s.W.splice(0))w.no(s.dead)}
   retry(){this.halt('retry')}
   quit(){this.halt('quit')}
@@ -142,5 +144,7 @@ export class Story{
   horn(){this.s&&this.s.onHorn&&this.s.onHorn()}
   punched(q){this.s&&this.s.onPunch&&this.s.onPunch(q)}
   struck(q,k){this.s&&this.s.onHit&&this.s.onHit(q,k)}
+  slapped(q){this.s&&this.s.onSlap&&this.s.onSlap(q)}
+  photo(s){this.s&&this.s.onPhoto&&this.s.onPhoto(s)}
   mayRide(c){return this.s&&this.s.mayRide?this.s.mayRide(c):undefined}
 }

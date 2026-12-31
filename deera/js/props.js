@@ -37,9 +37,11 @@ export class Props{
     // shop fronts spill light on the pavement
     for(const c of W.cells.values()){const n=c.near;if(!n||n===1||!n.o.info)continue;const I=n.o.info,cx=c.i*512,cz=c.j*512;for(let k=0;k<I.length;k+=6)if((I[k+5]===4||I[k+5]===1||I[k+5]===11||I[k+5]===8)&&Math.hypot(cx+I[k]-x,cz+I[k+1]-z)<300)this.lights.push(cx+I[k],cz+I[k+1],I[k+2]+7,I[k+5]===8?.5:.42,I[k+5]===8?.75:1,.9,I[k+5]===8?.8:.72)}
     for(const k in P)P[k].end();if(this.sigs)this.signals(this.sigs);this.gp.clearUpdateRanges();this.gp.addUpdateRange(0,gn*3);this.gc.clearUpdateRanges();this.gc.addUpdateRange(0,gn*4);this.gp.needsUpdate=this.gc.needsUpdate=true;this.gg.setDrawRange(0,gn);this.lampDirty=true}
-  drawLamps(W,x,z){const s=this.size,cx=Math.round(x/40)*40,cz=Math.round(z/40)*40,L=this.lights||[];let n=0;for(let k=0;k<L.length&&n<1600;k+=7){this.lb.array.set([L[k],L[k+1],L[k+2],L[k+3]],n*4);this.lc.array.set([L[k+4],L[k+5],L[k+6]],n*3);n++}this.lg.instanceCount=n;this.lb.needsUpdate=this.lc.needsUpdate=true;this.lm.uniforms.uV.value.set(cx,cz,2/s);
+  drawLamps(W,x,z){const s=this.size,cx=Math.round(x/40)*40,cz=Math.round(z/40)*40,L=[...(this.more||[]),...(this.lights||[])];let n=0;for(let k=0;k<L.length&&n<1600;k+=7){this.lb.array.set([L[k],L[k+1],L[k+2],L[k+3]],n*4);this.lc.array.set([L[k+4],L[k+5],L[k+6]],n*3);n++}this.lg.instanceCount=n;this.lb.needsUpdate=this.lc.needsUpdate=true;this.lm.uniforms.uV.value.set(cx,cz,2/s);
     const R=this.R;R.setRenderTarget(this.rt);R.setClearColor(0,1);R.clear(true,false,false);R.render(this.ls,this.cam);R.setRenderTarget(null);C.uLampR.value.set(cx-s/2,cz-s/2,s,W.T.h(x,z));this.lx=x;this.lz=z;this.lampDirty=false}
   /** signals: list of {x,y,z,h,state} */
   signals(list){this.sigs=list;this.sig.begin();const o=this.org.value;for(const s of list)this.sig.add(s.x-o.x,s.y,s.z-o.z,1,s.h,0,s.state);this.sig.end()}
+  /** light of a fire or a lantern: x, z, radius, strength, colour. Gives a function that puts it out */
+  shine(x,z,r=9,k=.8,c=[1,.55,.22]){const M=this.more=this.more||[],q=[x,z,r,k,...c];M.push(...q);this.lampDirty=true;return()=>{for(let i=0;i<M.length;i+=7)if(M[i]===x&&M[i+1]===z){M.splice(i,7);break}this.lampDirty=true}}
   update(W,x,z,force){if(force||W.propsDirty||Math.hypot(x-this.x,z-this.z)>40)this.refresh(W,x,z);this.glow.visible=C.uNight.value>.03;if(C.uNight.value>.03&&(this.lampDirty||Math.hypot(x-this.lx,z-this.lz)>50))this.drawLamps(W,x,z)}
 }
