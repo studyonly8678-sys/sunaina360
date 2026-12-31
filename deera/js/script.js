@@ -77,7 +77,7 @@ export class Scene{
   cam(s){g_cut(this.g,s)}
   async fade(k,s=.45){await this.g.ui.fade(k,s);this.ok()}
   /** dark, change something, light again */
-  async dark(f,o={}){const g=this.g,c=g.cut;g.cut=true;g.input.on=false;await g.ui.fade(1,o.a||.45);this.ok();g.ui.e.over.querySelectorAll('.card').forEach(x=>x.remove());await f();if(!o.stay){g.cut=c;g.input.on=!c&&!g.paused}await g.ui.fade(0,o.b||.6);this.ok()}
+  async dark(f,o={}){const g=this.g,c=g.cut;g.cut=true;g.input.on=false;await g.ui.fade(1,o.a||.45);this.ok();g.ui.e.over.querySelectorAll('.card,.shot').forEach(x=>x.remove());await f();if(!o.stay){g.cut=c;g.input.on=!c&&!g.paused}await g.ui.fade(0,o.b||.6);this.ok()}
   async choice(title,items,o={}){this.ok();const i=await this.g.ui.menu({title,sub:o.sub||'',lock:1,items:items.map(q=>typeof q==='string'?{t:q,i:'chat'}:q)});this.ok();return i}
   goal(t,s){this.g.ui.goal(t,s)}
   hint(t,s){this.g.ui.hint(t,s)}

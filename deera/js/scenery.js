@@ -3,6 +3,7 @@ import*as THREE from'../vendor/three.module.min.js';
 import{mat,common as C}from'./shaders.js';
 import{Shape,objMaterial}from'./objects.js';
 import{leafTexture,lifeTree,ghafLeaves}from'./plants.js';
+import{floods}from'./facade.js';
 
 export const FLAG=`vec3 flagCol(vec2 u){float t=1.-abs(fract(u.y*5.)*2.-1.);float w=max(fwidth(u.x),.002);return mix(vec3(.80,.80,.78),vec3(.43,.007,.018),smoothstep(-w,w,u.x-.25-.155*t));}`;
 /** flags of Bahrain: a list of [x, y, z, pole height, cloth length] */
@@ -23,6 +24,8 @@ function turbine(){const s=new Shape();s.at().col('#e9ecee',5).sphere(0,0,0,1,1,
 const PUFF=`in vec2 q;in vec4 iP;in vec4 iK;uniform float uTime;out vec2 u;out float life;out float kind;out vec3 wp;void main(){u=q;kind=iK.w;float t=fract(uTime*iK.y+iK.x);life=t;vec3 p=iP.xyz;float s;if(iK.w<.5){p+=vec3(t*t*46.+t*10.,t*30.,t*12.+t*t*18.)*iP.w+vec3(sin(iK.x*40.+t*5.),0.,cos(iK.x*31.+t*4.))*t*4.;s=(2.4+t*15.)*iP.w;}else{p+=vec3(t*2.4+sin(uTime*9.+iK.x*20.)*.4*t,t*9.,0.);s=mix(2.2,.5,t)+.5*sin(t*3.14);}
  vec3 r=vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]),v=vec3(viewMatrix[0][1],viewMatrix[1][1],viewMatrix[2][1]);wp=p+(r*q.x+v*q.y)*s;gl_Position=projectionMatrix*mat4(mat3(viewMatrix))*vec4(wp-cameraPosition,1.);}`;
 
+/** x, z, radius (negative: whiter light), ring of lamps on the ground, how many */
+const FLOOD=[[7573,-10887,38,29,12],[-2925,-8613,120,0,0],[1307,4208,42,30,12],[6401,-9466,34,22,9],[2615,-8669,-26,0,0],[-124,-5826,-32,20,8],[4881,-7000,-90,0,0],[6342,-10853,-16,0,0]];
 export class Scenery{
   constructor(W,list){this.W=W;const S=W.scene;this.items=[];const fl=[],glow=[],puff=[];this.flagsList=fl;const blade=turbine(),bm=objMaterial(false,{},THREE.DoubleSide);this.rot=[];
     for(const o of list){const m=W.wallMesh(o.g,o.x/512,o.z/512,6,o.near?1:3);m.position.y=o.y;m.updateMatrix();this.items.push({o,m});o.g=null;const X=o.x,Z=o.z,Y=o.y;
@@ -36,6 +39,9 @@ export class Scenery{
     const pg=new THREE.InstancedBufferGeometry();pg.setAttribute('q',new THREE.Float32BufferAttribute([-1,-1,1,-1,1,1,-1,1],2));pg.setIndex([0,1,2,0,2,3]);const A=new Float32Array(puff.length*4),B=new Float32Array(puff.length*4);puff.forEach((p,k)=>{A.set(p.slice(0,4),k*4);B.set(p.slice(4),k*4)});pg.setAttribute('iP',new THREE.InstancedBufferAttribute(A,4));pg.setAttribute('iK',new THREE.InstancedBufferAttribute(B,4));pg.instanceCount=puff.length;
     this.puffs=new THREE.Mesh(pg,mat({transparent:true,depthWrite:false,vs:PUFF,fs:`in vec2 u;in float life;in float kind;in vec3 wp;void main(){float d=length(u);if(d>1.)discard;float n=texture(uNoise,u*.13+vec2(life*.3,kind)).g;if(kind<.5){float a=(1.-smoothstep(.2,1.,d+n*.45-.2))*smoothstep(0.,.08,life)*(1.-life)*.34;vec3 c=vec3(.62,.62,.64)*(uSun*.35*max(uSunDir.y,.1)+ambient(vec3(0.,1.,0.)));oC=vec4(finish(fogTo(c,wp)),a);}else{float a=(1.-smoothstep(.1,1.,d+n*.6-.2))*(1.-life*.7);vec3 c=mix(vec3(3.2,1.9,.6),vec3(2.4,.5,.06),life);oC=vec4(finish(c),a);}}`}));this.puffs.frustumCulled=false;this.puffs.renderOrder=85;S.add(this.puffs);
     this.flags=new Flags(S);this.flags.set(fl)}
+  /** forts, the old gate and the great mosque in their evening light */
+  flood(p){const W=this.W,L=FLOOD.map(f=>[Math.hypot(f[0]-p.x,f[1]-p.z)-Math.abs(f[2]),f]).filter(q=>q[0]<1500).sort((a,b)=>a[0]-b[0]);floods.value.forEach((v,i)=>{const f=L[i]&&L[i][1];if(f)v.set(f[0],f[1],f[2],W.T.h(f[0],f[1]));else v.set(0,0,0,0)});
+    const n=L[0]&&L[0][0]<260?L[0][1]:null;if(n===this.fl||!W.props)return;this.fl=n;for(const q of this.fo||[])q();this.fo=[];if(n&&n[3])for(let k=0;k<n[4];k++){const a=k/n[4]*6.2832+.2;this.fo.push(W.props.shine(n[0]+Math.cos(a)*n[3],n[1]+Math.sin(a)*n[3],9,.34,n[2]>0?[1,.6,.28]:[1,.88,.66]))}}
   addFlags(l){this.flagsList.push(...l);this.flags.set(this.flagsList)}
-  update(cam,t){const p=cam.position;for(const{o,m}of this.items)m.visible=Math.hypot(p.x-o.x,p.z-o.z)<o.range;this.rot.forEach((r,k)=>{r.rotation.z=t*(1.1+k*.13)+k});this.puffs.visible=Math.hypot(p.x-5600,p.z-6200)<16000}
+  update(cam,t){const p=cam.position;if(C.uNight.value>.02&&((this.ft=(this.ft||0)-1)<0||Math.hypot(p.x-this.fx,p.z-this.fz)>120)){this.ft=30;this.fx=p.x;this.fz=p.z;this.flood(p)}for(const{o,m}of this.items)m.visible=Math.hypot(p.x-o.x,p.z-o.z)<o.range;this.rot.forEach((r,k)=>{r.rotation.z=t*(1.1+k*.13)+k});this.puffs.visible=Math.hypot(p.x-5600,p.z-6200)<16000}
 }

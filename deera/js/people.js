@@ -23,7 +23,7 @@ export const KINDS={
   clerk:{o:{head:'hair',shoe:'#2a2420',sleeve:2},a:['#dfe6ec','#c9d6e0','#efe8da','#b9c9b6'],b:['#2a2d33','#3c3a38'],f:[5,4,6,1]},
   mech:{o:{head:'hair',shoe:'#2a2420',sleeve:2,belt:'#15161a'},a:['#2f4a6a','#c9713a'],b:['#2f4a6a','#26303c'],f:[5,6,4]},
   police:{o:{head:'pcap',cap:'#1a2747',shoe:'#0e0f12',belt:'#0e0f12',sleeve:2},a:['#8fb0d0'],b:['#1a2747'],f:[0,1]},
-  bisht:{o:{robe:'thobe',head:'ghutra',cover:1,bisht:'#17120d'},a:['#fbfaf6'],b:['#ffffff'],f:[3,2]},
+  bisht:{o:{robe:'thobe',head:'ghutra',cover:1,bisht:'#1c1712'},a:['#fbfaf6'],b:['#ffffff'],f:[3,2]},
   diver:{o:{short:1,head:'hair',bare:1},a:['#fbfaf6'],b:['#fbfaf6'],f:[0]}};
 export const SKIN=['#c49b7c','#b28566','#d0ab8e','#9f7455','#85604a','#64473a','#dbb89c','#ece6da'];
 
@@ -33,7 +33,7 @@ const VS=`uniform highp sampler2D uBones;uniform vec3 uOrg;in vec4 aC;in vec4 aB
 const FS=`uniform sampler2D uFace;in vec3 wp;in vec3 vn;in vec4 vc;in vec2 vu;in float vo;flat in vec4 vi;flat in vec4 vd;flat in float vs;uniform vec3 uSkin[8];
  float fold(vec2 q){return texture(uNoise,q).b*.72+texture(uNoise,q*vec2(2.1,1.7)+.37).b*.28;}
  void main(){if(uDepth>.5){oC=vec4(1.);return;}vec3 n=normalize(vn),v=uCam-wp;float d=length(v);v/=d;float back=dot(n,v)<0.?1.:0.;if(back>.5)n=-n;vec3 gn=n;int k=int(vc.w+.5);vec3 a=lin(vc.rgb),sk=uSkin[int(vi.w+.5)];float ao=1.-vo,rough=.92,f0=.028,sheen=0.;
-  if(k==1||k==4){a=sk;rough=.52;f0=.030;}else if(k==2){a=lin(vi.rgb)*lin(vc.rgb)*.80;sheen=.5;}else if(k==3){a=lin(vd.rgb)*.82;sheen=.45;}
+  if(k==0)sheen=.4;if(k==1||k==4){a=sk;rough=.52;f0=.030;}else if(k==2){a=lin(vi.rgb)*lin(vc.rgb)*.80;sheen=.5;}else if(k==3){a=lin(vd.rgb)*.82;sheen=.45;}
   else if(k==5){vec2 q=vu*vec2(46.,46.),w=fwidth(q),g=fract(q)-.5;float fl=smoothstep(.35,1.1,max(w.x,w.y));vec2 c=floor(q);float ch=mod(c.x+c.y,2.);float s=max(step(max(abs(g.x),abs(g.y)),.30)*ch,step(abs(abs(g.x)-abs(g.y)),.14)*(1.-ch));s=mix(s,.44,fl);a=mix(vec3(.74),lin(vd.rgb)*.85,s);sheen=.4;}
   else if(k==6){rough=.42;f0=.045;}else if(k==7){float h=texture(uNoise,vec2(vu.x*9.,vu.y*.8)).r;a*=.55+.9*h;n=normalize(n+cross(n,vec3(0.,1.,0.))*(h-.5)*.8);rough=.48;f0=.05;}
   else if(k==8){vec2 g=fract(vu*vec2(70.,95.))-.5;float h=smoothstep(.12,.2,length(g))*(1.-smoothstep(12.,30.,d));a*=mix(1.,.80+.2*h,1.-smoothstep(8.,20.,d));}
@@ -61,9 +61,10 @@ export const ANIM={
   phone(o,t,q){ANIM.idle(o,t,q);set(o,5,.75,-.35,.3);set(o,6,2.35);set(o,2,0,-.12,S(t*.4)*.2)},
   phoneSit(o,t,q){ANIM.sit(o,t,q);set(o,5,.62,-.12,.16);set(o,6,1.75);set(o,3,.50,.06,-.14);set(o,4,1.15);set(o,2,-.20,0,S(t*.4+q*5)*.1)},
   wave(o,t,q){ANIM.idle(o,t,q);set(o,5,.3,-2.45+S(t*9)*.22);set(o,6,.55+S(t*9)*.25)},
-  cheer(o,t,q){ANIM.idle(o,t,q);const b=Math.abs(S(t*5+q*6));set(o,3,2.6+b*.3,.3);set(o,5,2.6+b*.3,-.3);set(o,4,.4);set(o,6,.4);o[43]=b*.10},
+  cheer(o,t,q){ANIM.idle(o,t,q);const b=Math.abs(S(t*5+q*6));set(o,3,2.45+b*.3,-.42+.10*S(t*2.3+q*5));set(o,5,2.45+b*.3,.42+.10*S(t*2.1+q*3));set(o,4,.45-.25*b);set(o,6,.45-.25*b);set(o,2,.10,0,S(t*1.3+q*4)*.15);o[43]=b*.10},
   clap(o,t,q){ANIM.idle(o,t,q);const b=S(t*11+q*4)*.18;set(o,3,.95,-.25+b,-.25);set(o,5,.95,.25-b,.25);set(o,4,1.05);set(o,6,1.05)},
-  ardha(o,t,q){ANIM.idle(o,t,q);const b=S(t*3.2+q*.2);set(o,0,.02+.05*b,0,.10*b);set(o,5,1.9+.35*b,-.35);set(o,6,.35+.25*b);set(o,3,.5+.15*b,.2);set(o,4,1.1);set(o,7,.12*Math.max(0,b));set(o,8,-.3*Math.max(0,b));set(o,10,.12*Math.max(0,-b));set(o,11,-.3*Math.max(0,-b));o[43]=.03*Math.abs(b);set(o,13,1.2)},
+  /** the men's dance: the right hand lifts the sword on the beat, the left holds the next man's */
+  ardha(o,t,q){ANIM.idle(o,t,q);const b=S(t*3.2+q*.2),u=.5+.5*b;set(o,0,.02+.05*b,0,.10*b);set(o,5,1.0+.85*u,-.10);set(o,6,1.30-.80*u);set(o,3,.12+.10*b,.28);set(o,4,.32);set(o,2,.05*b,0,.12*b);set(o,7,.12*Math.max(0,b));set(o,8,-.3*Math.max(0,b));set(o,10,.12*Math.max(0,-b));set(o,11,-.3*Math.max(0,-b));o[43]=.03*Math.abs(b);set(o,13,1.2)},
   sit(o,t,q){set(o,0,.12);set(o,1,-.02+S(t*1.4)*.01);set(o,2,0,0,S(t*.4+q)*.2);set(o,7,1.42,.10);set(o,10,1.42,-.10);set(o,8,-1.30);set(o,11,-1.30);set(o,3,.38,.05,-.10);set(o,5,.38,-.05,.10);set(o,4,.74);set(o,6,.74);o[43]=-.42},
   drive(o,t,q,p,k){ANIM.sit(o,0,0);set(o,3,1.12+k*.25,-.05);set(o,5,1.12-k*.25,.05);set(o,4,.55);set(o,6,.55);set(o,2,0,0,k*.35)},
   floor(o,t,q){set(o,0,.10);set(o,1,.12);set(o,2,-.05+S(t*.8+q)*.05,0,S(t*.35+q*4)*.3);set(o,7,1.45,-.62);set(o,10,1.45,.62);set(o,8,-2.1);set(o,11,-2.1);set(o,3,.45,.2);set(o,5,.45,-.2);set(o,4,.8);set(o,6,.8+.3*Math.max(0,S(t*.7+q*5)));o[43]=-.80},

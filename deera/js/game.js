@@ -11,6 +11,7 @@ import{Car}from'./vehicle.js';
 import{Traffic}from'./traffic.js';
 import{Peds}from'./peds.js';
 import{FX}from'./fx.js';
+import{Rockets}from'./rockets.js';
 import{stepBoat,stepHeli}from'./craft.js';
 import{say}from'./talk.js';
 import{lampMesh}from'./props.js';
@@ -18,7 +19,7 @@ const H=1/120,fr={x:0,y:0,z:0};
 export class Game{
   constructor(R,Q,input){this.R=R;this.THREE=THREE;this.Q=Q;this.input=input;this.world=new World(R,Q);this.cam=new Camera();this.time=0;this.acc=0;this.pace=1;this.crowdK=1;this.night=0;this.paused=true;this.fx0=this.fz0=0;this.hourT=0;this.speedOfTime=1;this.zone=null;this.hush=false;this.mods=[];this.S={money:35,rep:0,day:1,hour:6,done:[],flags:{},stat:{km:0,crash:0,salam:0,help:0,rides:0},cars:[],pearls:[],seen:[]}}
   async load(data,step){const W=this.world;await W.init(data,step);this.phys=W.phys=new Phys(W);this.phys.onFell=(x,y,z,h,two,car)=>{this.fx.topple(lampMesh(two),x,y,z,car.speed>1?Math.atan2(car.vz,car.vx):h);this.fx.sparks(x,y+.8,z,18,car.vx,car.vz);this.sfx('crash',.8,0,x,z);if(car===this.player.car)this.offence&&this.offence('lamp')};
-    this.fleet=new Fleet(W.scene,this.Q.hi?{hi:30,mid:120}:{hi:0,mid:46});this.crowd=new Crowd(W.scene,this.Q.peds+30,this.fleet,{hi:this.Q.hi?12:4,hiR:this.Q.hi?15:7,face:this.Q.hi?512:256});this.fx=new FX(W.scene);this.player=new Player(this,0,0,0);this.traffic=new Traffic(this);this.peds=new Peds(this);this.rot=new THREE.Mesh(this.fleet.rotor,lampMesh(false).material);this.rot.visible=false;this.rot.layers.enable(1);W.scene.add(this.rot)}
+    this.fleet=new Fleet(W.scene,this.Q.hi?{hi:30,mid:120}:{hi:0,mid:46});this.crowd=new Crowd(W.scene,this.Q.peds+30,this.fleet,{hi:this.Q.hi?12:4,hiR:this.Q.hi?15:7,face:this.Q.hi?512:256});this.fx=new FX(W.scene);this.rockets=new Rockets(this);this.player=new Player(this,0,0,0);this.traffic=new Traffic(this);this.peds=new Peds(this);this.rot=new THREE.Mesh(this.fleet.rotor,lampMesh(false).material);this.rot.visible=false;this.rot.layers.enable(1);W.scene.add(this.rot)}
   add(m){this.mods.push(m);return m}
   /** k: share of the screen's resolution the world is drawn at */
   resize(w,h,k=this.rk||1){this.w=w;this.h=h;this.rk=k;this.cam.resize(w,h);const c=this.R.domElement,P=this.world.post;P.size(c.width,c.height,k);const q=P.on?k:1;C.uRes.value.set(c.width*q,c.height*q)}
@@ -59,7 +60,7 @@ export class Game{
     if(!this.freeze){this.S.hour+=dt*this.speedOfTime/120;if(this.S.hour>=24){this.S.hour-=24;this.S.day++;this.ui.newDay&&this.ui.newDay()}}if((this.hourT-=dt)<=0){this.hourT=.4;this.setHour(this.S.hour)}
     this.fx0=p.x;this.fz0=p.z;if(inp.on)this.controls();
     this.acc=Math.min(this.acc+dt,H*9);let n=0;while(this.acc>=H){this.acc-=H;this.step(H);n++}
-    p.update(dt);if(p.room)this.rooms.outside(dt);else{this.traffic.update(dt);this.gps&&this.gps.update(dt)}this.peds.update(dt);for(const m of this.mods)m.update&&m.update(dt);this.marks(dt);this.fx.update(dt,this);this.cam.update(dt,this);if(p.car)this.S.stat.km+=p.car.speed*dt/1000;this.audio.update(dt,this);this.ui.update(dt,this)}
+    p.update(dt);if(p.room)this.rooms.outside(dt);else{this.traffic.update(dt);this.gps&&this.gps.update(dt)}this.peds.update(dt);for(const m of this.mods)m.update&&m.update(dt);this.marks(dt);this.fx.update(dt,this);this.rockets.update(dt);this.cam.update(dt,this);if(p.car)this.S.stat.km+=p.car.speed*dt/1000;this.audio.update(dt,this);this.ui.update(dt,this)}
   setHour(h){const W=this.world;if(this.lastH===undefined||Math.abs(this.lastH-h)>.004){this.lastH=h;W.setHour(h)}this.night=C.uNight.value}
   controls(){const i=this.input,p=this.player;if(this.lens&&this.lens.keys(i))return;if(i.take('use')&&!this.mods.some(m=>m.use&&m.use()))this.ride();if(i.take('talk')&&!this.mods.some(m=>m.talk&&m.talk()))this.chat();if(i.take('greet'))this.salam();if(i.take('horn')){if(p.car)this.horn();else this.salam()}if(i.take('cam')){this.cam.mode=(this.cam.mode+1)%(p.car?3:2);if(!p.car)this.cam.mode=0;this.ui.toast(['كاميرا قريبة','كاميرا بعيدة','من داخل السيارة'][this.cam.mode])}if(i.take('lamps')&&p.car){p.car.lamps^=1;this.sfx('click',.6)}if(i.take('swap')&&!p.car){const l=[0,1,...(this.S.flags.sling?[2]:[])];p.weapon=l[(l.indexOf(p.weapon)+1)%l.length];this.ui.weapon(p.weapon)}if(!p.car&&p.dive===undefined&&i.take('hit'))this.strike()}
   chat(){const p=this.player;if(p.car||p.state!=='foot'||p.act)return;const q=this.peds.nearest(p.x,p.z,2.9);if(!q)return;if(q.talk){q.talk(q);return}if(this.time<(q.quiet||0))return;if(!q.fixed&&q.st!=='seat'){q.st='greet';q.tm=4}p.h=Math.atan2(q.z-p.z,q.x-p.x);this.peds.speak(q,q.say?q.say[Math.floor(Math.random()*q.say.length)]:q.kind==='police'?'near':'chat'+q.grp,4);if(this.time>(q.hello||-1)){q.hello=this.time+180;this.rep(1)}}

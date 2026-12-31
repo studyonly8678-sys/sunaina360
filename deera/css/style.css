@@ -297,3 +297,17 @@ kbd{display:inline-block;min-width:1.7em;text-align:center;font:700 .86em Tajawa
 .trio figure:nth-child(2){transform:rotate(1.4deg);animation-delay:.18s}.trio figure:nth-child(3){transform:rotate(3.2deg);animation-delay:.36s}
 .trio img{width:100%;display:block}.trio figcaption{color:#2a2018;text-align:center;font-size:1rem;padding-top:.2rem}
 @keyframes trio{from{opacity:0;translate:0 -1.4rem}}
+/* names at the end of the story */
+.roll{position:absolute;inset:0;z-index:4;overflow:hidden;pointer-events:none;color:#fff8ea;-webkit-mask-image:linear-gradient(transparent 9%,#000 22%,#000 78%,transparent 91%);mask-image:linear-gradient(transparent 9%,#000 22%,#000 78%,transparent 91%)}
+.roll:before{content:'';position:absolute;inset:0 0 0 auto;width:min(44rem,64vw);background:linear-gradient(to left,#05090ccc,#05090c99 55%,transparent)}
+.roll .rl{position:absolute;top:0;right:5vw;width:min(30rem,50vw);text-align:center;will-change:transform;text-shadow:0 1px 10px #000a}
+.roll p{margin:0 0 1.35rem;text-wrap:balance}
+.roll .h{font-family:Rakkas;font-size:4.2rem;line-height:1.1;margin:0 0 .3rem;color:#ffd979}
+.roll .s{font-family:Aref;font-size:1.55rem;margin-bottom:3.4rem;opacity:.92}
+.roll .k{font-family:Rakkas;font-size:1.9rem;color:#ffd979;margin:2.6rem 0 1.5rem}
+.roll .n b{display:block;font-size:1.55rem;font-weight:800;line-height:1.35}.roll .n span{font-size:1.08rem;opacity:.82}
+.roll .p{font-size:1.02rem;line-height:1.75;opacity:.88}
+.roll .q{font-family:Amiri;font-size:2.3rem;line-height:1.35;margin:0 0 .4rem}.roll .q+.s{margin-top:2.8rem}
+.roll small{position:absolute;bottom:calc(11vh + 1rem);left:2.4rem;font-size:.95rem;opacity:.75}
+.port .roll .rl{right:6vw;width:88vw}.port .roll:before{width:100%;background:#05090c88}
+@media(max-height:460px){.roll .h{font-size:3rem}.roll .n b{font-size:1.25rem}.roll .q{font-size:1.7rem}}

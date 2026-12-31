@@ -4,7 +4,7 @@ import{TERRAIN_GLSL}from'./terrain.js';
 const U=v=>({value:v});
 export const common={
   uSunDir:U(new THREE.Vector3(.4,.6,.3)),uSun:U(new THREE.Color(1,1,1)),uZen:U(new THREE.Color(.2,.4,.8)),uHor:U(new THREE.Color(.7,.8,.9)),uGnd:U(new THREE.Color(.4,.35,.3)),
-  uGlow:U(new THREE.Color(1,.7,.4)),uFog:U(new THREE.Vector2(.00012,.0009)),uNight:U(0),uTime:U(0),uCam:U(new THREE.Vector3()),uExp:U(1),
+  uGlow:U(new THREE.Color(1,.7,.4)),uFlash:U(new THREE.Color(0,0,0)),uFog:U(new THREE.Vector2(.00012,.0009)),uNight:U(0),uTime:U(0),uCam:U(new THREE.Vector3()),uExp:U(1),
   uSM0:U(new THREE.Matrix4()),uSM1:U(new THREE.Matrix4()),uSM2:U(new THREE.Matrix4()),uSh0:U(null),uSh1:U(null),uSh2:U(null),uShR:U(new THREE.Vector3(.0015,.0010,.0009)),uShOn:U(1),
   uHdr:U(0),uEnv:U(null),uEnvK:U(0),uDet:U(null),uRoom:U(0),uRA:U(new THREE.Color(.3,.3,.3)),uRL:U(Array.from({length:6},()=>new THREE.Vector4(0,-999,0,1))),uRC:U(Array.from({length:6},()=>new THREE.Color(0,0,0))),
   uLamp:U(null),uLampR:U(new THREE.Vector4(0,0,512,0)),
@@ -12,7 +12,7 @@ export const common={
   uNoise:U(null),uDepth:U(0),uRes:U(new THREE.Vector2(1,1)),uSea:U(new THREE.Vector4(0,1,0,0)),
 };
 export const LIGHT=`
-uniform vec3 uSunDir,uSun,uZen,uHor,uGnd,uGlow,uCam;uniform vec2 uFog;uniform float uNight,uTime,uExp,uShOn;
+uniform vec3 uSunDir,uSun,uZen,uHor,uGnd,uGlow,uFlash,uCam;uniform vec2 uFog;uniform float uNight,uTime,uExp,uShOn;
 uniform mat4 uSM0,uSM1,uSM2;uniform highp sampler2DShadow uSh0,uSh1,uSh2;uniform vec3 uShR;uniform sampler2D uLamp;uniform vec4 uLampR;uniform vec4 uHL[2],uHLd[2];uniform sampler2D uNoise;uniform float uDepth;
 uniform vec4 uSea;uniform vec2 uRes;uniform float uHdr,uEnvK,uRoom;uniform samplerCube uEnv;uniform highp sampler2DArray uDet;uniform vec3 uRA,uRC[6];uniform vec4 uRL[6];
 float hash1(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
@@ -42,7 +42,7 @@ vec3 lampLight(vec3 wp,vec3 n){if(uNight<.02)return vec3(0.);vec2 q=(wp.xz+n.xz*
  if(abs(q.x-.5)<.5&&abs(q.y-.5)<.5){vec4 t=texture(uLamp,q);float edge=1.-smoothstep(.42,.5,max(abs(q.x-.5),abs(q.y-.5)));float up=mix(.60,1.,smoothstep(.10,.80,n.y));vec3 e=mix(t.rgb*t.rgb,vec3(dot(t.rgb*t.rgb,vec3(.34))),.35)*2.6;L=e/(1.+e*1.7)*up*exp(-max(wp.y-uLampR.w-1.,0.)*.11)*edge;}
  for(int i=0;i<2;i++){if(uHL[i].w<=0.)continue;vec3 v=wp-uHL[i].xyz;float d=length(v);v/=max(d,.01);float c=dot(v,uHLd[i].xyz);float s=smoothstep(uHLd[i].w,mix(uHLd[i].w,1.,.75),c);L+=vec3(1.,.93,.78)*uHL[i].w*s*(.35+.65*max(dot(n,-v),0.))/(1.+d*d*.0065);}
  return L*uNight;}
-vec3 ambient(vec3 n){float h=n.y*.5+.5;vec3 a=mix(uGnd,mix(uHor,uZen,.45),h);return a+uGlow*max(dot(n.xz,uSunDir.xz),0.)*.09;}
+vec3 ambient(vec3 n){float h=n.y*.5+.5;vec3 a=mix(uGnd,mix(uHor,uZen,.45),h);return a+uGlow*max(dot(n.xz,uSunDir.xz),0.)*.09+uFlash*(.25+.75*h);}
 vec3 roomLight(vec3 wp,vec3 n){vec3 L=uRA*(.80+.20*n.y);for(int i=0;i<6;i++){vec3 v=uRL[i].xyz-wp;float d=dot(v,v);if(uRL[i].y<-900.)continue;L+=uRC[i]*max(dot(n,v)/sqrt(d+.01)*.78+.22,0.)/(1.+d*uRL[i].w);}return L;}
 vec3 lit(vec3 alb,vec3 wp,vec3 n,float ao,float sh){if(uRoom>.5)return alb*roomLight(wp,n)*(.35+.65*ao);vec3 S=uSun,D=uSunDir;if(uSea.x>.5&&wp.y<0.){sh*=caus(wp);D=vec3(D.x*.75,sqrt(max(1.-(1.-D.y*D.y)*.565,0.)),D.z*.75);S=mix(S,vec3(dot(S,vec3(.36,.44,.20)))*vec3(.92,1.,1.10),.72);}return alb*(S*max(dot(n,D),0.)*sh+ambient(n)*ao+lampLight(wp,n));}
 /** what a mirror would see in direction r */

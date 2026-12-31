@@ -155,9 +155,9 @@ function insides(S){const K=['fridge','shelf','cloth','cafe','plain','garage','g
 
 export function facadeMaterial(tx){
   const tint=TINTS.map(c=>new THREE.Color(c)),hq=!!tx.sign,sz=LAYERS.map(n=>{const s=SIZE[n]||[4,4],f=FLO[n]||[1,-1];return new THREE.Vector4(s[0],s[1],f[0],f[1])});
-  return mat({uniforms:{uFac:{value:tx.fac},uAux:{value:tx.aux},uTint:{value:tint},uSz:{value:sz},uSign:{value:tx.sign||null},uIns:{value:tx.ins||null},uKind:{value:new Int32Array(SHOPS.map(q=>KIND[q[4]]))},uOpen:open},defines:hq?{HQ:1}:{},vs:`in vec4 aP;in vec4 aN;in vec2 aU;in vec4 aI;uniform vec3 uTint[${tint.length}];out vec3 wp;out vec3 vn;out vec3 vt;out vec2 uv0;out float ao;flat out vec4 I;
+  return mat({uniforms:{uFac:{value:tx.fac},uAux:{value:tx.aux},uTint:{value:tint},uSz:{value:sz},uSign:{value:tx.sign||null},uIns:{value:tx.ins||null},uFlood:floods,uKind:{value:new Int32Array(SHOPS.map(q=>KIND[q[4]]))},uOpen:open},defines:hq?{HQ:1}:{},vs:`in vec4 aP;in vec4 aN;in vec2 aU;in vec4 aI;uniform vec3 uTint[${tint.length}];out vec3 wp;out vec3 vn;out vec3 vt;out vec2 uv0;out float ao;flat out vec4 I;
    void main(){vec3 p=aP.xyz/32.;vec4 w=modelMatrix*vec4(p,1.);wp=w.xyz;vn=aN.xyz;ao=aN.w;uv0=aU/256.;I=aI;vt=uTint[int(aI.y+.5)];gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`,
-  fs:`uniform sampler2DArray uFac,uAux;in vec3 wp;in vec3 vn;in vec3 vt;in vec2 uv0;in float ao;flat in vec4 I;uniform vec4 uSz[${sz.length}];uniform float uOpen;
+  fs:`uniform sampler2DArray uFac,uAux;in vec3 wp;in vec3 vn;in vec3 vt;in vec2 uv0;in float ao;flat in vec4 I;uniform vec4 uSz[${sz.length}];uniform float uOpen;uniform vec4 uFlood[3];
 #ifdef HQ
    uniform sampler2DArray uSign,uIns;uniform int uKind[${SHOPS.length}];
    vec3 ins(int k,vec2 q,float lod){return lin(textureLod(uIns,vec3(clamp(q,.004,.996),float(k)),lod).rgb);}
@@ -216,8 +216,12 @@ export function facadeMaterial(tx){
 #endif
     }
     c+=m.g*a*(uNight*.45+.10);
+    // old forts and the gate stand in warm light from lamps at their feet
+    if(uNight>.02&&uFlood[0].z!=0.)for(int i=0;i<3;i++){vec4 F=uFlood[i];vec2 g=wp.xz-F.xy;if(dot(g,g)>F.z*F.z)continue;float hh=max(wp.y-F.w,0.),s=wl?dot(g,T.xz)/5.6:.5,w=.75+hh*.42,ds=(fract(s)-.5)*5.6,k=wl?(exp(-ds*ds/(w*w))+exp(-(ds-5.6)*(ds-5.6)/(w*w))+exp(-(ds+5.6)*(ds+5.6)/(w*w)))/(.55+hh*.20)*smoothstep(-.2,.5,hh+.3):.07;c+=a*(F.z>0.?vec3(1.,.60,.27):vec3(1.,.84,.60))*.36*k*uNight*o;}
     if(I.w>3.5)c=vec3(3.,.12,.06)*(.25+step(.5,fract(uTime*.6+I.z*.1)));else if(I.w>1.5)c+=vec3(.05,.9,.32)*uNight*.8;
     oC=vec4(finish(fogTo(c,wp)),1.);}`})}
+/** up to three places near the camera whose walls are lit from below: x, z, radius (negative: whiter light), height of the ground */
+export const floods={value:[new THREE.Vector4(),new THREE.Vector4(),new THREE.Vector4()]};
 /** how brightly shops are lit: 1 open, small when closed */
 export const open={value:1};
 export function facadeGeometry(q){const g=new THREE.BufferGeometry();g.setAttribute('aP',new THREE.BufferAttribute(q.P,4));g.setAttribute('aN',new THREE.BufferAttribute(q.N,4,true));g.setAttribute('aU',new THREE.BufferAttribute(q.U,2));g.setAttribute('aI',new THREE.BufferAttribute(q.I,4));g.setIndex(new THREE.BufferAttribute(q.X,1));return g}
