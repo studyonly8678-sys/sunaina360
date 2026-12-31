@@ -57,7 +57,7 @@ export class World{
     this.pending=this.want.length;return this.want.length+this.jobs.size}
   got(c,t,o){
     if(t==='paint'){c.paint=o;this.ground.addCell(c.i,c.j,o);if(c.near&&c.near!==1)this.ground.addAO(c.i,c.j,c.near.ao)}
-    else if(t==='base'){const b={o};b.far=o.far&&this.wallMesh(o.far,c.i,c.j,9,2);b.st=o.st&&this.wallMesh(o.st,c.i,c.j,7,3);b.deck=o.deck&&this.deckMesh(o.deck,c.i,c.j);c.base=b;this.showLod(c);this.shadows.dirty=true;this.propsDirty=true}
+    else if(t==='base'){const b={o};b.far=o.far&&this.wallMesh(o.far,c.i,c.j,9,2);b.st=o.st&&this.wallMesh(o.st,c.i,c.j,7,3);b.deck=o.deck&&this.deckMesh(o.deck,c.i,c.j);c.base=b;this.showLod(c);this.shadows.dirty=true;this.propsDirty=true;for(const f of this.listeners)f('base',c)}
     else{const n={ao:o.ao,cars:o.cars,m:[],o};for(let k=0;k<4;k++)if(o['b'+k])n.m.push(this.wallMesh(o['b'+k],c.i,c.j,5,3));c.near=n;this.ground.addAO(c.i,c.j,o.ao);this.showLod(c);this.shadows.dirty=true;for(const f of this.listeners)f('near',c)}
   }
   showLod(c){const n=c.near&&c.near!==1,b=c.base&&c.base!==1;if(b&&c.base.far){c.base.far.visible=!n}const s=this.skyl&&this.skyl.get(c.k);if(s)s.visible=!(n||b)}

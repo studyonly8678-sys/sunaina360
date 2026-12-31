@@ -181,7 +181,7 @@ function decks(B,D,i,j,W){
           up(B,[[pa[0],ya,pa[2]],[pb[0],yb,pb[2]],[pb[0],pb[1]+t,pb[2]],[pa[0],pa[1]+t,pa[2]]],[[a.s/4,0],[b.s/4,0],[b.s/4,(pb[1]+t-yb)/4],[a.s/4,(pa[1]+t-ya)/4]],L.concrete,0,3,rn,.85);
           if(bar){up(B,[ia,ib,[ib[0],ib[1]+t,ib[2]],[ia[0],ia[1]+t,ia[2]]],[[a.s/4,0],[b.s/4,0],[b.s/4,.22],[a.s/4,.22]],L.concrete,0,3,[-rn[0],0,-rn[2]],.9);
             up(B,[[ia[0],ia[1]+t,ia[2]],[ib[0],ib[1]+t,ib[2]],[pb[0],pb[1]+t,pb[2]],[pa[0],pa[1]+t,pa[2]]],[[a.s/4,0],[b.s/4,0],[b.s/4,.1],[a.s/4,.1]],L.concrete,0,3,[0,1,0],1);
-            if(W)W.push(ia[0],ia[2],ib[0],ib[2],Math.min(a.y,b.y)-1,Math.max(a.y,b.y)+1.1)}}
+            if(W)W.push(ia[0],ia[2],ib[0],ib[2],open?Math.min(a.y,b.y)-1:Math.min(ya,yb),Math.max(a.y,b.y)+1.1)}}
         if(open){const l0=off(a,A,-(hw+.65),-1.35),r0=off(a,A,hw+.65,-1.35),r1=off(b,C,hw+.65,-1.35),l1=off(b,C,-(hw+.65),-1.35);up(B,[l0,r0,r1,l1],[[0,a.s/4],[hw/2,a.s/4],[hw/2,b.s/4],[0,b.s/4]],L.concrete,0,3,[0,-1,0],.5)}
       }
       while(nextPier<b.s){if(own&&open&&nextPier>=a.s){const t=(nextPier-a.s)/((b.s-a.s)||1),x=a.x+(b.x-a.x)*t,z=a.z+(b.z-a.z)*t,y=a.y+(b.y-a.y)*t-1.35;if(a.h>2.6){
@@ -236,6 +236,14 @@ function shore(c){if(!c)return null;if(c.all)return null;const N=256,I=1e6,m=new
     for(let z=0;z<N;z++){for(let x=0;x<N;x++)g[x]=f[z*N+x];run();for(let x=0;x<N;x++)f[z*N+x]=d[x]}return f};
   const a=D(0),b=D(1),o=new Uint8Array(N*N);for(let k=0;k<o.length;k++){const v=m[k]?Math.sqrt(a[k])*2-1:-(Math.sqrt(b[k])*2-1);o[k]=Math.max(0,Math.min(255,Math.round(v*4)+128))}return o}
 
+// what the ground is made of, 4 m grid: 0 dirt, 1 paved, 2 grass, 3 soft sand, 4 rock, 5 pond
+const MADE=[0,2,2,2,1,0,3,4,1,0,5,2,0,1,1,1,1,3,1,1,3];
+function surface(c){const N=128,m=new Uint8Array(N*N).fill(c.bld.length<12?3:0),t=new Uint8Array(N*N);
+  for(const u of c.use){t.fill(0);for(const ring of u.r){const p=ring.p;for(let r=0;r<N;r++){const z=r*4+2,xs=[];for(let a=0,n=p.length,b=n-2;a<n;b=a,a+=2)if((p[a+1]>z)!==(p[b+1]>z))xs.push((p[b]-p[a])*(z-p[a+1])/(p[b+1]-p[a+1])+p[a]);xs.sort((a,b)=>a-b);for(let q=0;q+1<xs.length;q+=2)for(let w=Math.max(0,Math.ceil((xs[q]-2)/4));w<N&&w*4+2<xs[q+1];w++)t[r*N+w]^=1}}
+    const k=MADE[u.t]??0;for(let a=0;a<t.length;a++)if(t[a])m[a]=k}
+  for(const l of c.land)for(const R of l){const p=R.p,n=p.length/2;for(let k=0;k<n;k++){if(!R.f[k])continue;const x=p[k*2],z=p[k*2+1],m1=(k+1)%n,X=p[m1*2],Z=p[m1*2+1],L=Math.hypot(X-x,Z-z);for(let s=0;s<=L;s+=4){const cx=(x+(X-x)*s/(L||1))/4,cz=(z+(Z-z)*s/(L||1))/4;for(let b=Math.max(0,Math.floor(cz-9));b<Math.min(N,cz+9);b++)for(let a=Math.max(0,Math.floor(cx-9));a<Math.min(N,cx+9);a++)m[b*N+a]=6}}}
+  return m}
+
 // ------------------------------------------------------------------ products
 /** everything that is visible from far away */
 export function base(i,j){
@@ -255,7 +263,7 @@ export function near(i,j,hi){
     const ring=[],off=[0],info=[];for(const b of c.bld){if(b.t===12||b.t===13&&false)continue;const y=T.h(ox+b.x,oz+b.z);let rr=0;for(let k=0;k<b.p.length;k+=2){ring.push(b.p[k],b.p[k+1]);rr=Math.max(rr,Math.hypot(b.p[k]-b.x,b.p[k+1]-b.z))}off.push(ring.length/2);info.push(b.x,b.z,rr,y,y+Math.max(2.4,b.h),b.t);
       if(b.h>2)for(let k=0;k<b.p.length;k+=2){const m=(k+2)%b.p.length;ao.push(b.p[k],b.p[k+1],b.p[m],b.p[m+1])}}
     if(info.length){o.ring=new Float32Array(ring);o.off=new Uint32Array(off);o.info=new Float32Array(info);tr.push(o.ring.buffer,o.off.buffer,o.info.buffer)}
-    const s=shore(c);if(s){o.shore=s;tr.push(s.buffer)}}
+    const s=shore(c);if(s){o.shore=s;tr.push(s.buffer)}o.surf=surface(c);tr.push(o.surf.buffer)}
   q.forEach((b,k)=>{const g=b.out();if(g){o['b'+k]=g;tr.push(g.P.buffer,g.N.buffer,g.U.buffer,g.I.buffer,g.X.buffer)}});
   o.cars=parked(i,j,c,O);tr.push(o.cars.buffer);
   if(ao.length){o.ao=new Float32Array(ao);tr.push(o.ao.buffer)}if(W.length){o.walls=new Float32Array(W);tr.push(o.walls.buffer)}

@@ -30,7 +30,7 @@ float shadowAt(vec3 wp,vec3 n){if(uShOn<.5||uSunDir.y<.02)return uSunDir.y<.02?1
  if(m<.495&&q.z<1.){vec2 t=1./vec2(textureSize(uSh1,0));q.z-=.0009;float s=(tap(uSh1,q+vec3(t.x*.7,t.y*.3,0.))+tap(uSh1,q+vec3(-t.x*.7,-t.y*.3,0.))+tap(uSh1,q+vec3(-t.x*.3,t.y*.7,0.))+tap(uSh1,q+vec3(t.x*.3,-t.y*.7,0.)))*.25;return mix(s,1.,smoothstep(.42,.495,m));}
  return 1.;}
 vec3 lampLight(vec3 wp,vec3 n){if(uNight<.02)return vec3(0.);vec2 q=(wp.xz+n.xz*2.5-uLampR.xy)/uLampR.z;vec3 L=vec3(0.);
- if(abs(q.x-.5)<.5&&abs(q.y-.5)<.5){vec4 t=texture(uLamp,q);float edge=1.-smoothstep(.42,.5,max(abs(q.x-.5),abs(q.y-.5)));float up=n.y>.5?1.:.62;L=t.rgb*t.rgb*3.2*up*exp(-max(wp.y-uLampR.w-1.,0.)*.11)*edge;}
+ if(abs(q.x-.5)<.5&&abs(q.y-.5)<.5){vec4 t=texture(uLamp,q);float edge=1.-smoothstep(.42,.5,max(abs(q.x-.5),abs(q.y-.5)));float up=n.y>.5?1.:.62;L=t.rgb*t.rgb*2.4*up*exp(-max(wp.y-uLampR.w-1.,0.)*.11)*edge;}
  for(int i=0;i<2;i++){if(uHL[i].w<=0.)continue;vec3 v=wp-uHL[i].xyz;float d=length(v);v/=max(d,.01);float c=dot(v,uHLd[i].xyz);float s=smoothstep(uHLd[i].w,mix(uHLd[i].w,1.,.75),c);L+=vec3(1.,.93,.78)*uHL[i].w*s*(.35+.65*max(dot(n,-v),0.))/(1.+d*d*.0065);}
  return L*uNight;}
 vec3 ambient(vec3 n){float h=n.y*.5+.5;return mix(uGnd,mix(uHor,uZen,.45),h);}

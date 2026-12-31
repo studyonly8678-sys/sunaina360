@@ -1,0 +1,32 @@
+// Follow camera: over the shoulder on foot, a chase camera for vehicles, and fixed shots for conversations.
+import*as THREE from'../vendor/three.module.min.js';
+const clamp=(v,a,b)=>v<a?a:v>b?b:v,wrap=a=>{while(a>Math.PI)a-=6.283185;while(a<-Math.PI)a+=6.283185;return a},ease=(a,b,k)=>a+(b-a)*k;
+export class Camera{
+  constructor(){this.c=new THREE.PerspectiveCamera(60,1,.22,30000);this.yaw=0;this.pitch=-.16;this.d=4;this.mode=0;this.shake=0;this.px=this.py=this.pz=0;this.fov=60;this.free=0;this.shot=null;this.k=1;this.first=true;this.v=new THREE.Vector3();this.t=0;this.dz=0}
+  snap(yaw){if(yaw!==undefined)this.yaw=yaw;this.first=true}
+  /** cinematic shot {x,y,z,tx,ty,tz,fov,move:[dx,dy,dz]} or null */
+  cut(s){this.shot=s;if(s)s.t=0;else this.first=true}
+  resize(w,h){this.c.aspect=w/h;this.port=h>w;this.c.updateProjectionMatrix()}
+  update(dt,g){const P=g.phys,inp=g.input,c=this.c,pl=g.player;this.t+=dt;let fov,X,Y,Z;
+    if(this.shot){const s=this.shot;s.t+=dt;const m=s.move||[0,0,0];c.position.set(s.x+m[0]*s.t,s.y+m[1]*s.t,s.z+m[2]*s.t);c.lookAt(s.tx,s.ty,s.tz);this.setFov(s.fov||42);c.updateMatrixWorld();return}
+    const v=pl.car;this.pitch=clamp(this.pitch-inp.dy,-1.25,.62);this.yaw=wrap(this.yaw+inp.dx);this.zoom=clamp((this.zoom??0)+inp.dz*.12,-.35,1.2);
+    if(inp.idle<.05)this.free=v?1.6:.6;else this.free=Math.max(0,this.free-dt);
+    if(v){const t=v.t,sp=v.speed,air=t.air;
+      const vh=sp>3.5&&!air?Math.atan2(v.vz,v.vx):v.yaw,rev=v.fwd<-1.5;let want=rev&&sp<14?v.yaw:Math.abs(wrap(vh-v.yaw))<1.9?v.yaw+wrap(vh-v.yaw)*.55:v.yaw;if(inp.is('back'))want=v.yaw+Math.PI;
+      if(this.free<=0||inp.is('back')){const rate=inp.is('back')?14:clamp(.6+sp*.16,.6,4.6);this.yaw=wrap(this.yaw+wrap(want-this.yaw)*Math.min(1,dt*rate));this.pitch=ease(this.pitch,air?-.18:-.155-(v.gp||0)*-.6,Math.min(1,dt*2))}
+      fov=60+clamp((sp-8)*.36,0,19);const hood=this.mode===2&&!t.sea&&!air;
+      if(hood){const cs=Math.cos(v.yaw),sn=Math.sin(v.yaw),fx=t.big?t.L/2-1.0:.32,h=t.H*.86-(t.big?.6:.10);this.v.set(fx,h,t.big?-.5:0).applyQuaternion(v.q);X=v.x+this.v.x;Y=v.y+(v.hv||0)+this.v.y;Z=v.z+this.v.z;c.position.set(X,Y,Z);const yaw=this.free>0||inp.is('back')?this.yaw:v.yaw,p=this.free>0?this.pitch:(v.gp||0)-.05;c.lookAt(X+Math.cos(yaw)*Math.cos(p),Y+Math.sin(p),Z+Math.sin(yaw)*Math.cos(p));this.hood=true;this.shakeIt(dt,sp,v);this.setFov(fov+4);c.updateMatrixWorld();return}
+      this.hood=false;const size=t.L*1.02+t.H*.9+(this.mode===1?4.6:1.2)+(air?5:0),dist=(size+sp*.028)*(1+this.zoom)*(this.port?1.12:1),up=t.H*.92+.55;const tx=v.x-Math.cos(v.yaw)*.2,ty=v.y+up,tz=v.z-Math.sin(v.yaw)*.2;this.aim(dt,tx,ty,tz,dist,P,Math.min(22,10+sp*.4));this.shakeIt(dt,sp,v)}
+    else{this.hood=false;const run=pl.speed>5.2;fov=62+(run?4:0);const tight=inp.is('aim'),dist=(tight?1.9:3.5)*(1+this.zoom)*(this.port?1.18:1),so=tight?.62:.36,cy=Math.cos(this.yaw),sy=Math.sin(this.yaw);
+      if(inp.kind!=='keys'&&this.free<=0&&pl.speed>1.6&&Math.abs(inp.mx)>.2){this.yaw=wrap(this.yaw+inp.mx*dt*1.15)}
+      this.aim(dt,pl.x-sy*so,pl.y+(pl.state==='swim'?1.25:1.56),pl.z+cy*so,dist,P,16);this.shakeIt(dt,0)}
+    this.setFov(fov);c.updateMatrixWorld()}
+  aim(dt,tx,ty,tz,dist,P,rate){const k=this.first?1:1-Math.exp(-rate*dt);this.px=ease(this.px,tx,this.first?1:Math.min(1,dt*60)*.92+.08);this.pz=ease(this.pz,tz,this.first?1:Math.min(1,dt*60)*.92+.08);this.py=ease(this.py,ty,this.first?1:1-Math.exp(-9*dt));
+    const cp=Math.cos(this.pitch),dx=-Math.cos(this.yaw)*cp,dy=-Math.sin(this.pitch),dz=-Math.sin(this.yaw)*cp,x=this.px,y=this.py,z=this.pz;let f=P.ray(x,y,z,x+dx*(dist+.35),y+dy*(dist+.35),z+dz*(dist+.35));let want=Math.max(.7,f<1?f*(dist+.35)-.35:dist);
+    // stay above ground and water
+    for(let q=0;q<4;q++){const h=P.ground(x+dx*want,z+dz*want,y+.6,this.g||(this.g={})).h,yy=y+dy*want,fl=Math.max(h+.32,.35);if(yy>=fl)break;if(dy<0&&q<3){want=Math.max(.8,want*clamp((y-fl)/(y-yy),.2,.97))}}
+    this.d=this.first?want:want<this.d?ease(this.d,want,Math.min(1,dt*22)):ease(this.d,want,Math.min(1,dt*4));const c=this.c;c.position.set(x+dx*this.d,y+dy*this.d,z+dz*this.d);const h=P.ground(c.position.x,c.position.z,y+.6,this.g).h;c.position.y=Math.max(c.position.y,h+.30,.32);c.lookAt(x,y,z);this.first=false}
+  shakeIt(dt,sp,v){this.shake=Math.max(0,this.shake-dt*2.4);const s=this.shake*this.shake*.16+(v&&v.on&&(v.kind===3||v.kind===0||v.kind===4)&&sp>5?Math.min(.018,sp*.0009):0);if(s>0){const t=this.t;this.c.position.x+=Math.sin(t*61)*s;this.c.position.y+=Math.sin(t*47+1)*s;this.c.position.z+=Math.sin(t*53+2)*s;this.c.rotateZ(Math.sin(t*39)*s*.25)}}
+  setFov(f){if(this.port)f=Math.min(88,f*1.2);this.fov=ease(this.fov,f,.12);if(Math.abs(this.c.fov-this.fov)>.05){this.c.fov=this.fov;this.c.updateProjectionMatrix()}}
+}
+export{wrap,clamp,ease};
