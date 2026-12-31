@@ -20,6 +20,8 @@ export class Kit{
     const ow=this.own,gd=this.gd;this.M=N;this.dep++;fn(this);this.dep--;this.M=A;this.own=ow;this.gd=gd;return this}
   mt(m,c){this.mm=typeof m==='string'?MT[m]:m;if(c)this.c=rgb8(c);return this}
   col(c){this.c=rgb8(c);return this}
+  /** a window into whatever wall stands there. This thing is drawn before the wall (order 4), then the opening closes the depth so that the wall stays away */
+  hole(P){this.cut=this.cut||[];for(let i=1;i<P.length-1;i++)for(const q of[P[0],P[i],P[i+1]])this.cut.push(...this.w(...q));return this}
   /** where a local point ends up in the room */
   w(x,y,z){const m=this.M;return[m[0]*x+m[1]*y+m[2]*z+m[3],m[4]*x+m[5]*y+m[6]*z+m[7],m[8]*x+m[9]*y+m[10]*z+m[11]]}
   get yaw(){return Math.atan2(this.M[2],this.M[10])}
@@ -144,8 +146,9 @@ const GFS=HEAD+`void main(){if(uDepth>.5||uEye.z<.05&&vP.z<.30)discard;vec3 N=no
 let M=null;
 /** materials are made once and shared by every room */
 export function material(pics){if(M)return M;const U=v=>({value:v}),one=new THREE.DataTexture(new Uint8Array([127,127,127,255]),1,1);one.needsUpdate=true;const un={uPics:U(pics),uFl:U(one),uMir:U(one),uFR:U(new THREE.Vector4()),uMK:U(new THREE.Vector4()),uB0:U(new THREE.Vector3()),uB1:U(new THREE.Vector3()),uPr:U(new THREE.Vector3()),uYaw:U(new THREE.Vector2(1,0)),uMM:U(new THREE.Matrix4()),uEye:U(new THREE.Vector3())};
-  return M={un,one,solid:mat({vs:VS,fs:FS,uniforms:un}),free:mat({vs:VS,fs:FS,uniforms:un,defines:{OUT:1},side:THREE.DoubleSide}),glass:mat({vs:VS,fs:GFS,uniforms:un,transparent:true,depthWrite:false,side:THREE.DoubleSide})}}
+  return M={un,one,solid:mat({vs:VS,fs:FS,uniforms:un}),free:mat({vs:VS,fs:FS,uniforms:un,defines:{OUT:1},side:THREE.DoubleSide}),glass:mat({vs:VS,fs:GFS,uniforms:un,transparent:true,depthWrite:false,side:THREE.DoubleSide}),
+    hole:Object.assign(mat({vs:'in vec3 aP;void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(aP,1.);}',fs:'void main(){oC=vec4(0.);}',uniforms:{},side:THREE.DoubleSide}),{colorWrite:false})}}
 export function mesh(sink,m,order){const g=new THREE.BufferGeometry(),n=sink.n,f=new THREE.InterleavedBuffer(sink.f.slice(0,n*6),6),b=new THREE.InterleavedBuffer(sink.b.slice(0,n*16),16);g.setAttribute('aP',new THREE.InterleavedBufferAttribute(f,3,0));g.setAttribute('aT',new THREE.InterleavedBufferAttribute(f,3,3));for(const[k,o]of[['aN',0],['aC',4],['aM',8],['aL',12]])g.setAttribute(k,new THREE.InterleavedBufferAttribute(b,4,o,true));g.setIndex(new THREE.BufferAttribute(n<65536?new Uint16Array(sink.x.subarray(0,sink.m)):sink.x.slice(0,sink.m),1));const q=new THREE.Mesh(g,m);q.frustumCulled=false;q.renderOrder=order;q.layers.set(3);return q}
 
 /** loose things (a cup, a stall, a tent): lit by whatever is around them, in a room or outside. Returns a group */
-export function thing(fn,o={}){const k=new Kit();fn(k);const G=new THREE.Group(),a=mesh(k.O,M.free,o.order||12);a.layers.set(0);if(o.shadow!==0){a.layers.enable(1);if(o.far)a.layers.enable(2)}a.layers.enable(3);G.add(a);if(k.G.n){const g=mesh(k.G,M.glass,80);g.layers.set(0);g.layers.enable(3);G.add(g)}G.kit=k;return G}
+export function thing(fn,o={}){const k=new Kit();fn(k);const G=new THREE.Group();if(k.cut){const g=new THREE.BufferGeometry();g.setAttribute('aP',new THREE.BufferAttribute(new Float32Array(k.cut),3));g.setDrawRange(0,k.cut.length/3);g.setIndex([...Array(k.cut.length/3).keys()]);const h=new THREE.Mesh(g,M.hole);h.frustumCulled=false;h.renderOrder=(o.order||12)+.5;h.layers.set(0);h.layers.enable(3);G.add(h)}const a=mesh(k.O,M.free,o.order||12);a.layers.set(0);if(o.shadow!==0){a.layers.enable(1);if(o.far)a.layers.enable(2)}a.layers.enable(3);G.add(a);if(k.G.n){const g=mesh(k.G,M.glass,80);g.layers.set(0);g.layers.enable(3);G.add(g)}G.kit=k;return G}

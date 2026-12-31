@@ -144,10 +144,13 @@ export class Crowd{
   add(p,time){if(this.n>=this.cap)return-1;const L=p.look,hi=this.hn<this.hiN&&(p.hero||Math.hypot(p.x-this.cx,p.z-this.cz)<this.hiR),P=this.pool(L.kind,hi),r=this.n++,o=this.pose;if(hi)this.hn++;o.fill(0);(ANIM[p.anim]||ANIM.idle)(o,p.t??time,L.seed,p.ph||0,p.k||0);
     if(p.from&&p.w<1){const q=this.pose2;q.fill(0);(ANIM[p.from]||ANIM.idle)(q,p.t??time,L.seed,p.ph||0,p.k||0);const w=p.w*p.w*(3-2*p.w);for(let i=0;i<46;i++)o[i]=q[i]+(o[i]-q[i])*w}
     if(p.look2!==undefined){o[2*3+1]+=p.look2}solve(o,this.data,r*NB*12);
+    if(L.scale<.84){const f=1+(.84-L.scale)*1.15,D=this.data,k=(r*NB+B.head)*12;for(let i=k;i<k+12;i+=4){const a=D[i],b=D[i+1],c=D[i+2];D[i+3]+=(1-f)*(b*1.47+a*.01);D[i]=a*f;D[i+1]=b*f;D[i+2]=c*f}}
     const g=this.org.value,i=P.n++*16,D=P.b.array;D[i]=p.x-g.x;D[i+1]=p.y;D[i+2]=p.z-g.z;D[i+3]=L.scale;D[i+4]=Cs(p.h);D[i+5]=S(p.h);D[i+6]=r;D[i+7]=L.seed;D[i+8]=L.a[0];D[i+9]=L.a[1];D[i+10]=L.a[2];D[i+11]=L.skin;D[i+12]=L.b[0];D[i+13]=L.b[1];D[i+14]=L.b[2];D[i+15]=L.face;
     if(this.fleet&&p.shadow!==0)this.fleet.shadow(p.x,p.gy??p.y,p.z,.34,.30,p.h,.42);return r}
   /** world position of a palm: side 0 left, 1 right */
   palm(r,p,side,out){const b=side?6:4,k=(r*NB+b)*12,D=this.data,q=side?.215:-.215,f=p.look.scale,v=i=>(D[k+i]*.03+D[k+i+1]*.83+D[k+i+2]*q+D[k+i+3])*f,x=v(0),y=v(4),z=v(8),c=Cs(p.h),s=S(p.h);out.set(p.x+x*c-z*s,p.y+y,p.z+x*s+z*c);return out}
+  /** a place in front of the chest, where something hangs from the neck */
+  chest(r,p,out){const k=(r*NB+B.chest)*12,D=this.data,f=p.look.scale,v=i=>(D[k+i]*.155+D[k+i+1]*1.08+D[k+i+3])*f,x=v(0),y=v(4),z=v(8),c=Cs(p.h),s=S(p.h);out.set(p.x+x*c-z*s,p.y+y,p.z+x*s+z*c);return out}
   /** world position and direction of the right hand of the row returned by add */
   hand(r,p,out){const k=r*NB*12+13*12,D=this.data,x=(D[k]*.02+D[k+1]*.80+D[k+2]*.215+D[k+3])*p.look.scale,y=(D[k+4]*.02+D[k+5]*.80+D[k+6]*.215+D[k+7])*p.look.scale,z=(D[k+8]*.02+D[k+9]*.80+D[k+10]*.215+D[k+11])*p.look.scale,c=Cs(p.h),s=S(p.h);out.set(p.x+x*c-z*s,p.y+y,p.z+x*s+z*c);return out}
   end(){for(const k in this.P){const p=this.P[k];p.g.instanceCount=p.n;p.q.visible=p.n>0;if(p.n){p.b.clearUpdateRanges();p.b.addUpdateRange(0,p.n*16);p.b.needsUpdate=true}}this.tex.needsUpdate=true}
