@@ -8,7 +8,7 @@ import{buildDetail}from'./detail.js';
 import{Post}from'./post.js';
 import{Ground,deckMaterial}from'./ground.js';
 import{buildFacades,facadeMaterial,facadeGeometry}from'./facade.js';
-import{Plants}from'./plants.js';
+import{Plants,Scrub}from'./plants.js';
 import{Props}from'./props.js';
 import{Scenery}from'./scenery.js';
 import{skyMesh,waterMesh,Shadows,Probe,setTime}from'./sky.js';
@@ -32,7 +32,7 @@ export class World{
     const dem=new THREE.DataTexture(this.T.v,this.T.w,this.T.rows,THREE.RedFormat,THREE.FloatType);dem.minFilter=dem.magFilter=THREE.NearestFilter;dem.needsUpdate=true;C.uNoise.value=noiseTexture();C.uDet.value=buildDetail(this.R,Q.det||512,Q.aniso);this.probe=new Probe(this.R,this.post.on?Q.env||0:0);
     this.ground=new Ground(this.R,sat,{tex:Q.tex,aniso:Q.aniso,dem,demR:new THREE.Vector3(this.T.x0,this.T.z0,1/this.T.step)});this.scene.add(this.ground.mesh);step(.45);await tick();
     this.fx=buildFacades(Q.fac,Q.aniso,Q.hi);this.wall=facadeMaterial(this.fx);this.deck=deckMaterial();step(.7);await tick();
-    this.sky=skyMesh();this.water=waterMesh(this.ground);this.scene.add(this.sky,this.water);this.shadows=new Shadows(this.R,Q);this.plants=new Plants(this.scene,Q);this.props=new Props(this.R,this.scene,Q);
+    this.sky=skyMesh();this.water=waterMesh(this.ground);this.scene.add(this.sky,this.water);this.shadows=new Shadows(this.R,Q);this.plants=new Plants(this.scene,Q);this.scrub=new Scrub(this.scene,this.plants,Q);this.bare=[];this.props=new Props(this.R,this.scene,Q);
     this.setHour(this.hour);await wi;step(.8);
     const S=await this.call('skyline',{min:Q.tall});this.skyl=new Map();for(const s of S){const m=this.wallMesh(s.g,s.i,s.j,10);this.skyl.set(s.i+','+s.j,m)}step(.88);const lm=await this.call('landmarks');this.landmarks=lm.list;this.lmSolid=lm.solid;this.scenery=new Scenery(this,lm.list);step(.94)}
   setHour(h){this.hour=(h+24)%24;const e=setTime(this.hour,this.haze);this.elev=e.elev;this.sky.setHour(this.hour)}
@@ -60,13 +60,13 @@ export class World{
   got(c,t,o){
     if(t==='paint'){c.paint=o;this.ground.addCell(c.i,c.j,o);if(c.near&&c.near!==1)this.ground.addAO(c.i,c.j,c.near.ao)}
     else if(t==='base'){const b={o};b.far=o.far&&this.wallMesh(o.far,c.i,c.j,9,2);b.st=o.st&&this.wallMesh(o.st,c.i,c.j,7,3);b.deck=o.deck&&this.deckMesh(o.deck,c.i,c.j);c.base=b;this.showLod(c);this.shadows.dirty=true;this.propsDirty=true;for(const f of this.listeners)f('base',c)}
-    else{const n={ao:o.ao,cars:o.cars,m:[],o};for(let k=0;k<4;k++)if(o['b'+k])n.m.push(this.wallMesh(o['b'+k],c.i,c.j,5,3));c.near=n;this.ground.addAO(c.i,c.j,o.ao);this.showLod(c);this.shadows.dirty=true;for(const f of this.listeners)f('near',c)}
+    else{const n={ao:o.ao,cars:o.cars,m:[],o};for(let k=0;k<4;k++)if(o['b'+k])n.m.push(this.wallMesh(o['b'+k],c.i,c.j,5,3));c.near=n;this.scrubDirty=true;this.ground.addAO(c.i,c.j,o.ao);this.showLod(c);this.shadows.dirty=true;for(const f of this.listeners)f('near',c)}
   }
   showLod(c){const n=c.near&&c.near!==1,b=c.base&&c.base!==1;if(b&&c.base.far){c.base.far.visible=!n}const s=this.skyl&&this.skyl.get(c.k);if(s)s.visible=!(n||b)}
   dropNear(c){for(const f of this.listeners)f('drop',c);for(const m of c.near.m)this.drop(m);c.near=null;this.ground.dropAO(c.i,c.j);this.showLod(c);this.shadows.dirty=true}
   dropBase(c){this.drop(c.base.far);this.drop(c.base.st);this.drop(c.base.deck);c.base=null;this.showLod(c);this.propsDirty=true}
   /** everything that has to be ready before the street can be drawn */
-  prep(cam,focus,vel){const c=cam.position,e=cam.matrixWorld.elements,l=Math.hypot(e[8],e[10])||1,dx=-e[8]/l,dz=-e[10]/l;C.uCam.value.copy(c);this.ground.update(c.x,c.z,vel?vel.vx||0:0,vel?vel.vz||0:0,this.snap>0,dx,dz);this.plants.update(this,c.x,c.z,C.uTime.value);this.props.update(this,c.x,c.z);this.propsDirty=false;this.scenery.update(cam,C.uTime.value);this.shadows.render(this.scene,focus.x,focus.y,focus.z,c.x,c.z,dx,dz,this.snap>0)}
+  prep(cam,focus,vel){const c=cam.position,e=cam.matrixWorld.elements,l=Math.hypot(e[8],e[10])||1,dx=-e[8]/l,dz=-e[10]/l;C.uCam.value.copy(c);this.ground.update(c.x,c.z,vel?vel.vx||0:0,vel?vel.vz||0:0,this.snap>0,dx,dz);this.plants.update(this,c.x,c.z,C.uTime.value);if(this.phys)this.scrub.update(this,c.x,c.z);this.props.update(this,c.x,c.z);this.propsDirty=false;this.scenery.update(cam,C.uTime.value);this.shadows.render(this.scene,focus.x,focus.y,focus.z,c.x,c.z,dx,dz,this.snap>0)}
   render(cam,focus,vel,dt=1/60){const D=this.deep;this.prep(cam,focus,vel);const u=D&&D.frame(cam);if(!u)this.probe.update(this.scene,focus.x,focus.y+1.6,focus.z,this.snap>0?6:1);if(this.snap>0)this.snap--;this.post.render(this.scene,cam,dt);if(u)D.shown()}
 }
 export async function loadData(Q,step=()=>{}){

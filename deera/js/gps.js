@@ -9,5 +9,5 @@ export class Gps{
     const fly=p.car&&(p.car.t.sea||p.car.t.air);if(fly){this.R=null;this.left=d;this.turn=null;return}
     let o=null;if(this.R){o=onRoute(this.R,p.x,p.z,this.i);if(o.d>45&&this.cool<=0)o=null}
     if(!o){if(this.cool>0){this.left=d;return}this.cool=d>8000?4:2;this.R=route(this.g.phys,p.x,p.z,t.x,t.z,{free:!p.car});this.i=0;if(!this.R){this.left=d;return}o=onRoute(this.R,p.x,p.z,0)}
-    this.i=o.i;this.o=o;this.left=o.left+Math.hypot(this.R.x-t.x,this.R.z-t.z);this.turn=nextTurn(this.R,o)}
+    const e=this.R.pts[this.R.pts.length-1];this.i=o.i;this.o=o;this.left=o.left+Math.hypot(e[0]-t.x,e[1]-t.z)+(o.d>12?o.d:0);if(d<70||(o.d>30&&d<this.left*.75))this.left=d;this.turn=nextTurn(this.R,o)}
 }

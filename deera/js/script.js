@@ -72,12 +72,12 @@ export class Scene{
     for(const[who,text,q={}]of L){const w=typeof who==='string'?null:who;if(q.do)q.do(this);if(q.cam)g_cut(this.g,q.cam);else if(w)this.shot(w,q.to||W.find(v=>v!==w)||p,q);await this.say(who,text,q)}if(!o.stay)await this.cine(false)}
   async cine(on){const g=this.g;if(on===this.cin)return;this.cin=on;g.cut=on;g.input.on=!on&&!g.paused;g.ui.cine(on);if(on){g.player.vx=g.player.vz=0}else{g.cam.cut(null);g.cam.snap(g.player.car?g.player.car.yaw:g.player.h)}this.ok()}
   /** the camera looks at a from beside b */
-  shot(a,b,o={}){const P=this.g.phys,ha=(a.st==='seat'||a.act&&a.act.anim)&&/floor|sip/.test(a.anim)?.95:a.anim==='sit'||a.anim==='sip'?1.18:1.5*(a.look?.scale||1),ay=a.y+(a.car?1.25:ha),dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz)||1,ux=dx/d,uz=dz/d;if(a===b||d>9){const h=a.h+(o.side||.5);return this.cam({x:a.x+Math.cos(h)*2.3,y:ay+.12,z:a.z+Math.sin(h)*2.3,tx:a.x,ty:ay-.05,tz:a.z,fov:o.fov||38,move:[.03,0,.03]})}
+  shot(a,b,o={}){const P=this.g.phys,ha=/floor|julus|dua/.test(a.anim)?.92:a.anim==='sit'||a.anim==='sip'?1.18:1.5*(a.look?.scale||1),ay=a.y+(a.car?1.25:ha),dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz)||1,ux=dx/d,uz=dz/d;if(a===b||d>9){const h=a.h+(o.side||.5);return this.cam({x:a.x+Math.cos(h)*2.3,y:ay+.12,z:a.z+Math.sin(h)*2.3,tx:a.x,ty:ay-.05,tz:a.z,fov:o.fov||38,move:[.03,0,.03]})}
     const L=clamp(d+.45,1.5,2.7),A=this.p===a?-1:1;let best=null;for(const s of[A,-A])for(const l of[L,L*.75,1.25])for(const w of[.62,.95,.35]){const x=a.x+ux*l-uz*s*w,z=a.z+uz*l+ux*s*w;let f=P.ray(a.x,ay,a.z,x,ay+.1,z);if(!a.car&&!a.room&&f>.3)f=Math.min(f,carRay(this.g,a.x,ay,a.z,x,ay+.1,z));for(const o of this.P)if(o!==a&&o!==b&&!o.hide&&f>.3){const ex=x-a.x,ez=z-a.z,m=ex*ex+ez*ez||1,t=((o.x-a.x)*ex+(o.z-a.z)*ez)/m;if(t>.1&&t<1.15&&Math.hypot(a.x+ex*t-o.x,a.z+ez*t-o.z)<.34)f*=.55}if(b!==a&&Math.hypot(x-b.x,z-b.z)<.42)f*=.6;if(!best||f>best.f+.02)best={f,x,z};if(f>=.999)break}this.cam({x:best.x,y:ay+.10,z:best.z,tx:a.x-uz*A*.10,ty:ay-.06,tz:a.z+ux*A*.10,fov:o.fov||40,move:[-uz*.02,0,ux*.02]})}
   cam(s){g_cut(this.g,s)}
   async fade(k,s=.45){await this.g.ui.fade(k,s);this.ok()}
   /** dark, change something, light again */
-  async dark(f,o={}){const g=this.g,c=g.cut;g.cut=true;g.input.on=false;await g.ui.fade(1,o.a||.45);this.ok();await f();if(!o.stay){g.cut=c;g.input.on=!c&&!g.paused}await g.ui.fade(0,o.b||.6);this.ok()}
+  async dark(f,o={}){const g=this.g,c=g.cut;g.cut=true;g.input.on=false;await g.ui.fade(1,o.a||.45);this.ok();g.ui.e.over.querySelectorAll('.card').forEach(x=>x.remove());await f();if(!o.stay){g.cut=c;g.input.on=!c&&!g.paused}await g.ui.fade(0,o.b||.6);this.ok()}
   async choice(title,items,o={}){this.ok();const i=await this.g.ui.menu({title,sub:o.sub||'',lock:1,items:items.map(q=>typeof q==='string'?{t:q,i:'chat'}:q)});this.ok();return i}
   goal(t,s){this.g.ui.goal(t,s)}
   hint(t,s){this.g.ui.hint(t,s)}

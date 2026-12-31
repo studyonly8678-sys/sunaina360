@@ -45,6 +45,8 @@ export class Phys{
     this.bins(x0,z0,x1,z1,(c,b)=>{const S=c.S;for(let q=c.seg.s[b];q<c.seg.s[b+1];q++){const k=c.seg.it[q]*6,px=S[k]+c.ox-ax,pz=S[k+1]+c.oz-az,ex=S[k+2]-S[k],ez=S[k+3]-S[k+1],D=dx*ez-dz*ex;if(Math.abs(D)<1e-9)continue;const t=(px*ez-pz*ex)/D,u=(px*dz-pz*dx)/D;if(t<0||t>=best||u<0||u>1)continue;const y=ya+(yb-ya)*t;if(y>S[k+4]&&y<S[k+5])best=t}});return best}
   /** edges close to a point, remembered per 32 m tile */
   roads(x,z){const i=Math.floor(x/32),j=Math.floor(z/32),k=i*8192+j;let l=this.tiles.get(k);if(l)return l;l=[];const cx=i*32+16,cz=j*32+16;for(const e of this.G.near(cx,cz,40)){project(this.G,e,cx,cz,pr);if(pr.d<24+this.G.hw[e]+2)l.push(e)}if(this.tiles.size>6000)this.tiles.clear();this.tiles.set(k,l);return l}
+  /** is a carriageway closer than m metres beside its edge */
+  nearRoad(x,z,m){for(const e of this.roads(x,z)){project(this.G,e,x,z,pr);if(pr.d<this.G.hw[e]+m)return true}return false}
   onTrack(x,z){const l=this.trk.get(Math.floor(x/64)+','+Math.floor(z/64));if(!l)return 0;let b=1e9;for(const[ax,az,bx,bz]of l){const dx=bx-ax,dz=bz-az,t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz||1)));b=Math.min(b,Math.hypot(ax+dx*t-x,az+dz*t-z))}return b<8.2?1:b<14?2:0}
   /** height of what is under (x,z) for something whose feet are at y */
   ground(x,z,y,o=g0){if(this.room)return this.room.ground(x,z,y,o);const G=this.G;let h=this.T.h(x,z),kind=-1,edge=-1,u=0;o.hump=0;

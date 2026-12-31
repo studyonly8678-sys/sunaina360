@@ -87,6 +87,8 @@ export const ANIM={
   haul(o,t,q){const s=S(t*3.4+q*6),a=.5+.5*s,b=.5-.5*s;set(o,0,-.26+.05*s);set(o,1,-.10,0,.12*s);set(o,2,-.18);set(o,3,.72+.62*a,-.16,-.1);set(o,5,.72+.62*b,.16,.1);set(o,4,.35+1.15*b);set(o,6,.35+1.15*a);set(o,7,.42,.05);set(o,8,-.32);set(o,10,-.12,-.05);set(o,11,-.18)},
   /** the singer: one hand behind the ear, the other keeps the beat */
   sing(o,t,q){ANIM.idle(o,t,q);const b=Math.abs(S(t*2.05));set(o,1,.05+.03*S(t*1.02));set(o,2,.16+.05*S(t*.8),.05,S(t*.5+q)*.25);set(o,5,1.05,-.62,.30);set(o,6,2.32);set(o,3,.55+.25*b,.10);set(o,4,1.05+.30*b)},
+  /** both hands against something heavy, the feet dig in */
+  push(o,t,q){const s=S(t*2.7+q*6);set(o,0,-.50+.03*s);set(o,1,-.10);set(o,2,.30,.10*S(t*.7));set(o,3,1.52,-.12,-.05);set(o,5,1.52,.12,.05);set(o,4,.34+.10*s);set(o,6,.34+.10*s);set(o,7,.86+.20*s,.04);set(o,8,-.70-.16*s);set(o,10,-.26-.18*s,-.04);set(o,11,-.24+.10*s)},
   offer(o,t,q){ANIM.idle(o,t,q);set(o,5,1.05,-.02);set(o,6,.55);set(o,1,-.12);set(o,2,-.05)},
   // ---- prayer: standing, raised hands, bowing, on the ground, kneeling
   qiyam(o,t,q){set(o,1,.01+S(t*1.3+q*9)*.008);set(o,2,-.30);set(o,3,.42,-.02,-.30);set(o,5,.46,.02,.30);set(o,4,1.62,.35,-.55);set(o,6,1.52,-.35,.55);set(o,7,.02);set(o,10,-.02);set(o,8,-.03);set(o,11,-.02)},

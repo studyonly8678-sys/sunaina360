@@ -17,7 +17,7 @@ import{lampMesh}from'./props.js';
 const H=1/120,fr={x:0,y:0,z:0};
 export class Game{
   constructor(R,Q,input){this.R=R;this.THREE=THREE;this.Q=Q;this.input=input;this.world=new World(R,Q);this.cam=new Camera();this.time=0;this.acc=0;this.pace=1;this.crowdK=1;this.night=0;this.paused=true;this.fx0=this.fz0=0;this.hourT=0;this.speedOfTime=1;this.zone=null;this.hush=false;this.mods=[];this.S={money:35,rep:0,day:1,hour:6,done:[],flags:{},stat:{km:0,crash:0,salam:0,help:0,rides:0},cars:[],pearls:[],seen:[]}}
-  async load(data,step){const W=this.world;await W.init(data,step);this.phys=new Phys(W);this.phys.onFell=(x,y,z,h,two,car)=>{this.fx.topple(lampMesh(two),x,y,z,car.speed>1?Math.atan2(car.vz,car.vx):h);this.fx.sparks(x,y+.8,z,18,car.vx,car.vz);this.sfx('crash',.8,0,x,z);if(car===this.player.car)this.offence&&this.offence('lamp')};
+  async load(data,step){const W=this.world;await W.init(data,step);this.phys=W.phys=new Phys(W);this.phys.onFell=(x,y,z,h,two,car)=>{this.fx.topple(lampMesh(two),x,y,z,car.speed>1?Math.atan2(car.vz,car.vx):h);this.fx.sparks(x,y+.8,z,18,car.vx,car.vz);this.sfx('crash',.8,0,x,z);if(car===this.player.car)this.offence&&this.offence('lamp')};
     this.fleet=new Fleet(W.scene,this.Q.hi?{hi:30,mid:120}:{hi:0,mid:46});this.crowd=new Crowd(W.scene,this.Q.peds+30,this.fleet,{hi:this.Q.hi?12:4,hiR:this.Q.hi?15:7,face:this.Q.hi?512:256});this.fx=new FX(W.scene);this.player=new Player(this,0,0,0);this.traffic=new Traffic(this);this.peds=new Peds(this);this.rot=new THREE.Mesh(this.fleet.rotor,lampMesh(false).material);this.rot.visible=false;this.rot.layers.enable(1);W.scene.add(this.rot)}
   add(m){this.mods.push(m);return m}
   /** k: share of the screen's resolution the world is drawn at */

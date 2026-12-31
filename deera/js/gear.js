@@ -95,3 +95,15 @@ export const flag=(kind=0,w=.92,h=.62)=>k=>{k.mt('wood').col('#b99a6a').cyl(0,-.
   else for(let i=0;i<8;i++)cell(i/8,(i+1)/8,0,1,kind)};
 /** advertising board on the ground, w wide */
 export const hoard=(i,w=5,h=.9)=>k=>{k.mt('paint').col('#d9dbdf').box(-w/2-.05,0,-.05,w/2+.05,h+.06,.05,{b:.015});sheetQ(k,-w/2,.05,w/2,h,.056,i,-.056)};
+
+// ------------------------------------------------------------------ the desert
+/** low heap of sand, w along x and d along z */
+export const mound=(w=1.2,d=.8,h=.22,c='#c9ae7c')=>k=>{k.mt([1,0,0,0,2]).col(c).ball(0,-.02,0,w/2,h,d/2,{n:18,m:9});k.ball(w*.28,-.02,d*.2,w*.26,h*.6,d*.30,{n:12,m:7});k.ball(-w*.26,-.02,-d*.16,w*.28,h*.68,d*.28,{n:12,m:7})};
+/** two ruts that a car dug, l long and g apart */
+export const ruts=(l=3,g=1.44,c='#a98f62')=>k=>{k.mt([1,0,0,0,2]).col(c);for(const s of[-1,1]){k.quad([s*g/2-.13,.012,l/2],[s*g/2+.13,.012,l/2],[s*g/2+.13,.012,-l/2],[s*g/2-.13,.012,-l/2],{n:[0,1,0],sub:.5});for(const e of[-1,1])k.at(s*g/2+e*.19,0,0,0,()=>k.ball(0,-.02,0,.10,.085,l/2,{n:10,m:6}))}};
+export const spade=k=>{k.mt('wood').col('#9a7348').cyl(0,.26,0,.98,.017,.016,{n:8});k.tube([[-.07,1.25,0],[.07,1.25,0]],.016,{n:7});k.mt('steel').col('#8d9296').quad([-.11,.02,.02],[.11,.02,.02],[.10,.30,0],[-.10,.30,0],{n:[0,0,1],sub:.2});k.quad([.11,.02,.02],[-.11,.02,.02],[-.10,.30,0],[.10,.30,0],{n:[0,0,-1],sub:.2})};
+/** torch in a hand, the light goes out along +y */
+export const torch=k=>{k.mt('plastic').col('#1b1d20').cyl(0,-.10,0,.17,.017,.019,{n:10});k.cyl(0,.07,0,.05,.02,.033,{n:12});k.mt([.1,0,.95,0,255]).col('#fff4d6').disc(0,.122,0,.030,{n:14})};
+/** somebody sells fire wood beside the road: stacks, sacks and a painted board */
+export const woodstall=k=>{for(const[x,z,r]of[[-1.7,-.9,.1],[-.35,-1.1,-.05],[1.0,-.95,.06],[-1.0,.35,1.62]])k.at(x,0,z,r,()=>logs(k));k.at(-.35,.40,-1.1,.02,()=>logs(k));for(let i=0;i<3;i++)k.at(1.75+i*.10,0,.05+i*.48,i*.6,()=>F.sack(k,0,0,.19,.42,'#b99b68'));k.at(2.2,0,-1.2,.3,()=>crate(.7,.4,.5)(k));
+  for(const s of[-1,1])k.mt('wood').col('#7a5430').tube([[s*1.25,0,-1.75],[s*1.25,2.5,-1.75]],.038,{n:8});k.mt('wood').col('#8a5f36').box(-1.45,1.72,-1.79,1.45,2.46,-1.73,{b:.008});k.mt([.7,0,.02,0,255]).col('#ffffff').quad([-1.40,1.76,-1.722],[1.40,1.76,-1.722],[1.40,2.42,-1.722],[-1.40,2.42,-1.722],{p:signo(48),n:[0,0,1],sub:9});k.at(1.9,0,-1.0,0,()=>lantern(1.5)(k))};
