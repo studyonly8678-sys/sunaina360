@@ -32,7 +32,7 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .turn{position:absolute;left:0;bottom:calc(100% + .5rem);display:flex;align-items:center;gap:.5rem;background:#0f181ce0;border-radius:.6rem;padding:.35rem .7rem .3rem;font-size:.95rem;white-space:nowrap}
 .turn .i{color:var(--gold);width:1.4em;height:1.4em}
 .tr{position:absolute;top:calc(1rem + var(--sat));right:calc(1.3rem + var(--sar));display:grid;justify-items:start;gap:.1rem;text-align:start}
-.tr .cash{font-family:Lalezar;font-weight:400;font-size:2.3rem;line-height:1.12;color:#a8e6a1;display:flex;gap:.4rem;align-items:baseline;transition:color .3s}
+.tr .cash{font-weight:900;font-size:2.1rem;line-height:1.2;color:#a8e6a1;display:flex;gap:.4rem;align-items:baseline;transition:color .3s}
 .tr .cash small{font-family:Tajawal;font-weight:700;font-size:.95rem;color:#dfeeda}
 .tr .cash.minus{color:#ff8a7a}
 .tr .clock{font-size:1.05rem;display:flex;gap:.7rem;align-items:center;font-variant-numeric:tabular-nums}
@@ -45,7 +45,7 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .stars .s{fill:#fff;color:#fff;filter:drop-shadow(0 0 .3rem #000a)}
 .stars.hid .s{animation:blink .7s infinite}
 @keyframes blink{50%{opacity:.22}}
-.delta{position:absolute;top:2.3rem;left:0;transform:translateX(-108%);font-family:Lalezar;font-weight:400;font-size:1.5rem;white-space:nowrap;animation:delta 2.4s both}
+.delta{position:absolute;top:2.3rem;left:0;transform:translateX(-108%);font-weight:900;font-size:1.35rem;white-space:nowrap;animation:delta 2.4s both}
 @keyframes delta{0%{opacity:0;margin-top:.8rem}12%,75%{opacity:1;margin-top:0}100%{opacity:0;margin-top:-.4rem}}
 .tl{position:absolute;top:calc(1rem + var(--sat));left:calc(1.2rem + var(--sal));width:min(21rem,44vw);display:grid;gap:.5rem;justify-items:stretch}
 .hint{background:#0e171bea;border-radius:.7rem;padding:.75rem 1rem .7rem;font-weight:500;font-size:1.05rem;line-height:1.65;animation:in .3s;border-inline-start:.28rem solid var(--gold)}
@@ -61,7 +61,7 @@ kbd{display:inline-block;min-width:1.7em;text-align:center;font:700 .86em Tajawa
 .fadein{animation:fi .6s}.gone{opacity:0;transition:opacity .9s}
 @keyframes fi{from{opacity:0;transform:translateX(1rem)}}
 .speed{display:flex;align-items:baseline;gap:.4rem;direction:ltr}
-.speed b{font-family:Lalezar;font-weight:400;font-size:3rem;line-height:1;font-variant-numeric:tabular-nums}
+.speed b{font-weight:900;font-size:2.8rem;line-height:1;font-variant-numeric:tabular-nums}
 .speed small{font-size:.9rem;opacity:.9}
 .speed i{display:block;width:4.6rem;height:.36rem;background:#0a1013a8;border-radius:.2rem;overflow:hidden;align-self:center}
 .speed i b{display:block;height:100%;background:var(--ok);transform-origin:left}
@@ -69,7 +69,7 @@ kbd{display:inline-block;min-width:1.7em;text-align:center;font:700 .86em Tajawa
 .goal small{display:block;font-size:.92rem;color:var(--gold)}
 .goal .bar{height:.36rem;background:#ffffff26;border-radius:.3rem;margin:.2rem auto .1rem;width:11rem;overflow:hidden}
 .goal .bar b{display:block;height:100%;background:var(--gold);width:0}
-.goal .time{font-family:Lalezar;font-weight:400;font-size:1.7rem;line-height:1.15;direction:ltr;font-variant-numeric:tabular-nums}
+.goal .time{font-weight:900;font-size:1.55rem;line-height:1.2;direction:ltr;font-variant-numeric:tabular-nums}
 .goal .time.low{color:#ff7a68}
 .act{position:absolute;left:50%;bottom:calc(8.6rem + var(--sab));transform:translateX(-50%);display:flex;gap:1.4rem;font-size:1.12rem}
 .act span{background:#0e171bcc;padding:.42rem .9rem .32rem .7rem;border-radius:.6rem;display:flex;gap:.45rem;align-items:center}
@@ -99,12 +99,12 @@ kbd{display:inline-block;min-width:1.7em;text-align:center;font:700 .86em Tajawa
 .fade{position:absolute;inset:0;background:#070b0d;opacity:0}
 .banner{position:absolute;left:0;right:0;top:27%;display:grid;justify-items:center;text-align:center;animation:ban .5s cubic-bezier(.2,1.3,.4,1)}
 @keyframes ban{from{opacity:0;transform:scale(1.25)}}
-.banner .t{font-family:Lalezar;font-weight:400;font-size:clamp(3rem,9vmin,6rem);line-height:1.15;padding:.1em .9em .02em 1.2em;color:var(--pearl);background:var(--red);clip-path:var(--teeth)}
+.banner .t{font-family:Lalezar,Tajawal;font-weight:400;font-size:clamp(3rem,9vmin,6rem);line-height:1.15;padding:.1em .9em .02em 1.2em;color:var(--pearl);background:var(--red);clip-path:var(--teeth)}
 .banner.gold .t{background:linear-gradient(100deg,#b8791c,#f0b84a);color:#2a1705}
 .banner.dark .t{background:#1b2529}
 .banner .s{font-size:1.35rem;margin-top:.7rem;background:#0e171bd9;padding:.4rem 1.4rem .3rem;border-radius:.6rem;line-height:1.6}
 .card{position:absolute;right:calc(1.5rem + var(--sar));top:34%;width:min(24rem,60vw);background:var(--pearl);color:#1d2826;border-radius:.4rem 1rem 1rem .4rem;padding:1.1rem 1.4rem 1rem 2.1rem;box-shadow:0 1rem 2.4rem #0008;animation:fi .5s;clip-path:var(--teeth)}
-.card h3{font-family:Lalezar;font-weight:400;font-size:1.75rem;line-height:1.25;color:var(--maroon)}
+.card h3{font-family:Lalezar,Tajawal;font-weight:400;font-size:1.75rem;line-height:1.25;color:var(--maroon)}
 .card p{font-weight:500;font-size:1.05rem;line-height:1.7}
 
 /* ---------- touch controls ---------- */
@@ -143,13 +143,13 @@ kbd{display:inline-block;min-width:1.7em;text-align:center;font:700 .86em Tajawa
 @keyframes fd{from{opacity:0}}
 .panel{width:min(34rem,100%);max-height:100%;display:flex;flex-direction:column;background:var(--ink);border-radius:1.1rem;overflow:hidden;box-shadow:0 1.6rem 4rem #000a}
 .panel>header{background:var(--red);padding:1rem 1.6rem .7rem 3rem;clip-path:var(--teeth)}
-.panel h2{font-family:Lalezar;font-weight:400;font-size:2.1rem;line-height:1.2}
+.panel h2{font-family:Lalezar,Tajawal;font-weight:400;font-size:2.1rem;line-height:1.2}
 .panel header p{font-weight:500;font-size:1rem;line-height:1.6}
 .panel .body{overflow:auto;padding:.8rem;display:grid;gap:.5rem;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .row{display:flex;align-items:center;gap:.9rem;width:100%;text-align:start;background:var(--ink2);border-radius:.7rem;padding:.75rem 1rem .65rem;font-size:1.15rem;line-height:1.45;border:.13rem solid transparent}
 .row small{display:block;font-weight:500;font-size:.92rem;color:#c3cfcb}
 .row .i{color:var(--gold)}
-.row .p{margin-inline-start:auto;font-family:Lalezar;font-weight:400;font-size:1.3rem;color:#a8e6a1;white-space:nowrap}
+.row .p{margin-inline-start:auto;font-weight:900;font-size:1.15rem;color:#a8e6a1;white-space:nowrap}
 .row:hover,.row.sel,.row:focus-visible{border-color:var(--gold);outline:0;background:#22323a}
 .row[disabled]{opacity:.45}
 .row.note{background:none;font-weight:500;font-size:1.02rem;line-height:1.8;color:#e4e0d3;cursor:default;display:block}
@@ -198,7 +198,7 @@ kbd{display:inline-block;min-width:1.7em;text-align:center;font:700 .86em Tajawa
 .fm .res button:hover,.fm .res button:focus{background:#24343c;outline:0}
 .fm .res small{font-weight:500;color:#c3cfcb}
 .fm .info{position:absolute;bottom:calc(1.1rem + var(--sab));right:calc(1.1rem + var(--sar));max-width:min(25rem,90vw);background:#0e171bee;border-radius:1rem;padding:.9rem 1.2rem .8rem;line-height:1.7;font-weight:500}
-.fm .info b{display:block;font-family:Lalezar;font-weight:400;font-size:1.5rem;line-height:1.3;color:var(--gold)}
+.fm .info b{display:block;font-family:Lalezar,Tajawal;font-weight:400;font-size:1.5rem;line-height:1.3;color:var(--gold)}
 .fm .info button{margin-top:.5rem;background:var(--gold);color:#20160a;border-radius:.6rem;padding:.5rem 1.2rem .35rem;font-weight:900;font-size:1.05rem}
 .fm .zoom{position:absolute;left:calc(1rem + var(--sal));bottom:calc(1.4rem + var(--sab));display:grid;gap:.5rem}
 .fm .leg{position:absolute;left:calc(1rem + var(--sal));bottom:calc(8rem + var(--sab));font-size:.85rem;opacity:.85}
@@ -207,7 +207,7 @@ kbd{display:inline-block;min-width:1.7em;text-align:center;font:700 .86em Tajawa
 #boot{position:fixed;inset:0;background:linear-gradient(#173a4b,#c76b4a 62%,#f3b663 70%);display:grid;grid-template-rows:1fr auto;transition:opacity .8s;z-index:5}
 #boot svg.sky{position:absolute;inset:auto 0 0;width:100%;height:62%;display:block}
 #boot .name{position:relative;align-self:center;text-align:center;padding:1rem}
-#boot h1,.title h1{font-family:Lalezar;font-weight:400;font-size:clamp(4rem,17vmin,10rem);line-height:1.05;color:var(--pearl);text-shadow:0 .05em 0 #7b1021,0 .12em .4em #0007}
+#boot h1,.title h1{font-family:Lalezar,Tajawal;font-weight:400;font-size:clamp(4rem,17vmin,10rem);line-height:1.05;color:var(--pearl);text-shadow:0 .05em 0 #7b1021,0 .12em .4em #0007}
 #boot .name p,.title .tag{font-size:clamp(1.05rem,3.1vmin,1.7rem);line-height:1.6;color:#fff3dc;text-shadow:0 1px 6px #0009}
 #boot .load{position:relative;padding:0 1.6rem calc(1.6rem + var(--sab));text-align:center;font-size:1.05rem}
 #boot .line{position:relative;height:.36rem;background:#ffffff3a;border-radius:.3rem;margin:3.2rem auto .8rem;max-width:44rem}
@@ -217,8 +217,14 @@ kbd{display:inline-block;min-width:1.7em;text-align:center;font:700 .86em Tajawa
 #boot .err{background:#0e171bee;border-radius:.8rem;padding:1rem 1.4rem;display:inline-block;line-height:1.8;max-width:36rem}
 .title{position:absolute;inset:0;pointer-events:auto;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:calc(1.6rem + var(--sat)) calc(clamp(1.4rem,6vw,6rem) + var(--sar)) calc(1.4rem + var(--sab)) calc(1.4rem + var(--sal));background:linear-gradient(270deg,#0a1317d9,#0a131766 42%,#0a131700 70%);gap:.55rem;animation:fd .8s}
 .title nav{display:grid;gap:.5rem;margin-top:1.1rem;width:min(21rem,82vw)}
-.title nav button{font-family:Lalezar;font-size:1.6rem;line-height:1.2;text-align:start;padding:.55rem 1.3rem .35rem 2.2rem;background:#0e171bcf;color:var(--pearl);clip-path:var(--teeth);transition:background .15s,translate .15s}
+.title nav button{font-family:Lalezar,Tajawal;font-size:1.6rem;line-height:1.2;text-align:start;padding:.55rem 1.3rem .35rem 2.2rem;background:#0e171bcf;color:var(--pearl);clip-path:var(--teeth);transition:background .15s,translate .15s}
 .title nav button:hover,.title nav button:focus-visible,.title nav button.sel{background:var(--red);translate:-.5rem 0;outline:0}
 .title .foot{margin-top:auto;font-weight:500;font-size:.88rem;line-height:1.7;color:#e9e2d2;max-width:34rem}
 @media (max-height:470px){.title h1{font-size:4.2rem}.title nav{grid-template-columns:1fr 1fr;width:min(34rem,90vw);margin-top:.4rem}.title nav button{font-size:1.3rem}.title .foot{display:none}.banner{top:20%}.panel h2{font-size:1.6rem}.ph .apps{grid-template-columns:repeat(3,1fr);gap:.7rem .4rem}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+
+/* ---------- photos, title state ---------- */
+.shot{position:absolute;left:50%;top:18%;width:min(26rem,70vw);margin-left:calc(min(26rem,70vw)/-2);background:#fffdf6;color:#1d2826;padding:.7rem .7rem .5rem;box-shadow:0 1rem 3rem #000a;rotate:-2.5deg;animation:pop .25s;transition:opacity .5s,translate .5s;text-align:center;font-family:Aref;font-size:1.3rem}
+.shot img{display:block;width:100%;margin-bottom:.4rem}
+.shot.out{opacity:0;translate:0 2rem}
+.cine0 .hud,.cine0 .touch,.cine0 .bubbles{visibility:hidden}

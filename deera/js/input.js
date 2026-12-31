@@ -11,14 +11,16 @@ export class Input{
     canvas.addEventListener('contextmenu',e=>e.preventDefault());
     canvas.addEventListener('pointerdown',e=>{if(!this.on||this.blocked())return;if(e.pointerType==='touch'||e.pointerType==='pen'){this.kind='touch';this.touch=true;e.preventDefault();const r=canvas.getBoundingClientRect();try{canvas.setPointerCapture(e.pointerId)}catch{}
           if(e.clientX-r.left<r.width*.42&&!this.stick)this.stick={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0};else if(!this.eye)this.eye={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),m:0}}
-      else{this.kind='keys';if(!this.lock&&canvas.requestPointerLock){try{const p=canvas.requestPointerLock();p&&p.catch&&p.catch(()=>{})}catch{}this.drag={x:e.clientX,y:e.clientY}}if(e.button===0&&(this.lock||this.mode==='foot'))this.now.add('hit');if(e.button===2)this.held.add('aim')}});
+      else{this.kind='keys';const was=this.lock;if(!was){this.grab();this.drag={x:e.clientX,y:e.clientY,m:0}}if(e.button===0&&was)this.now.add('hit');if(e.button===2)this.held.add('aim')}});
     addEventListener('pointermove',e=>{if(this.stick&&e.pointerId===this.stick.id){const s=this.stick,R=58;let dx=e.clientX-s.x,dy=e.clientY-s.y;const l=Math.hypot(dx,dy);if(l>R*1.5){s.x+=dx*(1-R*1.5/l);s.y+=dy*(1-R*1.5/l);dx=e.clientX-s.x;dy=e.clientY-s.y}s.dx=clamp(dx/R,-1,1);s.dy=clamp(dy/R,-1,1)}
       else if(this.eye&&e.pointerId===this.eye.id){const s=this.eye,dx=e.clientX-s.x,dy=e.clientY-s.y;this.lx+=dx*.0062;this.ly+=dy*.0050;s.m+=Math.abs(dx)+Math.abs(dy);s.x=e.clientX;s.y=e.clientY}
-      else if(e.pointerType==='mouse'){if(this.lock){this.lx+=e.movementX*.0024;this.ly+=e.movementY*.0021}else if(this.drag&&e.buttons){this.lx+=(e.clientX-this.drag.x)*.0052;this.ly+=(e.clientY-this.drag.y)*.0045;this.drag={x:e.clientX,y:e.clientY}}}});
-    const up=e=>{if(this.stick&&e.pointerId===this.stick.id)this.stick=null;if(this.eye&&e.pointerId===this.eye.id)this.eye=null;if(e.pointerType==='mouse'){this.drag=null;if(e.button===2)this.held.delete('aim')}};addEventListener('pointerup',up);addEventListener('pointercancel',up);
+      else if(e.pointerType==='mouse'){if(this.lock){this.lx+=e.movementX*.0024;this.ly+=e.movementY*.0021}else if(this.drag&&e.buttons){const a=e.clientX-this.drag.x,b=e.clientY-this.drag.y;this.lx+=a*.0052;this.ly+=b*.0045;this.drag={x:e.clientX,y:e.clientY,m:this.drag.m+Math.abs(a)+Math.abs(b)}}}});
+    const up=e=>{if(this.stick&&e.pointerId===this.stick.id)this.stick=null;if(this.eye&&e.pointerId===this.eye.id)this.eye=null;if(e.pointerType==='mouse'){if(this.nolock&&this.drag&&this.drag.m<5&&e.button===0&&this.on&&!this.blocked())this.now.add('hit');this.drag=null;if(e.button===2)this.held.delete('aim')}};addEventListener('pointerup',up);addEventListener('pointercancel',up);
     canvas.addEventListener('wheel',e=>{this.zoom+=Math.sign(e.deltaY);e.preventDefault()},{passive:false});
-    document.addEventListener('pointerlockchange',()=>{const was=this.lock;this.lock=document.pointerLockElement===canvas;if(was&&!this.lock&&this.on&&this.onUnlock)this.onUnlock()});
+    document.addEventListener('pointerlockchange',()=>{const was=this.lock;this.lock=document.pointerLockElement===canvas;if(this.lock)this.ever=true;if(was&&!this.lock&&this.on&&this.onUnlock)this.onUnlock()});
     addEventListener('gamepadconnected',()=>{this.kind='pad'})}
+  /** ask for the mouse; where the page may not have it, dragging turns the camera instead */
+  grab(){if(this.lock||this.nolock||!this.c.requestPointerLock)return;try{const p=this.c.requestPointerLock();p&&p.catch&&p.catch(e=>{if(e&&e.name!=='NotAllowedError'||!this.ever&&(this.miss=(this.miss||0)+1)>2)this.nolock=true})}catch{this.nolock=true}}
   release(){if(this.lock)try{document.exitPointerLock()}catch{}}
   /** on-screen buttons */
   press(a){this.kind='touch';this.vb.add(a);this.now.add(a)}

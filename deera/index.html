@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>ولد الديرة — لعبة عالم مفتوح في البحرين</title>
+<meta name="claude:search" content="«ولد الديرة» لعبة عالم مفتوح ثلاثية الأبعاد على خريطة البحرين الحقيقية بمقاس ١:١. تمشي وتسوق في شوارع المنامة والمحرق والصخير، تدخل المحلات والمجمعات والمطاعم والجيم، تصيد سمك، تشتغل وتشتري سيارة، تصلّي في المسجد وتزور المأتم، وتعيش قصة جاسم ولؤلؤة «الدانة». تشتغل على الجوال والكمبيوتر.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b1216">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="view" tabindex="0" aria-label="عالم اللعبة"></canvas>
+<div id="ui"></div>
+<div id="boot">
+ <svg class="sky" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <defs><linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e58f56"/><stop offset=".16" stop-color="#8d5560"/><stop offset="1" stop-color="#12303d"/></linearGradient><radialGradient id="sun"><stop offset="0" stop-color="#fff3cf"/><stop offset=".32" stop-color="#ffdf9a"/><stop offset="1" stop-color="#ffcf8000"/></radialGradient></defs>
+  <circle cx="770" cy="214" r="190" fill="url(#sun)"/><circle cx="770" cy="214" r="46" fill="#fff1c9"/>
+  <g fill="#7f4a52" opacity=".75"><path d="M0 236V206h40v-22h34v18h30v-40h22v40h38v-26h46v34h60v-18h30v-52h26v52h34v18h70v-12h30v-70h18v70h40v26h90v-14h34v-34h26v34h40v-58h22v58h46v22h70v-16h40v-28h36v28h50v-46h24v46h44v20h60v-10h40v26z"/></g>
+  <g fill="#472c3b"><path d="M300 238V96c0-14 26-52 40-66 2 40 6 150 8 208zM372 238c2-58 6-168 8-208 14 14 40 52 40 66v142zM346 88h28v7h-28zM346 128h28v7h-28zM346 168h28v7h-28z"/><path d="M462 238V120l26-22 26 22v118zM536 238V150h52v88zM206 238v-74h70v74zM120 238v-52h66v52zM612 238v-60h40v60z"/>
+   <path d="M880 238v-44h22c0-30 24-48 44-54v-14h4v14c20 6 44 24 44 54h22v44zM1040 238V120l8-10v-14h4v14l8 10v118zM846 238V120l8-10v-14h4v14l8 10v118z"/><path d="M1090 238v-86h12v-16h44v16h12v86zM1106 144v24M1114 144v24M1124 144v24M1134 144v24" stroke="#7f4a52" stroke-width="4"/></g>
+  <rect y="236" width="1200" height="184" fill="url(#sea)"/>
+  <g stroke="#ffd99a" stroke-linecap="round" stroke-width="3" opacity=".7"><path d="M724 252h92M738 266h64M700 284h40M764 284h56M742 304h72M716 328h30M786 328h30M750 356h48"/></g>
+  <g fill="#1c1a22"><path d="M70 420c10-60 14-120 6-176 8-2 12 0 14 4 8 60 4 120-4 172zM80 244c-30-24-62-22-82 4 26-8 50-8 74 2-28 0-46 16-52 40 18-20 36-30 60-32-12 20-12 40 0 60 2-24 8-42 20-56 14 14 22 32 24 56 12-22 8-42-8-60 24 0 44 10 60 30-4-24-22-40-50-42 24-12 48-10 74-2-22-28-56-28-84-2 0-24 14-40 36-46-26-8-46 4-52 30-4-24-20-38-46-36 22 10 32 28 26 54z"/></g>
+ </svg>
+ <div class="name"><h1>ولد الديرة</h1><p>البحرين كلها بين يدينك: امش، سوق، اشتغل، وعيش يومك</p></div>
+ <div class="load"><div class="line"><b></b><svg viewBox="0 0 92 68" aria-hidden="true"><path d="M8 50c10 12 62 14 78-6l-6-2H20z" fill="#3b2230"/><path d="M34 42V8" stroke="#3b2230" stroke-width="2.4"/><path d="M36 6C58 16 68 28 72 40H37z" fill="#fff6e2"/><path d="M62 42V20" stroke="#3b2230" stroke-width="2"/><path d="M32 12C20 22 14 32 12 40h20z" fill="#f4e3c1"/></svg></div><div class="tip">نجهّز الشوارع والبحر…</div></div>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
