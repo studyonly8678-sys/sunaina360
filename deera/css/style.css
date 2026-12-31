@@ -80,7 +80,7 @@ kbd{display:inline-block;min-width:1.7em;text-align:center;font:700 .86em Tajawa
 .held u{display:block;height:.5rem;background:#0a1013b8;border-radius:.3rem;overflow:hidden;margin-top:.2rem}
 .held b{display:block;height:100%;background:#ff5a4d;transform-origin:right}
 .hurtv{position:absolute;inset:0;box-shadow:inset 0 0 9rem 1.5rem #b0121288;opacity:0;transition:opacity .5s}
-.uw{position:absolute;inset:0;background:linear-gradient(#0c6f7a55,#063a4aa8);opacity:0;transition:opacity .3s}
+.uw{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,transparent 45%,#02202c99 100%);opacity:0;transition:opacity .3s}
 .aim{position:absolute;left:50%;top:50%;width:.5rem;height:.5rem;margin:-.25rem;border-radius:50%;background:#fff;box-shadow:0 0 0 .1rem #0008}
 
 /* ---------- speech bubbles ---------- */

@@ -1,8 +1,9 @@
 // Close-up surfaces, computed on the graphics card at start: asphalt, pavers, sand, grass, concrete, gravel, plaster, cloth, wood, marble.
 // Each layer of the array stores the slope of the surface (rg), how light it is (b, half = neutral) and its height (a).
 import*as THREE from'../vendor/three.module.min.js';
+import{causticTile}from'./deep.js';
 export const DET={asphalt:0,paver:1,sand:2,grass:3,concrete:4,gravel:5,plaster:6,cloth:7,wood:8,marble:9,carpet:10,leather:11};
-const FS=`precision highp float;in vec2 q;out vec4 oC;uniform int uL;uniform float uN;
+const FS=`precision highp float;in vec2 q;out vec4 oC;uniform int uL;uniform float uN;uniform sampler2D uSrc;
 float h1(vec2 p){vec3 a=fract(vec3(p.xyx)*.1031);a+=dot(a,a.yzx+33.33);return fract((a.x+a.y)*a.z);}
 vec2 h2(vec2 p){vec3 a=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));a+=dot(a,a.yzx+33.33);return fract((a.xx+a.yz)*a.zy);}
 float G(vec2 i,vec2 f,vec2 o,float n){float a=h1(mod(i+o,n)+n*1.7)*6.2832;return dot(vec2(cos(a),sin(a)),f-o);}
@@ -22,13 +23,14 @@ vec2 S(vec2 p){p=fract(p);
  if(uL==8){float g=fb(vec2(p.x,p.y*.12+.0),1.,1);float x=p.x*9.;float r=gn(vec2(p.x*24.,p.y*3.),24.)*.9+gn(vec2(p.x*96.,p.y*6.),96.)*.6;float k=sin((p.x*14.+gn(p*vec2(6.,2.),6.)*1.6)*6.2832);float pore=smoothstep(.22,.4,gn(vec2(p.x*160.,p.y*8.),160.));return vec2(r*.5+k*.10-pore*.5,.50+k*.05+r*.14-pore*.10+g*0.);}
  if(uL==9){vec2 w=vec2(fb(p,3.,6),fb(p+.37,3.,6));float v=abs(gn(p*2.+w*2.2,2.)),v2=abs(gn(p*4.+w.yx*2.8,4.));float a=smoothstep(.09,.0,v)*.55+smoothstep(.05,.0,v2)*.35;return vec2(.5,.60+fb(p,2.,6)*.16-a*.22);}
  if(uL==10){vec4 v=vr(p*110.,110.);float r=h1(v.zw);float n=fb(p,6.,5);return vec2(smoothstep(.6,.05,v.x)*(.4+.6*r)+n*.3,.42+.12*r*smoothstep(.6,.1,v.x)+n*.16);}
+ if(uL==12)return vec2(.5,texture(uSrc,p).r);
  vec4 v=vr(p*38.,38.);float n=fb(p,10.,4);return vec2(smoothstep(.0,.22,v.y-v.x)*.7+n*.4,.46+.05*smoothstep(.0,.2,v.y-v.x)+n*.10);}
 uniform float uK;
 void main(){float e=1./uN;vec2 c=S(q);float hx=S(q+vec2(e,0.)).x-S(q-vec2(e,0.)).x,hy=S(q+vec2(0.,e)).x-S(q-vec2(0.,e)).x;vec2 n=-vec2(hx,hy)*uK;n/=sqrt(1.+dot(n,n));oC=vec4(n*.5+.5,clamp(c.y,0.,1.),clamp(c.x*.5+.25,0.,1.));}`;
 // how steep one step of height is at 1024 texels
-const STEEP=[1.5,1.6,1.1,1.3,1.1,1.6,1.0,1.2,.8,.0,1.3,1.1];
+const STEEP=[1.5,1.6,1.1,1.3,1.1,1.6,1.0,1.2,.8,.0,1.3,1.1,0];
 export function buildDetail(R,size=1024,aniso=4){
   const n=STEEP.length,rt=new THREE.WebGLArrayRenderTarget(size,size,n,{depthBuffer:false}),t=rt.texture; // the class ignores texture options
   t.format=THREE.RGBAFormat;t.type=THREE.UnsignedByteType;t.colorSpace=THREE.NoColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.anisotropy=aniso;t.generateMipmaps=true;
-  const m=new THREE.ShaderMaterial({glslVersion:THREE.GLSL3,vertexShader:'out vec2 q;void main(){q=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:FS,uniforms:{uL:{value:0},uN:{value:size},uK:{value:1}},depthTest:false,depthWrite:false,blending:THREE.NoBlending}),g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array([-1,-1,0,3,-1,0,-1,3,0]),3));const q=new THREE.Mesh(g,m);q.frustumCulled=false;const s=new THREE.Scene();s.add(q);const c=new THREE.Camera();
-  const ac=R.autoClear;R.autoClear=false;for(let l=0;l<n;l++){m.uniforms.uL.value=l;m.uniforms.uK.value=STEEP[l]*size/1024*1.0;R.setRenderTarget(rt,l);R.render(s,c)}R.setRenderTarget(null);R.autoClear=ac;m.dispose();g.dispose();return rt.texture}
+  const m=new THREE.ShaderMaterial({glslVersion:THREE.GLSL3,vertexShader:'out vec2 q;void main(){q=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:FS,uniforms:{uL:{value:0},uN:{value:size},uK:{value:1},uSrc:{value:causticTile(256)}},depthTest:false,depthWrite:false,blending:THREE.NoBlending}),g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array([-1,-1,0,3,-1,0,-1,3,0]),3));const q=new THREE.Mesh(g,m);q.frustumCulled=false;const s=new THREE.Scene();s.add(q);const c=new THREE.Camera();
+  const ac=R.autoClear;R.autoClear=false;for(let l=0;l<n;l++){m.uniforms.uL.value=l;m.uniforms.uK.value=STEEP[l]*size/1024*1.0;R.setRenderTarget(rt,l);R.render(s,c)}R.setRenderTarget(null);R.autoClear=ac;m.uniforms.uSrc.value.dispose();m.dispose();g.dispose();return rt.texture}

@@ -51,10 +51,13 @@ export class Phys{
     const L=this.roads(x,z);for(const e of L){const cl=G.cls[e],hw=G.hw[e];if(G.hot[e]<0){if(kind>=6||cl>8&&cl!==9)continue;project(G,e,x,z,pr);if(pr.d<hw+.4){kind=G.flags[e]&2?0:cl===9?1:6;edge=e;u=pr.u;if(cl===5||cl===6){for(const q of humps(G,e)){const w=Math.abs(pr.s-q);if(w<1.9){const b=.5+.5*Math.cos(w/1.9*3.1416);o.hump=.10*b}}}}}
       else{project(G,e,x,z,pr);if(pr.d>hw+.75)continue;const d=this.T.h(pr.x,pr.z)+pr.h+.03;if(pr.h<=.05){if(kind<6){kind=6;edge=e;u=pr.u}continue}if(d<=y+1.1&&(d>h||kind<6)){h=Math.max(h,d);kind=7;edge=e;u=pr.u}}}
     const c=this.at(x,z);o.wet=0;
-    if(kind<7){const d=c?this.shore(c,x,z):this.sea(x,z);if(d>0){const bed=c&&c.surf&&c.surf[Math.floor((z-c.oz)/4)*128+Math.floor((x-c.ox)/4)]===6?d<5?h+(.42-h)*d/5:d<12?.42-.82*(d-5)/7:d<24?-.4-.1*(d-12):-1.6-.06*(d-24):d<.5?h:d<1.6?h+.12-(h+.87)*(d-.5)/1.1:d<3.6?-.75-.375*(d-1.6):-1.5-.13*(d-3.6);h=Math.max(-9,bed);kind=3;edge=-1;if(h<0)o.wet=-h}}
+    if(kind<7){const d=c?this.shore(c,x,z):this.sea(x,z);if(d>0){h=this.floor(c,x,z,d,h);kind=3;edge=-1;if(h<0)o.wet=-h}}
     if(y>h+1.5)this.bins(x,z,x,z,(c,b)=>{const lx=x-c.ox,lz=z-c.oz;for(let q=c.roof.s[b];q<c.roof.s[b+1];q++){const B=c.B[c.roof.it[q]];if(B[3]>y+.7||B[3]<=h)continue;const p=B[4];let inn=false;for(let a=B[6]-1,k=B[5];k<B[6];a=k++){const zi=p[k*2+1],zj=p[a*2+1];if((zi>lz)!==(zj>lz)&&lx<(p[a*2]-p[k*2])*(lz-zi)/(zj-zi)+p[k*2])inn=!inn}if(inn){h=B[3];kind=8;edge=-1;o.wet=0}}});
     if(kind<0){const t=this.onTrack(x,z);if(t)kind=t===1?9:0;else if(((x-DUNE.x)/DUNE.rx)**2+((z-DUNE.z)/DUNE.rz)**2<1)kind=3;else{kind=c&&c.surf?c.surf[Math.floor((z-c.oz)/4)*128+Math.floor((x-c.ox)/4)]:3;if(kind===6)kind=3}}
     o.h=h+o.hump;o.kind=kind;o.e=edge;o.u=u;return o}
+  /** height of the bottom d metres out at sea */
+  floor(c,x,z,d,h){const b=c&&c.surf&&c.surf[Math.floor((z-c.oz)/4)*128+Math.floor((x-c.ox)/4)]===6?d<5?h+(.42-h)*d/5:d<12?.42-.82*(d-5)/7:d<24?-.4-.1*(d-12):-1.6-.06*(d-24):d<.5?h:d<1.6?h+.12-(h+.87)*(d-.5)/1.1:d<3.6?-.75-.375*(d-1.6):-1.5-.13*(d-3.6);return Math.max(-9,b)}
+  bed(x,z){if(this.room)return 0;const c=this.at(x,z),h=this.T.h(x,z),d=c?this.shore(c,x,z):this.sea(x,z);return d>0?this.floor(c,x,z,d,h):h}
   /** metres out to sea at this point (0 or less on land) */
   shore(c,x,z){return!c.shore?(c.land?-60:60):(128-c.shore[Math.floor((z-c.oz)/2)*256+Math.floor((x-c.ox)/2)])/4}
   sea(x,z){if(this.room)return-60;const c=this.at(x,z);return c?this.shore(c,x,z):this.W.cellText.has(Math.floor(x/CELL)+','+Math.floor(z/CELL))?-1:60}

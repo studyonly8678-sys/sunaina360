@@ -67,7 +67,7 @@ export class World{
   dropBase(c){this.drop(c.base.far);this.drop(c.base.st);this.drop(c.base.deck);c.base=null;this.showLod(c);this.propsDirty=true}
   /** everything that has to be ready before the street can be drawn */
   prep(cam,focus,vel){const c=cam.position,e=cam.matrixWorld.elements,l=Math.hypot(e[8],e[10])||1,dx=-e[8]/l,dz=-e[10]/l;C.uCam.value.copy(c);this.ground.update(c.x,c.z,vel?vel.vx||0:0,vel?vel.vz||0:0,this.snap>0,dx,dz);this.plants.update(this,c.x,c.z,C.uTime.value);this.props.update(this,c.x,c.z);this.propsDirty=false;this.scenery.update(cam,C.uTime.value);this.shadows.render(this.scene,focus.x,focus.y,focus.z,c.x,c.z,dx,dz,this.snap>0)}
-  render(cam,focus,vel,dt=1/60){this.prep(cam,focus,vel);this.probe.update(this.scene,focus.x,focus.y+1.6,focus.z,this.snap>0?6:1);if(this.snap>0)this.snap--;this.post.render(this.scene,cam,dt)}
+  render(cam,focus,vel,dt=1/60){const D=this.deep;this.prep(cam,focus,vel);const u=D&&D.frame(cam);if(!u)this.probe.update(this.scene,focus.x,focus.y+1.6,focus.z,this.snap>0?6:1);if(this.snap>0)this.snap--;this.post.render(this.scene,cam,dt);if(u)D.shown()}
 }
 export async function loadData(Q,step=()=>{}){
   const base=new URL('../data/',import.meta.url),list=[['roads','roads.json',2.07],['cells','cells.json',3.78],['world','world.json',.11],['satN',Q.fac>256?'sat_n.webp':'sat_n_s.webp',Q.fac>256?1.1:.43],['satA',Q.fac>256?'sat_all.webp':'sat_all_s.webp',Q.fac>256?.68:.25],['land','land.png',.04]],tot=list.reduce((a,b)=>a+b[2],0);let done=0;const o={images:{}};

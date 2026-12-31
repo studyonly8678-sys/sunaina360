@@ -57,6 +57,6 @@ export function extend(g,{LS,SAVE,SET}){
   // ------------------------------------------------------------------ where am I
   g.add({t:0,z:'',r:'',update(dt){if((this.t-=dt)>0)return;this.t=.5;const p=g.player,S=g.S;if(p.room){g.hush=!!p.room.hush;return}const Z=g.zone=zoneAt(p.x,p.z);if(Z.n!==this.z){this.z=Z.n;g.ui.zoneName(Z.n)}const G=g.world.G,e=p.car?p.car.edge:p.edge,n=e>=0&&G.name[e]>=0?G.names[G.name[e]]:'';if(n&&n!==this.r){this.r=n;if(p.car)g.ui.roadName(n)}
       for(const s of SIGHTS)if(!S.seen.includes(s[0])&&Math.hypot(s[2]-p.x,s[3]-p.z)<(['causeway','hawar','dukhan'].includes(s[0])?220:95)&&!g.cut){S.seen.push(s[0]);g.ui.card(s[1],s[4]);g.rep(2);g.sfx('gps',.7);g.save();for(const m of g.mods)m.sight&&m.sight(s[0]);break}
-      for(const r of S.cars){const d=g.dist(r.x,r.z),c=g.traffic.cars.find(q=>q.rec===r);if(!c&&d<260)g.bring(r,r.x,r.z,r.yaw);else if(c&&d>420&&c!==p.car){g.syncCars();g.traffic.remove(c)}}if((this.q=(this.q||0)+1)%8===0)g.syncCars()},
+      for(const r of S.cars){const c=g.traffic.cars.find(q=>q.rec===r),d=c?g.dist(c.x,c.z):g.dist(r.x,r.z);if(!c&&d<260)g.bring(r,r.x,r.z,r.yaw);else if(c&&d>420&&c!==p.car&&!(g.story&&g.story.s&&g.story.s.C.includes(c))){g.syncCars();g.traffic.remove(c)}}if((this.q=(this.q||0)+1)%8===0)g.syncCars()},
     blips(){return g.S.cars.filter(r=>g.player.car?.rec!==r).map(r=>({x:r.x,z:r.z,i:'car',c:'#37506b',t:r.nick,r:8}))}});
 }

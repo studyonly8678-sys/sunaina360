@@ -9,17 +9,21 @@ export const common={
   uHdr:U(0),uEnv:U(null),uEnvK:U(0),uDet:U(null),uRoom:U(0),uRA:U(new THREE.Color(.3,.3,.3)),uRL:U(Array.from({length:6},()=>new THREE.Vector4(0,-999,0,1))),uRC:U(Array.from({length:6},()=>new THREE.Color(0,0,0))),
   uLamp:U(null),uLampR:U(new THREE.Vector4(0,0,512,0)),
   uHL:U([new THREE.Vector4(),new THREE.Vector4()]),uHLd:U([new THREE.Vector4(),new THREE.Vector4()]),
-  uNoise:U(null),uDepth:U(0),uRes:U(new THREE.Vector2(1,1)),
+  uNoise:U(null),uDepth:U(0),uRes:U(new THREE.Vector2(1,1)),uSea:U(new THREE.Vector4(0,1,0,0)),
 };
 export const LIGHT=`
 uniform vec3 uSunDir,uSun,uZen,uHor,uGnd,uGlow,uCam;uniform vec2 uFog;uniform float uNight,uTime,uExp,uShOn;
 uniform mat4 uSM0,uSM1,uSM2;uniform highp sampler2DShadow uSh0,uSh1,uSh2;uniform vec3 uShR;uniform sampler2D uLamp;uniform vec4 uLampR;uniform vec4 uHL[2],uHLd[2];uniform sampler2D uNoise;uniform float uDepth;
-uniform vec2 uRes;uniform float uHdr,uEnvK,uRoom;uniform samplerCube uEnv;uniform highp sampler2DArray uDet;uniform vec3 uRA,uRC[6];uniform vec4 uRL[6];
+uniform vec4 uSea;uniform vec2 uRes;uniform float uHdr,uEnvK,uRoom;uniform samplerCube uEnv;uniform highp sampler2DArray uDet;uniform vec3 uRA,uRC[6];uniform vec4 uRL[6];
 float hash1(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
 float hash3(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
 vec3 skyBase(vec3 d){float h=max(d.y,0.);float k=pow(1.-h,4.2);vec3 c=mix(uZen,uHor,k);float s=max(dot(d,uSunDir),0.);
  c+=uGlow*(pow(s,6.)*.32*k+pow(s,64.)*.35);return c;}
-vec3 fogTo(vec3 c,vec3 wp){if(uRoom>.5)return c;vec3 v=wp-uCam;float d=length(v);vec3 r=v/max(d,1e-3);
+/** colour of endless water in direction r, and what is left of a colour on its way through the water */
+vec3 veil(vec3 r){float u=clamp(r.y*.5+.5,0.,1.);vec3 L=uSun*max(uSunDir.y,0.)*.42+mix(uHor,uZen,.4)*.55+vec3(.004,.010,.014);return L*(mix(vec3(.004,.075,.115),vec3(.050,.36,.42),u*u)+vec3(.10,.26,.24)*pow(max(dot(r,uSunDir),0.),5.));}
+vec3 seaTo(vec3 c,vec3 wp){vec3 v=wp-uCam;float d=length(v);vec3 k=vec3(.26,.070,.058);return c*exp(-k*(d+max(-wp.y,0.)*.7))+veil(v/max(d,1e-3))*(1.-exp(-(k*.5+.042)*d));}
+float caus(vec3 wp){vec2 p=wp.xz-uSunDir.xz/max(uSunDir.y,.35)*wp.y*.7;float l=clamp(log2(length(wp-uCam)*.55+.01),0.,6.),a=textureLod(uDet,vec3(p*.155+uTime*vec2(.019,.011),12.),l).b,b=textureLod(uDet,vec3(p*.119-uTime*vec2(.014,.021)+.37,12.),l).b;float m=min(a,b)*4.;return .42+m*m*.95;}
+vec3 fogTo(vec3 c,vec3 wp){if(uRoom>.5)return c;if(uSea.x>.5)return seaTo(c,wp);vec3 v=wp-uCam;float d=length(v);vec3 r=v/max(d,1e-3);
  float hf=uFog.y,a=uFog.x*exp(-max(uCam.y,0.)*hf);float y=v.y*hf;float o=a*d*(abs(y)>1e-3?(1.-exp(-y))/y:1.);
  float f=1.-exp(-o);vec3 q=normalize(vec3(r.x,max(r.y,0.)*.6+.012,r.z));return mix(c,skyBase(q),f);}
 const vec2 PD[8]=vec2[8](vec2(-.33,-.94),vec2(.94,-.21),vec2(-.89,.27),vec2(.36,.72),vec2(-.12,-.31),vec2(.35,-.62),vec2(-.42,.80),vec2(.48,.10));
@@ -40,7 +44,7 @@ vec3 lampLight(vec3 wp,vec3 n){if(uNight<.02)return vec3(0.);vec2 q=(wp.xz+n.xz*
  return L*uNight;}
 vec3 ambient(vec3 n){float h=n.y*.5+.5;vec3 a=mix(uGnd,mix(uHor,uZen,.45),h);return a+uGlow*max(dot(n.xz,uSunDir.xz),0.)*.09;}
 vec3 roomLight(vec3 wp,vec3 n){vec3 L=uRA*(.80+.20*n.y);for(int i=0;i<6;i++){vec3 v=uRL[i].xyz-wp;float d=dot(v,v);if(uRL[i].y<-900.)continue;L+=uRC[i]*max(dot(n,v)/sqrt(d+.01)*.78+.22,0.)/(1.+d*uRL[i].w);}return L;}
-vec3 lit(vec3 alb,vec3 wp,vec3 n,float ao,float sh){if(uRoom>.5)return alb*roomLight(wp,n)*(.35+.65*ao);float nl=max(dot(n,uSunDir),0.);return alb*(uSun*nl*sh+ambient(n)*ao+lampLight(wp,n));}
+vec3 lit(vec3 alb,vec3 wp,vec3 n,float ao,float sh){if(uRoom>.5)return alb*roomLight(wp,n)*(.35+.65*ao);float nl=max(dot(n,uSunDir),0.);if(uSea.x>.5&&wp.y<0.)sh*=caus(wp);return alb*(uSun*nl*sh+ambient(n)*ao+lampLight(wp,n));}
 /** what a mirror would see in direction r */
 vec3 envAt(vec3 r,float rough){if(uEnvK>.5)return textureLod(uEnv,r,rough*5.5).rgb/max(uExp,.01);if(uRoom>.5)return uRA*(1.+r.y*.7);vec3 s=skyBase(normalize(vec3(r.x,abs(r.y)+.03,r.z)));return r.y<0.?mix(s*.5,uGnd*.8,min(1.,-r.y*4.)):s;}
 /** light that bounces off the surface itself: sun highlight, lamps and mirror image */

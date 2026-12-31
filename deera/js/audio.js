@@ -30,6 +30,7 @@ const FX={
   camel:()=>norm(lp(buf(1.3,(a,n)=>{let p=0;for(let i=0;i<n;i++){const t=i/SR;p+=(78+14*Math.sin(t*9)+R()*20)/SR;a[i]=((p%1)*2-1+(R()-.5)*.5)*Math.sin(Math.min(1,t/1.3)*Math.PI)}}),620),.7),
   /** the joy cry of the women at a wedding */
   yabab:()=>{const L=1.25+R()*.55,f=900+R()*260,a=buf(L,(b,n)=>{let p=0;for(let i=0;i<n;i++){const t=i/SR,w=Math.sin(PI2*(12.2+t*.8)*t);p+=f*(1+.06*w+.05*Math.min(1,t*4)-.10*Math.max(0,t-L+.3))/SR;b[i]=(((p%1)*2-1)*.7+Math.sin(PI2*p)*.5+(R()-.5)*.06)*(.5+.5*Math.max(-1,Math.min(1,w*2.2)))*Math.min(1,t*12)*Math.min(1,(L-t)*7)}}),b=bp(a.slice(),2950,2.4);return norm(mix(bp(a,1280,1.1),b,.55),.62)},
+  heart:()=>norm(mix(tone(.62,t=>58-t*16,.07),tone(.4,t=>50-t*14,.06),.75,.2),.9),
   meow:()=>norm(bp(buf(.6,(a,n)=>{let p=0;for(let i=0;i<n;i++){const t=i/SR;p+=(520+260*Math.sin(t*5.2)-t*160)/SR;a[i]=((p%1)*2-1)*Math.sin(t/.6*Math.PI)}}),1300,1.4),.5)
 };
 /** a mumbled phrase: buzzing source through two moving formants */
@@ -80,7 +81,7 @@ export class Audio{
   constructor(set){this.set=set;this.b={};this.ready=false;this.sk=0;this.quiet=0;this.lv={}}
   /** must be called from a click */
   start(){if(this.c){this.c.resume&&this.c.resume();return}const X=window.AudioContext||window.webkitAudioContext;if(!X)return;let c;try{c=this.c=new X({latencyHint:'interactive'})}catch{return}
-    const m=this.m=c.createGain(),k=c.createDynamicsCompressor();k.threshold.value=-14;k.ratio.value=5;m.connect(k);k.connect(c.destination);const bus=()=>{const g=c.createGain();g.connect(m);return g};this.fx=bus();this.amb=c.createGain();this.amb.connect(this.fx);this.mus=bus();
+    const m=this.m=c.createGain(),k=c.createDynamicsCompressor();k.threshold.value=-14;k.ratio.value=5;const lo=this.lo=c.createBiquadFilter();lo.type='lowpass';lo.frequency.value=20000;m.connect(lo);lo.connect(k);k.connect(c.destination);const bus=()=>{const g=c.createGain();g.connect(m);return g};this.fx=bus();this.amb=c.createGain();this.amb.connect(this.fx);this.mus=bus();
     const ir=c.createBuffer(2,Math.floor(1.5*c.sampleRate),c.sampleRate);for(let q=0;q<2;q++){const a=ir.getChannelData(q);let y=0;for(let i=0;i<a.length;i++){const t=i/c.sampleRate;y+=((R()*2-1)-y)*.45;a[i]=y*Math.exp(-t*3.6)}}this.rev=c.createConvolver();this.rev.buffer=ir;const rg=c.createGain();rg.gain.value=.8;this.rev.connect(rg);rg.connect(this.mus);
     this.radio=new Radio(this);this.radio2=null;this.nz=this.make(buf(2.5,(a,n)=>{for(let i=0;i<n;i++)a[i]=R()*2-1}));this.loops={};this.volumes();this.ready=true;c.resume&&c.resume()}
   make(a){const b=this.c.createBuffer(1,a.length,SR);b.copyToChannel(a,0);return b}
@@ -97,6 +98,8 @@ export class Audio{
   tune(k){if(!this.ready)return;this.station=k;this.radio.tune(k)}
   /** background score of a mission: 0 none, 1 suspense, 2 chase */
   score(k){if(!this.ready||this.sc===k)return;this.sc=k;if(!k){if(this.radio2){this.radio2.stop();this.radio2=null}return}if(!this.radio2)this.radio2=new Radio(this);const r=this.radio2;r.A=this;r.k=k===2?4:2;const on=this.onSong;this.onSong=null;r.tune(k===2?4:2);this.onSong=on;if(r.g){r.g.gain.cancelScheduledValues(0);r.g.gain.value=0;r.g.gain.linearRampToValueAtTime(k===2?.62:.45,this.c.currentTime+1.5)}}
+  /** k 0..1: ears under water */
+  under(k){if(!this.lo||Math.abs(k-(this.uk||0))<.02)return;this.uk=k;this.lo.frequency.setTargetAtTime(20000*Math.pow(.026,k),this.c.currentTime,.05)}
   jingle(good){if(!this.ready)return;const r=this.radio,D=r.drums(),c=this.c,g=c.createGain();g.gain.value=1.1;g.connect(this.mus);const sv=[r.dry,r.root,r.mq];r.dry=g;r.root=146.8;r.mq=MAQ[good?'rast':'saba'];const t=c.currentTime+.05;if(good){[0,2,4,7,9,11,14].forEach((d,i)=>{r.hit(r.str('oud',r.hz(d,0)),t+i*.105,.7);r.hit(r.str('qanun',r.hz(d,1)),t+i*.105+.02,.35)});for(const[k,b,v]of[[0,'tabl',1],[.315,'tek',.6],[.42,'tek',.6],[.63,'tabl',.9],[.84,'tabl',1]])r.hit(D[b],t+k,v);for(const k of[.63,.735,.84])for(let q=0;q<3;q++)r.hit(D.clap[q],t+k+q*.01,.5,(q-1)*.6)}else{[4,3,2,1,0].forEach((d,i)=>r.hit(r.str('oud',r.hz(d,-1)),t+i*.26,.7));r.hit(D.tabl,t+1.05,.9)}[r.dry,r.root,r.mq]=sv}
   update(dt,g){if(!this.ready)return;const p=g.player,c=p.car,x=g.fx0,z=g.fz0,T=this.c.currentTime;
     if(c&&this.loops.eng){const l=this.loops.eng,e=this.ek,rp=clamp(c.rpm,0,1.1),big=e===4,dead=c.hp<=0;const base=[1,.95,1.15,1.2,.8,1.1][e],top=[4.6,3.9,6.2,4.4,2.6,4.2][e];l.s.playbackRate.setTargetAtTime(base+(top-base)*rp,T,.05);l.f.frequency.setTargetAtTime(500+rp*2600+(c.thr||0)*1900,T,.06);this.lev(l,dead?0:(.10+.13*rp+.14*(c.thr||0))*(big?1.3:1)*(this.radio.on?.72:1),.06)}
