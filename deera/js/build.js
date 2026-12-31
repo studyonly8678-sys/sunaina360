@@ -4,11 +4,15 @@ import{L,SIZE,TV}from'./layers.js';
 import{Buf,rng,hash,area,rev,wall,flat,rect,prism,box,cyl,lathe,dome,inset,inside,frame}from'./geom.js';
 import{prepRoads,paintFlags,along,project,humps}from'./roads.js';
 import earcut from'../vendor/earcut.js';
+import{REPLACED}from'./landmarks.js';
 
-let G,T,TXT,green=()=>0;const cache=new Map();
-export function setup(o){G=o.G;T=o.T;TXT=o.cells;prepRoads(G,TXT);if(o.green)green=o.green}
-export function cell(i,j){const k=i+','+j;let c=cache.get(k);if(c===undefined){const s=TXT.get(k);c=s?decodeCell(s):null;if(c)for(const b of c.bld){if(area(b.p)<0)b.p=rev(b.p)}
+let G,T,TXT,TRK=[],TS=[],green=()=>0;const cache=new Map();
+export function setup(o){G=o.G;T=o.T;TXT=o.cells;prepRoads(G,TXT);if(o.green)green=o.green;TRK=(o.track||[]).flat();TS=[0];for(let k=0;k<TRK.length;k+=2){const m=(k+2)%TRK.length;TS.push(TS[k/2]+Math.hypot(TRK[m]-TRK[k],TRK[m+1]-TRK[k+1]))}}
+const trackDist=(x,z)=>{let d=1e9;for(let k=0;k<TRK.length;k+=2){const m=(k+2)%TRK.length,ax=TRK[k],az=TRK[k+1],dx=TRK[m]-ax,dz=TRK[m+1]-az,t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz||1)));d=Math.min(d,Math.hypot(ax+dx*t-x,az+dz*t-z))}return d};
+const race=(ox,oz,m=60)=>{for(let k=0;k<TRK.length;k+=2)if(TRK[k]>ox-m&&TRK[k]<ox+CELL+m&&TRK[k+1]>oz-m&&TRK[k+1]<oz+CELL+m)return true;return false};
+export function cell(i,j){const k=i+','+j;let c=cache.get(k);if(c===undefined){const s=TXT.get(k);c=s?tidy(decodeCell(s)):null;
   cache.set(k,c);if(cache.size>500)cache.delete(cache.keys().next().value)}return c}
+function tidy(c){const ox=c.i*CELL,oz=c.j*CELL,R=REPLACED.filter(r=>r[0]>ox-r[2]&&r[0]<ox+CELL+r[2]&&r[1]>oz-r[2]&&r[1]<oz+CELL+r[2]);const near=TRK.length&&(race(ox,oz)||inside(TRK,ox+256,oz+256));c.bld=c.bld.filter(b=>b.t!==15&&!(near&&(b.t<8&&b.t!==6)&&(inside(TRK,ox+b.x,oz+b.z)||trackDist(ox+b.x,oz+b.z)<55))&&!(near&&trackDist(ox+b.x,oz+b.z)<14)&&!R.some(r=>Math.hypot(ox+b.x-r[0],oz+b.z-r[1])<r[2]));for(const b of c.bld)if(area(b.p)<0)b.p=rev(b.p);return c}
 const inPoly=(rs,x,z)=>{if(!inside(rs[0].p,x,z))return false;for(let k=1;k<rs.length;k++)if(inside(rs[k].p,x,z))return false;return true};
 export const isLand=(c,x,z)=>{if(!c)return false;if(c.all)return true;for(const l of c.land)if(inPoly(l,x,z))return true;return false};
 
@@ -30,6 +34,7 @@ export function paint(i,j){
       if(!(h0>=0&&G.ph[h0+k-G.p0[e]]>.35&&G.ph[h0+k+1-G.p0[e]]>.35))for(let m=0;m<n;m++){const t0=m/n,t1=(m+1)/n,mx=ax+dx*(t0+t1)/2-ox,mz=az+dz*(t0+t1)/2-oz;
         if(mx>=0&&mx<CELL&&mz>=0&&mz<CELL)S.push(ax+dx*t0-ox,az+dz*t0-oz,ax+dx*t1-ox,az+dz*t1-oz,G.hw[e],G.med[e],s+l*t0,G.len[e],G.trimA[e],G.trimB[e],kc,fl)}
       s+=l}}
+  if(race(ox,oz,40))for(let k=0;k<TRK.length;k+=2){const m=(k+2)%TRK.length,ax=TRK[k],az=TRK[k+1],bx=TRK[m],bz=TRK[m+1],mx=(ax+bx)/2-ox,mz=(az+bz)/2-oz;if(mx>=0&&mx<CELL&&mz>=0&&mz<CELL)S.push(ax-ox,az-oz,bx-ox,bz-oz,7,0,TS[k/2],TS[TRK.length/2],0,0,84.5,256+128)}
   if(S.length)o.road=new Float32Array(S);
   for(const k in o)tr.push(o[k].buffer);return[o,tr]}
 
@@ -169,7 +174,7 @@ function decks(B,D,i,j,W){
       if(own&&Math.max(a.h,b.h)>.05){
         const lift=.03,A=[a.x-ox,a.y+lift,a.z-oz],C=[b.x-ox,b.y+lift,b.z-oz],off=(p,q,d,y=0)=>[q[0]+p.rx*d,q[1]+y,q[2]+p.rz*d];
         // carriageway
-        const v=D.n;for(const[p,q,u]of[[a,A,-1],[a,A,1],[b,C,1],[b,C,-1]]){const g=off(p,q,u*(hw+.35));D.v.push(g[0],g[1],g[2],u*(hw+.35),p.s,hw,G.len[e],G.trimA[e],G.trimB[e],kc,fl,G.med[e]);D.n++}D.x.push(v,v+3,v+2,v,v+2,v+1);
+        const v=D.n;for(const[p,q,u]of[[a,A,-1],[a,A,1],[b,C,1],[b,C,-1]]){const g=off(p,q,u*(hw+.35));D.v.push(g[0],g[1],g[2],u*(hw+.35),p.s,hw,G.len[e],G.trimA[e],G.trimB[e],kc,fl,G.med[e]);D.n++}D.x.push(v,v+2,v+3,v,v+1,v+2);
         for(const g of[-1,1]){ // sides: parapet outside, inside and top
           const o=g*(hw+.65),q=g*(hw+.32),pa=off(a,A,o),pb=off(b,C,o),ia=off(a,A,q),ib=off(b,C,q),dep=open?1.35:0,l=b.s-a.s;
           const bar=Math.min(a.h,b.h)>.3&&!overlaps(e,(ia[0]+ib[0])/2+ox,(ia[2]+ib[2])/2+oz,(a.y+b.y)/2,near),t=bar?.92:0,ya=open?pa[1]-dep:T.h(pa[0]+ox,pa[2]+oz)-.6,yb=open?pb[1]-dep:T.h(pb[0]+ox,pb[2]+oz)-.6,rn=[a.rx*g,0,a.rz*g];
@@ -256,4 +261,4 @@ export function near(i,j,hi){
   if(ao.length){o.ao=new Float32Array(ao);tr.push(o.ao.buffer)}if(W.length){o.walls=new Float32Array(W);tr.push(o.walls.buffer)}
   return[o,tr]}
 /** tall buildings only, for the skyline */
-export function skyline(minH=30){const R=[];for(const[k]of TXT){const[i,j]=k.split(',').map(Number),s=TXT.get(k).split('|',3)[2];if(!s)continue;const c=decodeCell(TXT.get(k)),B=new Buf(256);for(const b of c.bld){if(area(b.p)<0)b.p=rev(b.p);if(b.h>=minH||(b.t===8&&area(b.p)>250))building(B,b,i*CELL,j*CELL,1,null)}const q=B.out();if(q)R.push({i,j,g:q})}return R}
+export function skyline(minH=30){const R=[];for(const[k]of TXT){const[i,j]=k.split(',').map(Number),s=TXT.get(k).split('|',3)[2];if(!s)continue;const c=tidy(decodeCell(TXT.get(k))),B=new Buf(256);for(const b of c.bld){if(b.h>=minH||(b.t===8&&area(b.p)>250))building(B,b,i*CELL,j*CELL,1,null)}const q=B.out();if(q)R.push({i,j,g:q})}return R}

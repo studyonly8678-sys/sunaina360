@@ -6,6 +6,9 @@ import{prepRoads}from'./roads.js';
 import{common as C,noiseTexture}from'./shaders.js';
 import{Ground,deckMaterial}from'./ground.js';
 import{buildFacades,facadeMaterial,facadeGeometry}from'./facade.js';
+import{Plants}from'./plants.js';
+import{Props}from'./props.js';
+import{Scenery}from'./scenery.js';
 import{skyMesh,waterMesh,Shadows,setTime}from'./sky.js';
 
 const boxDist=(x,z,i,j)=>Math.hypot(Math.max(i*CELL-x,0,x-(i+1)*CELL),Math.max(j*CELL-z,0,z-(j+1)*CELL));
@@ -27,9 +30,9 @@ export class World{
     const dem=new THREE.DataTexture(this.T.v,this.T.w,this.T.rows,THREE.RedFormat,THREE.FloatType);dem.minFilter=dem.magFilter=THREE.NearestFilter;dem.needsUpdate=true;C.uNoise.value=noiseTexture();
     this.ground=new Ground(this.R,sat,{tex:Q.tex,aniso:Q.aniso,dem,demR:new THREE.Vector3(this.T.x0,this.T.z0,1/this.T.step)});this.scene.add(this.ground.mesh);step(.45);await tick();
     this.fx=buildFacades(Q.fac,Q.aniso);this.wall=facadeMaterial(this.fx);this.deck=deckMaterial();step(.7);await tick();
-    this.sky=skyMesh();this.water=waterMesh(this.ground);this.scene.add(this.sky,this.water);this.shadows=new Shadows(this.R,Q);
+    this.sky=skyMesh();this.water=waterMesh(this.ground);this.scene.add(this.sky,this.water);this.shadows=new Shadows(this.R,Q);this.plants=new Plants(this.scene,Q);this.props=new Props(this.R,this.scene,Q);
     this.setHour(this.hour);await wi;step(.8);
-    const S=await this.call('skyline',{min:Q.tall});this.skyl=new Map();for(const s of S){const m=this.wallMesh(s.g,s.i,s.j,10);this.skyl.set(s.i+','+s.j,m)}step(.9)}
+    const S=await this.call('skyline',{min:Q.tall});this.skyl=new Map();for(const s of S){const m=this.wallMesh(s.g,s.i,s.j,10);this.skyl.set(s.i+','+s.j,m)}step(.88);const lm=await this.call('landmarks');this.landmarks=lm.list;this.lmSolid=lm.solid;this.scenery=new Scenery(this,lm.list);step(.94)}
   setHour(h){this.hour=(h+24)%24;const e=setTime(this.hour,this.haze);this.elev=e.elev;this.sky.setHour(this.hour)}
   wallMesh(q,i,j,order,cast=0){const g=facadeGeometry(q);const m=new THREE.Mesh(g,this.wall);m.position.set(i*CELL,0,j*CELL);const cy=(q.y0+q.y1)/2,hy=(q.y1-q.y0)/2;
     let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let k=0;k<q.P.length;k+=4){const x=q.P[k],z=q.P[k+2];if(x<x0)x0=x;if(x>x1)x1=x;if(z<z0)z0=z;if(z>z1)z1=z}x0/=32;x1/=32;z0/=32;z1/=32;
@@ -60,7 +63,7 @@ export class World{
   showLod(c){const n=c.near&&c.near!==1,b=c.base&&c.base!==1;if(b&&c.base.far){c.base.far.visible=!n}const s=this.skyl&&this.skyl.get(c.k);if(s)s.visible=!(n||b)}
   dropNear(c){for(const f of this.listeners)f('drop',c);for(const m of c.near.m)this.drop(m);c.near=null;this.ground.dropAO(c.i,c.j);this.showLod(c);this.shadows.dirty=true}
   dropBase(c){this.drop(c.base.far);this.drop(c.base.st);this.drop(c.base.deck);c.base=null;this.showLod(c);this.propsDirty=true}
-  render(cam,focus,vel){const C2=C;C2.uCam.value.copy(cam.position);this.ground.update(cam.position.x,cam.position.z,vel?vel.x:0,vel?vel.z:0);this.shadows.render(this.scene,focus.x,focus.y,focus.z);this.R.render(this.scene,cam)}
+  render(cam,focus,vel){const C2=C;C2.uCam.value.copy(cam.position);this.ground.update(cam.position.x,cam.position.z,vel?vel.x:0,vel?vel.z:0);this.plants.update(this,cam.position.x,cam.position.z,C2.uTime.value);this.props.update(this,cam.position.x,cam.position.z);this.propsDirty=false;this.scenery.update(cam,C2.uTime.value);this.shadows.render(this.scene,focus.x,focus.y,focus.z);this.R.render(this.scene,cam)}
 }
 export async function loadData(Q,step=()=>{}){
   const base=new URL('../data/',import.meta.url),list=[['roads','roads.json',2.07],['cells','cells.json',3.78],['world','world.json',.11],['satN',Q.fac>256?'sat_n.webp':'sat_n_s.webp',Q.fac>256?1.1:.43],['satA',Q.fac>256?'sat_all.webp':'sat_all_s.webp',Q.fac>256?.68:.25],['land','land.png',.04]],tot=list.reduce((a,b)=>a+b[2],0);let done=0;const o={images:{}};

@@ -35,7 +35,7 @@ vec3 lampLight(vec3 wp,vec3 n){if(uNight<.02)return vec3(0.);vec2 q=(wp.xz+n.xz*
  return L*uNight;}
 vec3 ambient(vec3 n){float h=n.y*.5+.5;return mix(uGnd,mix(uHor,uZen,.45),h);}
 vec3 lit(vec3 alb,vec3 wp,vec3 n,float ao,float sh){float nl=max(dot(n,uSunDir),0.);return alb*(uSun*nl*sh+ambient(n)*ao+lampLight(wp,n));}
-vec3 finish(vec3 c){c*=uExp;c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14);return pow(clamp(c,0.,1.),vec3(1./2.2));}
+vec3 finish(vec3 c){c*=uExp;c=max(mix(vec3(dot(c,vec3(.25,.6,.15))),c,1.14),0.);c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14);return pow(clamp(c,0.,1.),vec3(1./2.2));}
 vec3 lin(vec3 c){return c*c*(c*.305+.695);}
 `;
 export{TERRAIN_GLSL};
