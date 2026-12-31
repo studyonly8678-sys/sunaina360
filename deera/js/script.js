@@ -34,7 +34,7 @@ export class Driver{
     let v=o.v||22;const e=c.edge,G=g.world.G;if(o.legal&&e>=0)v=Math.min(v,speedOf(G,e));let P0=[q.x,q.z],h0=c.yaw,far=0;for(const L of[7,15,25,37,52,72]){const B=this.at(q,L),h=Math.atan2(B[1]-P0[1],B[0]-P0[0]),d=Math.abs(wrap(h-h0)),s=L-far;if(d>.09){const r=s/d,m=Math.sqrt((o.grip||5.4)*r);v=Math.min(v,Math.sqrt(m*m+2*4.4*Math.max(0,far-2)))}if(!B[2]&&!this.loop){v=Math.min(v,Math.sqrt(2*3*Math.max(.5,L-far+far))+2);break}h0=h;P0=B;far=L}
     if(o.rub){const d=g.dist(c.x,c.z),[n,f]=o.rub;v*=d>f?clamp(1-(d-f)/f*.9,.16,1):d<n?1.22:1}v*=this.k;
     // others on the road
-    let av=0,bl=99;const co=Math.cos(c.yaw),si=Math.sin(c.yaw),look=7+sp*(o.calm?1.5:1.05);for(const b of g.traffic.cars){if(b===c)continue;const dx=b.x-c.x,dz=b.z-c.z;if(dx*dx+dz*dz>look*look*1.3)continue;const f=dx*co+dz*si,w=-dx*si+dz*co,W=(b.t.W+c.t.W)/2+.35;if(f<0||f>look+b.t.L/2||Math.abs(w)>W+.5)continue;const rel=sp-(b.vx*co+b.vz*si);if(rel<.4&&!o.calm)continue;if(o.calm){bl=Math.min(bl,f-(b.t.L+c.t.L)/2)}else{const s=w>0?-1:1;av+=s*clamp(1.5-f/look,.2,1)*.7;if(f<look*.55)v=Math.min(v,Math.max(5,b.speed+5))}}
+    let av=0,bl=99;const co=Math.cos(c.yaw),si=Math.sin(c.yaw),look=7+sp*(o.calm?1.5:1.05);for(const b of g.traffic.cars){if(b===c||o.mad&&b===g.player.car)continue;const dx=b.x-c.x,dz=b.z-c.z;if(dx*dx+dz*dz>look*look*1.3)continue;const f=dx*co+dz*si,w=-dx*si+dz*co,W=(b.t.W+c.t.W)/2+.35;if(f<0||f>look+b.t.L/2||Math.abs(w)>W+.5)continue;const rel=sp-(b.vx*co+b.vz*si);if(rel<.4&&!o.calm)continue;if(o.calm){bl=Math.min(bl,f-(b.t.L+c.t.L)/2)}else{const s=w>0?-1:1;av+=s*clamp(1.5-f/look,.2,1)*.7;if(f<look*.55)v=Math.min(v,Math.max(5,b.speed+5))}}
     if(o.calm&&bl<40)v=Math.min(v,Math.max(0,(bl-2.4)*.75));const pl=g.player;if(o.calm&&!pl.car){const dx=pl.x-c.x,dz=pl.z-c.z,f=dx*co+dz*si,w=-dx*si+dz*co;if(f>0&&f<look&&Math.abs(w)<c.t.W/2+.7)v=Math.min(v,Math.max(0,(f-c.t.L/2-2)*.8))}
     // stuck: back out; far away and unseen: put back on the road
     if(v>2&&c.speed<1)this.st+=dt;else this.st=Math.max(0,this.st-dt*2);if(this.st>1.7){this.st=0;this.rev=1.25;this.tries=(this.tries||0)+1}if(this.rev>0){this.rev-=dt;I.gas=0;I.brake=1;I.hand=0;I.steer=-Math.sign(a)*.9;if(this.tries>2&&!g.seen(c.x,c.z)&&g.dist(c.x,c.z)>40)this.jump(q,12);return}if(c.speed>7)this.tries=0;
@@ -118,7 +118,7 @@ export class Scene{
     for(const{o,v,on}of s.P){Object.assign(o,v);o.vx=o.vz=0;o.dead=!on;const i=g.peds.l.indexOf(o);if(on&&i<0)g.peds.l.push(o);if(!on&&i>=0)g.peds.l.splice(i,1);if(!this.P.includes(o))this.P.push(o);o.play(o.act||'idle')}for(const{o,v,on}of s.C){Object.assign(o,v);o.vx=o.vz=o.r=0;o.sunk=0;o.fuel=1;o.dry=0;o.pilot=null;o.driver=null;o.taken=false;const i=g.traffic.cars.indexOf(o);if(on&&i<0)g.traffic.cars.push(o);if(!on&&i>=0)g.traffic.cars.splice(i,1);if(!this.C.includes(o))this.C.push(o);o.y+=.3;o.place(g.phys)}
     if(s.car&&g.traffic.cars.includes(s.car)){if(s.car.hp<=0)s.car.hp=100;p.sit(s.car)}g.lastH=undefined;g.input.on=!g.paused;await g.ui.fade(0,.6)}
   /** end of a step or a failure: marks, texts and the camera go away */
-  rest(){const g=this.g;for(const m of[...this.mk])this.unmark(m);this.bl.length=0;this.E.clear();this.W.length=0;for(const d of this.D){d.c.pilot=null}this.D=[];g.ui.sub();g.ui.goal('');g.ui.timer(null);g.ui.bar(null);g.gps.clear();g.games.stop();if(this.cin||g.cut){this.cin=false;g.cut=false;g.ui.cine(false);g.cam.cut(null)}g.player.emote=null;g.noExit=null;g.police.quiet=false;for(const q of this.P)g.ui.tag(q)}
+  rest(){const g=this.g;for(const m of[...this.mk])this.unmark(m);this.bl.length=0;this.E.clear();this.W.length=0;for(const d of this.D){d.c.pilot=null}this.D=[];g.ui.sub();g.ui.goal('');g.ui.timer(null);g.ui.bar(null);g.gps.clear();g.games.stop();if(this.cin||g.cut){this.cin=false;g.cut=false;g.ui.cine(false);g.cam.cut(null)}g.player.emote=null;if(g.player.act&&g.player.act.free===0)g.player.act=null;g.noExit=null;g.police.quiet=false;for(const q of this.P)g.ui.tag(q)}
   close(){const g=this.g;this.rest();this.A.clear();for(const q of this.P){if(q.dead||q.stays)continue;q.ctl=null;q.hide&&!q.inCar&&(q.dead=true);if(q.inCar){g.peds.remove(q);continue}q.keep=false;q.fixed=null;q.enemy=null;q.talk=null;q.act='idle';q.st='idle';q.tm=2+R()*3;q.way=null;const n=g.phys.nearest(q.x,q.z,90,e=>g.world.G.cls[e]>=2&&g.world.G.cls[e]<=8);if(n&&!q.dead)q.way={e:n.e,dir:1,side:n.u>0?1:-1,s:n.s};if(q.dead)g.peds.remove(q)}for(const c of this.C){if(!c.owned){c.keep=false;c.mine=c===g.player.car||c.mine}c.pilot=null;c.locked=false}for(const t of this.T)t.kill();g.input.on=!g.paused;g.slow=1;g.audio.score(0);g.ui.fade(0,.3)}
 }
 const g_cut=(g,s)=>g.cam.cut(s&&{...s});
@@ -145,6 +145,7 @@ export class Story{
   punched(q){this.s&&this.s.onPunch&&this.s.onPunch(q)}
   struck(q,k){this.s&&this.s.onHit&&this.s.onHit(q,k)}
   slapped(q){this.s&&this.s.onSlap&&this.s.onSlap(q)}
+  bumped(c,f){this.s&&this.s.onBump&&this.s.onBump(c,f)}
   photo(s){this.s&&this.s.onPhoto&&this.s.onPhoto(s)}
   mayRide(c){return this.s&&this.s.mayRide?this.s.mayRide(c):undefined}
 }

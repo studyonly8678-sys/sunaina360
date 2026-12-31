@@ -55,7 +55,7 @@ export class Phys{
     const c=this.at(x,z);o.wet=0;
     if(kind<7){const d=c?this.shore(c,x,z):this.sea(x,z);if(d>0){h=this.floor(c,x,z,d,h);kind=3;edge=-1;if(h<0)o.wet=-h}}
     if(y>h+1.5)this.bins(x,z,x,z,(c,b)=>{const lx=x-c.ox,lz=z-c.oz;for(let q=c.roof.s[b];q<c.roof.s[b+1];q++){const B=c.B[c.roof.it[q]];if(B[3]>y+.7||B[3]<=h)continue;const p=B[4];let inn=false;for(let a=B[6]-1,k=B[5];k<B[6];a=k++){const zi=p[k*2+1],zj=p[a*2+1];if((zi>lz)!==(zj>lz)&&lx<(p[a*2]-p[k*2])*(lz-zi)/(zj-zi)+p[k*2])inn=!inn}if(inn){h=B[3];kind=8;edge=-1;o.wet=0}}});
-    if(kind<0){const t=this.onTrack(x,z);if(t)kind=t===1?9:0;else if(((x-DUNE.x)/DUNE.rx)**2+((z-DUNE.z)/DUNE.rz)**2<1)kind=3;else{kind=c&&c.surf?c.surf[Math.floor((z-c.oz)/4)*128+Math.floor((x-c.ox)/4)]:3;if(kind===6)kind=3}}
+    if(kind<0){const t=this.onTrack(x,z);if(t)kind=t===1?9:0;else if(((x-DUNE.x)/DUNE.rx)**2+((z-DUNE.z)/DUNE.rz)**2<1)kind=3;else{kind=c&&c.surf?c.surf[Math.floor((z-c.oz)/4)*128+Math.floor((x-c.ox)/4)]:3;if(kind===6)kind=3;if(kind===5){const u=(x-c.ox)/4-.5,v=(z-c.oz)/4-.5,a=Math.floor(u),b=Math.floor(v),W=(i,j)=>c.surf[Math.max(0,Math.min(127,j))*128+Math.max(0,Math.min(127,i))]===5?1:0,f=u-a,q=v-b,k=(W(a,b)*(1-f)+W(a+1,b)*f)*(1-q)+(W(a,b+1)*(1-f)+W(a+1,b+1)*f)*q;h-=.44*Math.max(0,k*2-1);o.wet=.44*Math.max(0,k*2-1)}}}
     o.h=h+o.hump;o.kind=kind;o.e=edge;o.u=u;return o}
   /** height of the bottom d metres out at sea */
   floor(c,x,z,d,h){const b=c&&c.surf&&c.surf[Math.floor((z-c.oz)/4)*128+Math.floor((x-c.ox)/4)]===6?d<5?h+(.42-h)*d/5:d<12?.42-.82*(d-5)/7:d<24?-.4-.1*(d-12):-1.6-.06*(d-24):d<.5?h:d<1.6?h+.12-(h+.87)*(d-.5)/1.1:d<3.6?-.75-.375*(d-1.6):-1.5-.13*(d-3.6);return Math.max(-9,b)}

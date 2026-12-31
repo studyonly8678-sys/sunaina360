@@ -89,6 +89,7 @@ export const ANIM={
   sing(o,t,q){ANIM.idle(o,t,q);const b=Math.abs(S(t*2.05));set(o,1,.05+.03*S(t*1.02));set(o,2,.16+.05*S(t*.8),.05,S(t*.5+q)*.25);set(o,5,1.05,-.62,.30);set(o,6,2.32);set(o,3,.55+.25*b,.10);set(o,4,1.05+.30*b)},
   /** both hands against something heavy, the feet dig in */
   push(o,t,q){const s=S(t*2.7+q*6);set(o,0,-.50+.03*s);set(o,1,-.10);set(o,2,.30,.10*S(t*.7));set(o,3,1.52,-.12,-.05);set(o,5,1.52,.12,.05);set(o,4,.34+.10*s);set(o,6,.34+.10*s);set(o,7,.86+.20*s,.04);set(o,8,-.70-.16*s);set(o,10,-.26-.18*s,-.04);set(o,11,-.24+.10*s)},
+  behold(o,t,q){ANIM.idle(o,t,q);const b=S(t*1.1)*.015;set(o,5,.45+b,-.10,-.70);set(o,6,1.38-b,0,-.88);set(o,2,-.34,0,-.10)},beholdfloor(o,t,q){ANIM.floor(o,t,q);const b=S(t*1.1)*.015;set(o,5,.62+b,-.10,-.70);set(o,6,1.22-b,0,-.88);set(o,2,-.34,0,-.10)},
   offer(o,t,q){ANIM.idle(o,t,q);set(o,5,1.05,-.02);set(o,6,.55);set(o,1,-.12);set(o,2,-.05)},
   // ---- prayer: standing, raised hands, bowing, on the ground, kneeling
   qiyam(o,t,q){set(o,1,.01+S(t*1.3+q*9)*.008);set(o,2,-.30);set(o,3,.42,-.02,-.30);set(o,5,.46,.02,.30);set(o,4,1.62,.35,-.55);set(o,6,1.52,-.35,.55);set(o,7,.02);set(o,10,-.02);set(o,8,-.03);set(o,11,-.02)},
@@ -117,7 +118,7 @@ export const ANIM={
   barber(o,t,q){ANIM.idle(o,t,q);const s=S(t*4+q);set(o,1,-.10);set(o,2,-.22);set(o,3,1.15,.10,-.15);set(o,4,.85+.08*s);set(o,5,1.20+.06*s,-.10,.15);set(o,6,.80+.16*S(t*9))},
   pour(o,t,q){ANIM.idle(o,t,q);const k=.5+.5*S(t*1.3+q);set(o,3,.95+.25*k,.10);set(o,4,.95);set(o,5,.70,-.08);set(o,6,1.05);set(o,2,-.18)},
   pray0(o,t,q){ANIM.qiyam(o,t,q)},
-  hands(o,t,q){ANIM.idle(o,0,q);set(o,3,2.7,.45);set(o,5,2.7,-.45);set(o,4,.7);set(o,6,.7)},
+  hands(o,t,q){ANIM.idle(o,t,q);const b=S(t*1.3+q*5)*.04;set(o,3,.42,2.22+b);set(o,5,.42,-2.22-b);set(o,4,.85);set(o,6,.85)},
   work(o,t,q){ANIM.idle(o,t,q);const s=S(t*3.4+q*6);set(o,0,-.22);set(o,1,-.18+.06*s);set(o,3,.75+.25*s,.05,-.2);set(o,5,.65+.25*s,-.15,.2);set(o,4,.7);set(o,6,.9);set(o,2,-.1)},
   scold(o,t,q){ANIM.idle(o,t,q);const s=S(t*8);set(o,5,1.35+.18*s,-.18);set(o,6,.85+.3*s);set(o,3,.2,.55);set(o,4,1.7);set(o,1,-.08);set(o,2,-.05+.05*s)}
 };
@@ -148,7 +149,7 @@ export class Crowd{
     const g=this.org.value,i=P.n++*16,D=P.b.array;D[i]=p.x-g.x;D[i+1]=p.y;D[i+2]=p.z-g.z;D[i+3]=L.scale;D[i+4]=Cs(p.h);D[i+5]=S(p.h);D[i+6]=r;D[i+7]=L.seed;D[i+8]=L.a[0];D[i+9]=L.a[1];D[i+10]=L.a[2];D[i+11]=L.skin;D[i+12]=L.b[0];D[i+13]=L.b[1];D[i+14]=L.b[2];D[i+15]=L.face;
     if(this.fleet&&p.shadow!==0)this.fleet.shadow(p.x,p.gy??p.y,p.z,.34,.30,p.h,.42);return r}
   /** world position of a palm: side 0 left, 1 right */
-  palm(r,p,side,out){const b=side?6:4,k=(r*NB+b)*12,D=this.data,q=side?.215:-.215,f=p.look.scale,v=i=>(D[k+i]*.03+D[k+i+1]*.83+D[k+i+2]*q+D[k+i+3])*f,x=v(0),y=v(4),z=v(8),c=Cs(p.h),s=S(p.h);out.set(p.x+x*c-z*s,p.y+y,p.z+x*s+z*c);return out}
+  palm(r,p,side,out,lift=0){const b=side?6:4,k=(r*NB+b)*12,D=this.data,q=side?.215-lift:lift-.215,f=p.look.scale,v=i=>(D[k+i]*.03+D[k+i+1]*.83+D[k+i+2]*q+D[k+i+3])*f,x=v(0),y=v(4),z=v(8),c=Cs(p.h),s=S(p.h);out.set(p.x+x*c-z*s,p.y+y,p.z+x*s+z*c);return out}
   /** a place in front of the chest, where something hangs from the neck */
   chest(r,p,out){const k=(r*NB+B.chest)*12,D=this.data,f=p.look.scale,v=i=>(D[k+i]*.155+D[k+i+1]*1.08+D[k+i+3])*f,x=v(0),y=v(4),z=v(8),c=Cs(p.h),s=S(p.h);out.set(p.x+x*c-z*s,p.y+y,p.z+x*s+z*c);return out}
   /** world position and direction of the right hand of the row returned by add */

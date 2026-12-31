@@ -239,7 +239,7 @@ function decks(B,D,i,j,W){
 
 // ------------------------------------------------------------------ plants and street furniture
 function furnish(i,j,c,O){ // returns {trees:[x,y,z,scale,type], props:[x,y,z,heading,type]} in cell coordinates
-  const ox=i*CELL,oz=j*CELL,TR=[],PR=[],r=rng(hash(i,j,3)),y=(x,z)=>T.h(ox+x,oz+z),tk=TRK.length>0&&race(ox,oz,30),tree=(x,z,s,t)=>{if(tk&&trackDist(ox+x,oz+z)<14)return;TR.push(x,y(x,z),z,s,t)},inn=(x,z)=>x>=0&&z>=0&&x<CELL&&z<CELL;
+  const ox=i*CELL,oz=j*CELL,TR=[],PR=[],r=rng(hash(i,j,3)),y=(x,z)=>T.h(ox+x,oz+z),tk=TRK.length>0&&race(ox,oz,30),ponds=c?c.use.filter(u=>MADE[u.t]===5):[],pool=(x,z)=>{for(const u of ponds)if(inPoly(u.r,x,z))return true;return false},tree=(x,z,s,t)=>{if(tk&&trackDist(ox+x,oz+z)<14||ponds.length&&pool(x,z))return;TR.push(x,y(x,z),z,s,t)},inn=(x,z)=>x>=0&&z>=0&&x<CELL&&z<CELL;
   if(c&&c.trees)for(let k=0;k<c.trees.length;k+=2){const x=c.trees[k],z=c.trees[k+1];if(!(O.get(x,z)&3))tree(x,z,.8+r()*.45,r()<.72?0:2)}
   const farms=c?c.use.filter(u=>u.t===3):[],parks=c?c.use.filter(u=>u.t===1||u.t===11):[],at=(l,x,z)=>{for(const u of l)if(inPoly(u.r,x,z))return true;return false};
   if(c)for(let a=0;a<51;a++)for(let b=0;b<51;b++){const x=a*10+2+r()*8,z=b*10+2+r()*8,g=green(ox+x,oz+z);if(g<.1)continue;if(r()>g*2.1)continue;if(O.get(x,z)&7||!isLand(c,x,z))continue;

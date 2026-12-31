@@ -145,3 +145,12 @@ export const hall=(c='#6b3d1e',wall='#e6d7b6',v=0)=>k=>{const w=.64,y0=1.98,N=16
     for(const s of[-1,1])k.at(s*w,0,-IN,-s*1.72,()=>leaf(s,k,c,w,y0,1))};
 /** sweets that fell on the ground */
 export const crumbs=(n=7)=>k=>sweets(k,.13,.012,.012,n);
+/** traffic cone */
+export const cone=k=>{k.mt('plastic').col('#17181a').box(-.18,0,-.18,.18,.035,.18,{b:.01});k.col('#e2481a').lathe(0,.035,0,[[.128,0],[.026,.64],[.018,.655],[0,.655]],{n:18});k.mt('paper').col('#f1f1ee').lathe(0,.035,0,[[.0965,.20],[.0715,.36]],{n:18});k.lathe(0,.035,0,[[.0575,.45],[.0445,.53]],{n:18})};
+/** a police barrier with red and white fields and a small lamp */
+export const barrier=(w=2.2)=>k=>{for(const s of[-1,1]){k.mt('steel').col('#c9cdd0');k.tube([[s*(w/2-.18),0,-.26],[s*(w/2-.18),.98,0],[s*(w/2-.18),0,.26]],.018,{n:6})}const n=8;for(let i=0;i<n;i++){k.mt('paint').col(i&1?'#f3f3f0':'#c8151f').box(-w/2+i*w/n,.70,-.018,-w/2+(i+1)*w/n,.95,.018)}for(const s of[-1,1]){k.mt([.2,0,.85,0,255]).col('#ff8a1a').ball(s*(w/2-.10),1.02,0,.055,.055,.035,{n:10,m:7})}};
+/** what the men in the jeep throw */
+export const melon=k=>{k.mt('gloss').col('#2c6a2b').ball(0,0,0,.17,.17,.23,{n:20,m:12});k.col('#a4cf73');for(let i=0;i<8;i++){const a=i/8*TAU,P=[];for(let j=0;j<=8;j++){const t=-HP+.18+j/8*(PI-.36);P.push([cos(a+.10*sin(j*2.1))*cos(t)*.1725,sin(a+.10*sin(j*2.1))*cos(t)*.1725,sin(t)*.232])}k.tube(P,.009,{n:4})}};
+export const wheel=k=>{k.mt('rubber').col('#17181a').lathe(0,-.11,0,[[.20,0],[.31,.004],[.335,.03],[.335,.19],[.31,.216],[.20,.22],[.19,.17],[.19,.05],[.20,0]],{n:22})};
+/** a big pearl by itself */
+export const pearl=(r=.024)=>k=>{k.mt([.10,.20,.06,0,255]).col('#fdf3e8').ball(0,r,0,r,r,r,{n:34,m:24})};

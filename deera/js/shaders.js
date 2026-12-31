@@ -44,7 +44,7 @@ vec3 lampLight(vec3 wp,vec3 n){if(uNight<.02)return vec3(0.);vec2 q=(wp.xz+n.xz*
  return L*uNight;}
 vec3 ambient(vec3 n){float h=n.y*.5+.5;vec3 a=mix(uGnd,mix(uHor,uZen,.45),h);return a+uGlow*max(dot(n.xz,uSunDir.xz),0.)*.09;}
 vec3 roomLight(vec3 wp,vec3 n){vec3 L=uRA*(.80+.20*n.y);for(int i=0;i<6;i++){vec3 v=uRL[i].xyz-wp;float d=dot(v,v);if(uRL[i].y<-900.)continue;L+=uRC[i]*max(dot(n,v)/sqrt(d+.01)*.78+.22,0.)/(1.+d*uRL[i].w);}return L;}
-vec3 lit(vec3 alb,vec3 wp,vec3 n,float ao,float sh){if(uRoom>.5)return alb*roomLight(wp,n)*(.35+.65*ao);float nl=max(dot(n,uSunDir),0.);if(uSea.x>.5&&wp.y<0.)sh*=caus(wp);return alb*(uSun*nl*sh+ambient(n)*ao+lampLight(wp,n));}
+vec3 lit(vec3 alb,vec3 wp,vec3 n,float ao,float sh){if(uRoom>.5)return alb*roomLight(wp,n)*(.35+.65*ao);vec3 S=uSun,D=uSunDir;if(uSea.x>.5&&wp.y<0.){sh*=caus(wp);D=vec3(D.x*.75,sqrt(max(1.-(1.-D.y*D.y)*.565,0.)),D.z*.75);S=mix(S,vec3(dot(S,vec3(.36,.44,.20)))*vec3(.92,1.,1.10),.72);}return alb*(S*max(dot(n,D),0.)*sh+ambient(n)*ao+lampLight(wp,n));}
 /** what a mirror would see in direction r */
 vec3 envAt(vec3 r,float rough){if(uEnvK>.5)return textureLod(uEnv,r,rough*5.5).rgb/max(uExp,.01);if(uRoom>.5)return uRA*(1.+r.y*.7);vec3 s=skyBase(normalize(vec3(r.x,abs(r.y)+.03,r.z)));return r.y<0.?mix(s*.5,uGnd*.8,min(1.,-r.y*4.)):s;}
 /** light that bounces off the surface itself: sun highlight, lamps and mirror image */
