@@ -6,11 +6,11 @@ import{wrap,clamp}from'./camera.js';
 import{pick}from'./traffic.js';
 import{say}from'./talk.js';
 const MIX=[['thobe',24],['shmagh',7],['plain',9],['casual',22],['worker',14],['abaya',11],['abaya2',8],['lady',2],['boy',5],['girl',3]],p1={},gr={};
-const grp=k=>k==='boy'||k==='girl'?'K':k==='abaya'||k==='abaya2'||k==='lady'?'F':k==='worker'?'W':'';
+const grp=k=>k==='boy'||k==='girl'?'K':k==='abaya'||k==='abaya2'||k==='lady'?'F':k==='worker'||k==='cook'||k==='mech'?'W':'';
 export class Ped extends Body{constructor(x,z,h,kind,seed=Math.random(),o){super(x,z,h,looks(kind,seed,o));this.kind=kind;this.grp=grp(kind);this.st='walk';this.tm=0;this.v0=1.15+seed*.5;if(this.grp==='K')this.v0+=.5;this.seed=seed;this.mood=0;this.cd=0;this.role=null}}
 export class Peds{
   constructor(g){this.g=g;this.G=g.world.G;this.l=[];this.max=g.Q.peds;this.R=g.Q.hi?125:85;this.dens=1;this.fill=true;this.shots=[]}
-  make(kind,x,z,h,o={}){const p=new Ped(x,z,h,kind,o.seed,o.look);const q=this.g.phys.ground(x,z,(o.y??this.g.world.T.h(x,z))+.6,gr);p.y=p.gy=q.h;Object.assign(p,o);this.l.push(p);return p}
+  make(kind,x,z,h,o={}){const p=new Ped(x,z,h,kind,o.seed,o.look);const q=this.g.phys.ground(x,z,(o.y??this.g.world.T.h(x,z))+.6,gr);p.y=p.gy=q.h;const{look,...e}=o;Object.assign(p,e);this.l.push(p);return p}
   remove(p){const i=this.l.indexOf(p);if(i>=0)this.l.splice(i,1);p.dead=true}
   // ---------------------------------------------------------- walking along the street
   lateral(e,side){const G=this.G;return G.cls[e]===9?side*G.hw[e]*.45:side*(G.hw[e]+(G.side[e]>.5?G.side[e]*.55:1.0))}
@@ -44,11 +44,11 @@ export class Peds{
       else if(cl&&p.d<12&&!p.fixed)g.traffic.block(p,true);
       if(cl||(p.gt=(p.gt||0)-dt)<0){p.gt=.4;const o=P.ground(p.x,p.z,p.y+.6,gr);p.y+=clamp(o.h-p.y,-dt*6,dt*4);if(Math.abs(o.h-p.y)>2)p.y=o.h;p.gy=o.h}
       if(v>.25){if(p.anim!=='gait')p.play('gait',.2);p.gait(dt,v)}else p.play(p.st==='greet'?p.tm>1.2?'wave':'idle':p.st==='scold'?'scold':p.st==='idle'?p.act||'idle':'idle',.25);p.tick(dt)}
-    const hr=g.world.hour,busy=hr<5?.10:hr<7?.55:hr<11?.8:hr<15.5?.55:hr<22?1:.4,want=Math.round(this.max*busy*this.dens*g.crowdK),n=this.l.reduce((s,p)=>s+(p.keep||p.role?0:1),0);if(this.fill){for(let k=0;k<want*3&&this.l.length<want;k++)this.spawn(true);this.fill=false}else if(n<want&&Math.random()<dt*14)this.spawn(false);this.fly(dt)}
+    if(P.room)return;const hr=g.world.hour,busy=hr<5?.10:hr<7?.55:hr<11?.8:hr<15.5?.55:hr<22?1:.4,want=Math.round(this.max*busy*this.dens*g.crowdK),n=this.l.reduce((s,p)=>s+(p.keep||p.role?0:1),0);if(this.fill){for(let k=0;k<want*3&&this.l.length<want;k++)this.spawn(true);this.fill=false}else if(n<want&&Math.random()<dt*14)this.spawn(false);this.fly(dt)}
   // ---------------------------------------------------------- things that are thrown: slippers and pebbles
   toss(x,y,z,vx,vy,vz,kind){this.shots.push({x,y,z,vx,vy,vz,k:kind,t:0,a:0})}
   fly(dt){const g=this.g;for(let i=this.shots.length-1;i>=0;i--){const s=this.shots[i];s.t+=dt;s.a+=dt*14;s.vy-=9.8*dt*(s.k===2?.45:1);const n=Math.max(1,Math.ceil(Math.hypot(s.vx,s.vz)*dt/.35));let end=s.t>3;for(let q=0;q<n&&!end;q++){const h=dt/n;s.x+=s.vx*h;s.y+=s.vy*h;s.z+=s.vz*h;for(const p of this.l){if(p.st==='fall'||p.st==='seat'&&p.role)continue;if(Math.hypot(p.x-s.x,p.z-s.z)<.42&&s.y>p.y&&s.y<p.y+1.85){end=true;g.struck(p,s);break}}if(!end){g.phys.touch(s.x,s.z,.08,s.y-.05,s.y+.05,()=>{end=true});for(const c of g.traffic.cars){if(c===g.player.car)continue;const[u,w]=c.local(s.x,s.z);if(Math.abs(u)<c.t.L/2&&Math.abs(w)<c.t.W/2&&s.y<c.y+c.t.H&&s.y>c.y){end=true;g.pinged(c,s)}}if(s.y<g.phys.ground(s.x,s.z,s.y+.5,gr).h)end=true}}if(end){g.sfx('slap',.5,0,s.x,s.z);this.shots.splice(i,1)}}}
   nearest(x,z,r,f=()=>true){let b=null,bd=r;for(const p of this.l){if(p.st==='fall'||!f(p))continue;const d=Math.hypot(p.x-x,p.z-z);if(d<bd){bd=d;b=p}}return b}
-  draw(K){const g=this.g,x=g.cam.c.position.x,z=g.cam.c.position.z,cy=Math.cos(g.cam.yaw),sy=Math.sin(g.cam.yaw),t=g.time,L=this.l.filter(p=>{const dx=p.x-x,dz=p.z-z;p.dc=Math.hypot(dx,dz);return p.dc<this.R+30&&(p.dc<6||dx*cy+dz*sy>-3)}).sort((a,b)=>a.dc-b.dc);for(const p of L){if(p.hide)continue;K.add({look:p.look,x:p.x,y:p.y,z:p.z,h:p.h,anim:p.anim,from:p.from,w:p.w,ph:p.ph,k:p.k,gy:p.gy,look2:p.look2,shadow:p.st==='seat'?0:1},t+p.seed*20)}}
+  draw(K){const g=this.g,x=g.cam.c.position.x,z=g.cam.c.position.z,cy=Math.cos(g.cam.yaw),sy=Math.sin(g.cam.yaw),t=g.time,L=this.l.filter(p=>{const dx=p.x-x,dz=p.z-z;p.dc=Math.hypot(dx,dz);return p.dc<this.R+30&&(p.dc<6||dx*cy+dz*sy>-3)}).sort((a,b)=>a.dc-b.dc);for(const p of L){if(p.hide)continue;K.add({look:p.look,x:p.x,y:p.y,z:p.z,h:p.h,anim:p.anim,from:p.from,w:p.w,ph:p.ph,k:p.k,gy:p.gy,look2:p.look2,shadow:p.st==='seat'?0:1},p.still?p.seed*20:t+p.seed*20)}}
 }
 export{lanesOf,leave};

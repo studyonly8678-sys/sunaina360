@@ -17,9 +17,9 @@ export class Camera{
       fov=60+clamp((sp-8)*.36,0,19);const hood=this.mode===2&&!t.sea&&!air;
       if(hood){const cs=Math.cos(v.yaw),sn=Math.sin(v.yaw),fx=t.big?t.L/2-1.0:.32,h=t.H*.86-(t.big?.6:.10);this.v.set(fx,h,t.big?-.5:0).applyQuaternion(v.q);X=v.x+this.v.x;Y=v.y+(v.hv||0)+this.v.y;Z=v.z+this.v.z;c.position.set(X,Y,Z);const yaw=this.free>0||inp.is('back')?this.yaw:v.yaw,p=this.free>0?this.pitch:(v.gp||0)-.05;c.lookAt(X+Math.cos(yaw)*Math.cos(p),Y+Math.sin(p),Z+Math.sin(yaw)*Math.cos(p));this.hood=true;this.shakeIt(dt,sp,v);this.setFov(fov+4);c.updateMatrixWorld();return}
       this.hood=false;const size=t.L*1.02+t.H*.9+(this.mode===1?4.6:1.2)+(air?5:0),dist=(size+sp*.028)*(1+this.zoom)*(this.port?1.12:1),up=t.H*.92+.55;const tx=v.x-Math.cos(v.yaw)*.2,ty=v.y+up,tz=v.z-Math.sin(v.yaw)*.2;this.aim(dt,tx,ty,tz,dist,P,Math.min(22,10+sp*.4));this.shakeIt(dt,sp,v)}
-    else{this.hood=false;const run=pl.speed>5.2;fov=62+(run?4:0);const tight=inp.is('aim'),dist=(tight?1.9:3.5)*(1+this.zoom)*(this.port?1.18:1),so=tight?.62:.36,cy=Math.cos(this.yaw),sy=Math.sin(this.yaw);
+    else{this.hood=false;const run=pl.speed>5.2;fov=(pl.room?pl.room.def.fov||64:62)+(run?4:0);const tight=inp.is('aim'),in1=pl.room,dist=(tight?1.9:in1?in1.def.cam||2.75:3.5)*(1+this.zoom)*(this.port?1.18:1),so=in1?.30:tight?.62:.36,cy=Math.cos(this.yaw),sy=Math.sin(this.yaw);
       if(inp.kind!=='keys'&&this.free<=0&&pl.speed>1.6&&Math.abs(inp.mx)>.2){this.yaw=wrap(this.yaw+inp.mx*dt*1.15)}
-      this.aim(dt,pl.x-sy*so,pl.y+(pl.state==='swim'?1.25:1.56),pl.z+cy*so,dist,P,16);this.shakeIt(dt,0)}
+      this.aim(dt,pl.x-sy*so,pl.y+(pl.state==='swim'?1.25:pl.eye),pl.z+cy*so,dist,P,16);this.shakeIt(dt,0)}
     this.setFov(fov);c.updateMatrixWorld()}
   aim(dt,tx,ty,tz,dist,P,rate){const k=this.first?1:1-Math.exp(-rate*dt);this.px=ease(this.px,tx,this.first?1:Math.min(1,dt*60)*.92+.08);this.pz=ease(this.pz,tz,this.first?1:Math.min(1,dt*60)*.92+.08);this.py=ease(this.py,ty,this.first?1:1-Math.exp(-9*dt));
     const cp=Math.cos(this.pitch),dx=-Math.cos(this.yaw)*cp,dy=-Math.sin(this.pitch),dz=-Math.sin(this.yaw)*cp,x=this.px,y=this.py,z=this.pz;let f=P.ray(x,y,z,x+dx*(dist+.35),y+dy*(dist+.35),z+dz*(dist+.35));let want=Math.max(.7,f<1?f*(dist+.35)-.35:dist);

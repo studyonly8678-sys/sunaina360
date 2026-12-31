@@ -31,7 +31,7 @@ export class Phys{
   /** calls cb(cell, binIndex, localX, localZ) for the bins a box touches */
   bins(x0,z0,x1,z1,cb){for(let i=Math.floor((x0-MG)/CELL);i<=Math.floor((x1+MG)/CELL);i++)for(let j=Math.floor((z0-MG)/CELL);j<=Math.floor((z1+MG)/CELL);j++){const c=this.cells.get(i*4096+j);if(!c)continue;const a=Math.max(0,Math.floor((x0-c.ox+MG)/BIN)),b=Math.min(NB-1,Math.floor((x1-c.ox+MG)/BIN)),d=Math.max(0,Math.floor((z0-c.oz+MG)/BIN)),e=Math.min(NB-1,Math.floor((z1-c.oz+MG)/BIN));for(let v=d;v<=e;v++)for(let u=a;u<=b;u++)cb(c,v*NB+u)}}
   /** push a circle out of everything solid between heights y0 and y1; cb(nx,nz,depth,kind,top,item) for every contact */
-  touch(x,z,r,y0,y1,cb){this.bins(x-r-.9,z-r-.9,x+r+.9,z+r+.9,(c,b)=>{const lx=x-c.ox,lz=z-c.oz,S=c.S;
+  touch(x,z,r,y0,y1,cb){if(this.room)return this.room.touch(x,z,r,y0,y1,cb);this.bins(x-r-.9,z-r-.9,x+r+.9,z+r+.9,(c,b)=>{const lx=x-c.ox,lz=z-c.oz,S=c.S;
       for(let q=c.seg.s[b];q<c.seg.s[b+1];q++){const n=c.seg.it[q],k=n*6;if(S[k+5]<=y0||S[k+4]>=y1)continue;const ax=S[k],az=S[k+1],dx=S[k+2]-ax,dz=S[k+3]-az,l2=dx*dx+dz*dz;if(l2<1e-4)continue;const t0=((lx-ax)*dx+(lz-az)*dz)/l2,t=t0<0?0:t0>1?1:t0,qx=lx-ax-dx*t,qz=lz-az-dz*t,d=Math.hypot(qx,qz),kind=c.K[n];
         if(kind===1||kind===4){ // closed outline, counter-clockwise in (x,z): outside is to the right of the edge
           const l=Math.sqrt(l2),sd=(qx*dz-qz*dx)/l;if(t0>0&&t0<1&&sd<0){if(sd>-.8)cb(dz/l,-dx/l,r-sd,kind,S[k+5],n)}else if(d<r&&d>1e-4&&sd>=-1e-3)cb(qx/d,qz/d,r-d,kind,S[k+5],n)}
@@ -39,13 +39,13 @@ export class Phys{
       const R=c.R;for(let q=c.rnd.s[b];q<c.rnd.s[b+1];q++){const n=c.rnd.it[q],k=n*7;if(R[k+4]<=y0||R[k+3]>=y1)continue;const qx=lx-R[k],qz=lz-R[k+1],d=Math.hypot(qx,qz),rr=r+R[k+2];if(d<rr&&d>1e-4)cb(qx/d,qz/d,rr-d,R[k+5],R[k+4],{c,n,k:R[k+6],x:c.ox+R[k],z:c.oz+R[k+1]})}});
     for(const e of this.extra){if(e.y1<=y0||e.y0>=y1)continue;const qx=x-e.x,qz=z-e.z,d=Math.hypot(qx,qz);if(d<r+e.r&&d>1e-4)cb(qx/d,qz/d,r+e.r-d,14,e.y1,e)}}
   /** first solid hit on the way from a to b (heights ya, yb); returns the fraction 0..1, 1 when free */
-  ray(ax,ya,az,bx,yb,bz){let best=1;const x0=Math.min(ax,bx),x1=Math.max(ax,bx),z0=Math.min(az,bz),z1=Math.max(az,bz),dx=bx-ax,dz=bz-az;
+  ray(ax,ya,az,bx,yb,bz){if(this.room)return this.room.ray(ax,ya,az,bx,yb,bz);let best=1;const x0=Math.min(ax,bx),x1=Math.max(ax,bx),z0=Math.min(az,bz),z1=Math.max(az,bz),dx=bx-ax,dz=bz-az;
     this.bins(x0,z0,x1,z1,(c,b)=>{const S=c.S;for(let q=c.seg.s[b];q<c.seg.s[b+1];q++){const k=c.seg.it[q]*6,px=S[k]+c.ox-ax,pz=S[k+1]+c.oz-az,ex=S[k+2]-S[k],ez=S[k+3]-S[k+1],D=dx*ez-dz*ex;if(Math.abs(D)<1e-9)continue;const t=(px*ez-pz*ex)/D,u=(px*dz-pz*dx)/D;if(t<0||t>=best||u<0||u>1)continue;const y=ya+(yb-ya)*t;if(y>S[k+4]&&y<S[k+5])best=t}});return best}
   /** edges close to a point, remembered per 32 m tile */
   roads(x,z){const i=Math.floor(x/32),j=Math.floor(z/32),k=i*8192+j;let l=this.tiles.get(k);if(l)return l;l=[];const cx=i*32+16,cz=j*32+16;for(const e of this.G.near(cx,cz,40)){project(this.G,e,cx,cz,pr);if(pr.d<24+this.G.hw[e]+2)l.push(e)}if(this.tiles.size>6000)this.tiles.clear();this.tiles.set(k,l);return l}
   onTrack(x,z){const l=this.trk.get(Math.floor(x/64)+','+Math.floor(z/64));if(!l)return 0;let b=1e9;for(const[ax,az,bx,bz]of l){const dx=bx-ax,dz=bz-az,t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz||1)));b=Math.min(b,Math.hypot(ax+dx*t-x,az+dz*t-z))}return b<8.2?1:b<14?2:0}
   /** height of what is under (x,z) for something whose feet are at y */
-  ground(x,z,y,o=g0){const G=this.G;let h=this.T.h(x,z),kind=-1,edge=-1,u=0;o.hump=0;
+  ground(x,z,y,o=g0){if(this.room)return this.room.ground(x,z,y,o);const G=this.G;let h=this.T.h(x,z),kind=-1,edge=-1,u=0;o.hump=0;
     const L=this.roads(x,z);for(const e of L){const cl=G.cls[e],hw=G.hw[e];if(G.hot[e]<0){if(kind>=6||cl>8&&cl!==9)continue;project(G,e,x,z,pr);if(pr.d<hw+.4){kind=G.flags[e]&2?0:cl===9?1:6;edge=e;u=pr.u;if(cl===5||cl===6){for(const q of humps(G,e)){const w=Math.abs(pr.s-q);if(w<1.9){const b=.5+.5*Math.cos(w/1.9*3.1416);o.hump=.10*b}}}}}
       else{project(G,e,x,z,pr);if(pr.d>hw+.75)continue;const d=this.T.h(pr.x,pr.z)+pr.h+.03;if(pr.h<=.05){if(kind<6){kind=6;edge=e;u=pr.u}continue}if(d<=y+1.1&&(d>h||kind<6)){h=Math.max(h,d);kind=7;edge=e;u=pr.u}}}
     const c=this.at(x,z);o.wet=0;
@@ -55,7 +55,7 @@ export class Phys{
     o.h=h+o.hump;o.kind=kind;o.e=edge;o.u=u;return o}
   /** metres out to sea at this point (0 or less on land) */
   shore(c,x,z){return!c.shore?(c.land?-60:60):(128-c.shore[Math.floor((z-c.oz)/2)*256+Math.floor((x-c.ox)/2)])/4}
-  sea(x,z){const c=this.at(x,z);return c?this.shore(c,x,z):this.W.cellText.has(Math.floor(x/CELL)+','+Math.floor(z/CELL))?-1:60}
+  sea(x,z){if(this.room)return-60;const c=this.at(x,z);return c?this.shore(c,x,z):this.W.cellText.has(Math.floor(x/CELL)+','+Math.floor(z/CELL))?-1:60}
   /** nearest drivable edge */
   nearest(x,z,r=160,ok=e=>this.G.cls[e]<=8){let best=-1,bd=1e9;for(const e of this.G.near(x,z,r)){if(!ok(e))continue;project(this.G,e,x,z,pr);if(pr.d<bd){bd=pr.d;best=e}}return best<0?null:{e:best,...project(this.G,best,x,z,{})}}
 }

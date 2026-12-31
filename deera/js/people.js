@@ -19,22 +19,25 @@ export const KINDS={
   lady:{o:{fem:1,head:'long',shoe:'#efe9e0',sleeve:2},a:['#b0707a','#e9e2d2','#5a8488','#c2a267'],b:['#28324a','#e8e2d6','#54433a'],f:[8,9]},
   boy:{o:{robe:'thobe',head:'qahfiya'},a:['#fbfaf6'],b:['#ffffff'],f:[7]},
   girl:{o:{robe:'abaya',fem:1,head:'bukhnuq',cover:1,rc:'#ffffff',trim:'#e0b13c'},a:['#2f7d5a','#9c3f6c','#3f659e','#a83238'],b:['#141210'],f:[11]},
+  cook:{o:{head:'cap',vest:'#fbfaf6',shoe:'#2a2a2e',cap:'#fbfaf6',sleeve:2},a:['#fbfaf6','#f1eee6'],b:['#3a3a40','#2a2a2e'],f:[5,6,4]},
+  clerk:{o:{head:'hair',shoe:'#2a2420',sleeve:2},a:['#dfe6ec','#c9d6e0','#efe8da','#b9c9b6'],b:['#2a2d33','#3c3a38'],f:[5,4,6,1]},
+  mech:{o:{head:'hair',shoe:'#2a2420',sleeve:2,belt:'#15161a'},a:['#2f4a6a','#c9713a'],b:['#2f4a6a','#26303c'],f:[5,6,4]},
   police:{o:{head:'pcap',cap:'#1a2747',shoe:'#0e0f12',belt:'#0e0f12',sleeve:2},a:['#8fb0d0'],b:['#1a2747'],f:[0,1]},
   bisht:{o:{robe:'thobe',head:'ghutra',cover:1,bisht:'#17120d'},a:['#fbfaf6'],b:['#ffffff'],f:[3,2]},
   diver:{o:{short:1,head:'hair'},a:['#fbfaf6'],b:['#fbfaf6'],f:[0]}};
-export const SKIN=['#c49b7c','#b28566','#d0ab8e','#9f7455','#85604a','#64473a','#dbb89c'];
+export const SKIN=['#c49b7c','#b28566','#d0ab8e','#9f7455','#85604a','#64473a','#dbb89c','#ece6da'];
 
 const VS=`uniform highp sampler2D uBones;uniform vec3 uOrg;in vec4 aC;in vec4 aB;in vec4 iP;in vec4 iR;in vec4 iC;in vec4 iD;out vec3 wp;out vec3 vn;out vec4 vc;out vec2 vu;out float vo;flat out vec4 vi;flat out vec4 vd;flat out float vs;
  mat4x3 bone(float b){int k=int(b+.5)*3,r=int(iR.z+.5);vec4 a=texelFetch(uBones,ivec2(k,r),0),c=texelFetch(uBones,ivec2(k+1,r),0),d=texelFetch(uBones,ivec2(k+2,r),0);return mat4x3(a.x,c.x,d.x,a.y,c.y,d.y,a.z,c.z,d.z,a.w,c.w,d.w);}
  void main(){vec4 p=vec4(position,1.);mat4x3 M=bone(aB.x);if(aB.z>.001)M=M*(1.-aB.z)+bone(aB.y)*aB.z;vec3 q=M*p;vec3 n=mat3(M)*normal;q*=iP.w;q=vec3(q.x*iR.x-q.z*iR.y,q.y,q.x*iR.y+q.z*iR.x);vn=vec3(n.x*iR.x-n.z*iR.y,n.y,n.x*iR.y+n.z*iR.x);wp=q+iP.xyz+uOrg;vc=aC;vu=uv;vo=aB.w;vi=iC;vd=iD;vs=iR.w;gl_Position=projectionMatrix*mat4(mat3(viewMatrix))*vec4(wp-cameraPosition,1.);}`;
-const FS=`uniform sampler2D uFace;in vec3 wp;in vec3 vn;in vec4 vc;in vec2 vu;in float vo;flat in vec4 vi;flat in vec4 vd;flat in float vs;uniform vec3 uSkin[7];
+const FS=`uniform sampler2D uFace;in vec3 wp;in vec3 vn;in vec4 vc;in vec2 vu;in float vo;flat in vec4 vi;flat in vec4 vd;flat in float vs;uniform vec3 uSkin[8];
  float fold(vec2 q){return texture(uNoise,q).b*.72+texture(uNoise,q*vec2(2.1,1.7)+.37).b*.28;}
  void main(){if(uDepth>.5){oC=vec4(1.);return;}vec3 n=normalize(vn),v=uCam-wp;float d=length(v);v/=d;float back=dot(n,v)<0.?1.:0.;if(back>.5)n=-n;vec3 gn=n;int k=int(vc.w+.5);vec3 a=lin(vc.rgb),sk=uSkin[int(vi.w+.5)];float ao=1.-vo,rough=.92,f0=.028,sheen=0.;
   if(k==1||k==4){a=sk;rough=.52;f0=.030;}else if(k==2){a=lin(vi.rgb)*lin(vc.rgb)*.80;sheen=.5;}else if(k==3){a=lin(vd.rgb)*.82;sheen=.45;}
   else if(k==5){vec2 q=vu*vec2(46.,46.),w=fwidth(q),g=fract(q)-.5;float fl=smoothstep(.35,1.1,max(w.x,w.y));vec2 c=floor(q);float ch=mod(c.x+c.y,2.);float s=max(step(max(abs(g.x),abs(g.y)),.30)*ch,step(abs(abs(g.x)-abs(g.y)),.14)*(1.-ch));s=mix(s,.44,fl);a=mix(vec3(.74),lin(vd.rgb)*.85,s);sheen=.4;}
   else if(k==6){rough=.42;f0=.045;}else if(k==7){float h=texture(uNoise,vec2(vu.x*9.,vu.y*.8)).r;a*=.55+.9*h;n=normalize(n+cross(n,vec3(0.,1.,0.))*(h-.5)*.8);rough=.48;f0=.05;}
   else if(k==8){vec2 g=fract(vu*vec2(70.,95.))-.5;float h=smoothstep(.12,.2,length(g))*(1.-smoothstep(12.,30.,d));a*=mix(1.,.80+.2*h,1.-smoothstep(8.,20.,d));}
-  if(k==4&&vu.x>-.01&&vu.x<1.01){float i=vd.w;vec4 f=texture(uFace,(vec2(mod(i,4.),floor(i/4.))+vec2(clamp(vu.x,.004,.996),1.-clamp(vu.y,.004,.996)))/vec2(4.,3.));a=mix(a,lin(f.rgb/max(f.a,.01)),f.a);}
+  if(k==4&&vd.w>-.5&&vu.x>-.01&&vu.x<1.01){float i=vd.w;vec4 f=texture(uFace,(vec2(mod(i,4.),floor(i/4.))+vec2(clamp(vu.x,.004,.996),1.-clamp(vu.y,.004,.996)))/vec2(4.,3.));a=mix(a,lin(f.rgb/max(f.a,.01)),f.a);}
   if((k==2||k==3||k==5||k==0)&&d<34.){ // folds of the cloth
    bool sl=vu.x>5.;float amp=(1.-smoothstep(14.,34.,d));vec2 m=sl?vec2(.62,.85):vec2(.62,.10),o=vec2(vs*3.7,vs*1.9);vec2 q=vu*m+o;float e=.010,h=fold(q),hx=fold(q+vec2(e*m.x,0.))-h,hy=fold(q+vec2(0.,e*m.y))-h;float st=k==0?.5:k==3||k==5?.75:1.;
    vec3 T=normalize(cross(vec3(0.,1.,0.),n)+vec3(1e-4,0.,0.)),B=cross(n,T);n=normalize(n-(T*hx+B*hy)/e*(sl?.020:mix(.048,.024,smoothstep(.7,1.3,vu.y)))*st*amp);ao*=mix(1.,.88+.20*smoothstep(.30,.60,h),amp*st*(sl?.5:1.));
@@ -60,7 +63,7 @@ export const ANIM={
   cheer(o,t,q){ANIM.idle(o,t,q);const b=Math.abs(S(t*5+q*6));set(o,3,2.6+b*.3,.3);set(o,5,2.6+b*.3,-.3);set(o,4,.4);set(o,6,.4);o[43]=b*.10},
   clap(o,t,q){ANIM.idle(o,t,q);const b=S(t*11+q*4)*.18;set(o,3,.95,-.25+b,-.25);set(o,5,.95,.25-b,.25);set(o,4,1.05);set(o,6,1.05)},
   ardha(o,t,q){ANIM.idle(o,t,q);const b=S(t*3.2+q*.2);set(o,0,.02+.05*b,0,.10*b);set(o,5,1.9+.35*b,-.35);set(o,6,.35+.25*b);set(o,3,.5+.15*b,.2);set(o,4,1.1);set(o,7,.12*Math.max(0,b));set(o,8,-.3*Math.max(0,b));set(o,10,.12*Math.max(0,-b));set(o,11,-.3*Math.max(0,-b));o[43]=.03*Math.abs(b);set(o,13,1.2)},
-  sit(o,t,q){set(o,0,.12);set(o,1,-.02+S(t*1.4)*.01);set(o,2,0,0,S(t*.4+q)*.2);set(o,7,1.42,.10);set(o,10,1.42,-.10);set(o,8,-1.30);set(o,11,-1.30);set(o,3,.55,.12);set(o,5,.55,-.12);set(o,4,.95);set(o,6,.95);o[43]=-.42},
+  sit(o,t,q){set(o,0,.12);set(o,1,-.02+S(t*1.4)*.01);set(o,2,0,0,S(t*.4+q)*.2);set(o,7,1.42,.10);set(o,10,1.42,-.10);set(o,8,-1.30);set(o,11,-1.30);set(o,3,.38,.05,-.10);set(o,5,.38,-.05,.10);set(o,4,.74);set(o,6,.74);o[43]=-.42},
   drive(o,t,q,p,k){ANIM.sit(o,0,0);set(o,3,1.12+k*.25,-.05);set(o,5,1.12-k*.25,.05);set(o,4,.55);set(o,6,.55);set(o,2,0,0,k*.35)},
   floor(o,t,q){set(o,0,.10);set(o,1,.12);set(o,2,-.05+S(t*.8+q)*.05,0,S(t*.35+q*4)*.3);set(o,7,1.45,-.62);set(o,10,1.45,.62);set(o,8,-2.1);set(o,11,-2.1);set(o,3,.45,.2);set(o,5,.45,-.2);set(o,4,.8);set(o,6,.8+.3*Math.max(0,S(t*.7+q*5)));o[43]=-.80},
   swim(o,t,q,p){const s=S(p),c=Cs(p);o[45]=1.25;o[43]=-.55+.05*c;set(o,2,.75);set(o,3,1.9+s*1.25,.3);set(o,5,1.9-s*1.25,-.3);set(o,4,.35);set(o,6,.35);set(o,7,S(p*2)*.32);set(o,10,-S(p*2)*.32);set(o,8,-.2);set(o,11,-.2);set(o,0,0,s*.18)},
@@ -76,6 +79,32 @@ export const ANIM={
   climb(o,t,q,p){const s=S(p*PI);set(o,3,2.6-p*1.6,.05);set(o,5,2.6-p*1.6,-.05);set(o,4,.5+s);set(o,6,.5+s);set(o,7,.4+s*1.0);set(o,8,-.6-s*1.1);set(o,10,.1);set(o,11,-.4);set(o,0,-.15*s)},
   carry(o,t,q,p,k){if(k>.02)gait(o,p,Math.min(.4,k),1);else ANIM.idle(o,t,q);set(o,3,.95,-.02);set(o,5,.95,.02);set(o,4,.75);set(o,6,.75)},
   offer(o,t,q){ANIM.idle(o,t,q);set(o,5,1.05,-.02);set(o,6,.55);set(o,1,-.12);set(o,2,-.05)},
+  // ---- prayer: standing, raised hands, bowing, on the ground, kneeling
+  qiyam(o,t,q){set(o,1,.01+S(t*1.3+q*9)*.008);set(o,2,-.30);set(o,3,.42,-.02,-.30);set(o,5,.46,.02,.30);set(o,4,1.62,.35,-.55);set(o,6,1.52,-.35,.55);set(o,7,.02);set(o,10,-.02);set(o,8,-.03);set(o,11,-.02)},
+  stand(o,t,q){ANIM.qiyam(o,t,q);set(o,3,.06,.06);set(o,5,.06,-.06);set(o,4,.12);set(o,6,.12)},
+  takbir(o,t,q){ANIM.qiyam(o,t,q);set(o,2,-.05);set(o,3,1.0,.62,.35);set(o,5,1.0,-.62,-.35);set(o,4,2.15);set(o,6,2.15)},
+  ruku(o,t,q){const b=S(t*1.2+q*5)*.008;o[42]=-.13;set(o,0,-1.36+b);set(o,1,-.10);set(o,2,.16);set(o,7,1.38-b);set(o,10,1.38-b);set(o,8,-.04);set(o,11,-.04);set(o,3,.82,.05);set(o,5,.82,-.05);set(o,4,.12);set(o,6,.12)},
+  sujud(o,t,q){const b=S(t*1.2+q*5)*.006;o[43]=-.462;set(o,0,-2.02+b);set(o,1,-.06);set(o,2,.02);set(o,7,2.06-b);set(o,10,2.06-b);set(o,8,-1.60);set(o,11,-1.60);set(o,9,-1.15);set(o,12,-1.15);set(o,3,1.20,.30);set(o,5,1.20,-.30);set(o,4,2.30);set(o,6,2.30)},
+  julus(o,t,q){o[43]=-.640;set(o,0,-.07);set(o,1,.03+S(t*1.2+q*5)*.008);set(o,2,-.22);set(o,7,1.06,.10);set(o,10,1.06,-.10);set(o,8,-2.56);set(o,11,-2.56);set(o,9,-1.2);set(o,12,-1.2);set(o,3,.42,.06);set(o,5,.42,-.06);set(o,4,.30);set(o,6,.30)},
+  dua(o,t,q){ANIM.julus(o,t,q);set(o,2,-.05);set(o,3,.62,.02,-.12);set(o,5,.62,-.02,.12);set(o,4,1.62);set(o,6,1.62)},
+  wudu(o,t,q){const s=S(t*6+q),f=S(t*.55)>.1;set(o,0,-.38);set(o,1,-.20);set(o,2,-.12);set(o,7,.42);set(o,10,.42);set(o,8,-.10);set(o,11,-.10);if(f){set(o,3,1.35,-.10,-.2);set(o,5,1.35,.10,.2);set(o,4,1.75+.12*s);set(o,6,1.75-.12*s)}else{set(o,3,.95+.10*s,-.12,-.35);set(o,5,.95-.10*s,.12,.35);set(o,4,.55);set(o,6,.55)}},
+  // ---- everyday life
+  eat(o,t,q){ANIM.sit(o,t,q);const c=(t*.42+q)%1,k=c<.5?S(c*2*PI):0;set(o,5,.72+.42*k,-.10+.06*k,.12);set(o,6,1.05+1.22*k);set(o,2,-.10+.06*k);set(o,3,.72,.08,-.1);set(o,4,1.0)},
+  eatfloor(o,t,q){ANIM.floor(o,t,q);const c=(t*.42+q)%1,k=c<.5?S(c*2*PI):0;set(o,5,.75+.45*k,-.10,.12);set(o,6,.70+1.55*k);set(o,2,-.12+.06*k)},
+  drink(o,t,q){ANIM.idle(o,t,q);const c=(t*.36+q)%1,k=c<.55?S(c/.55*PI):0;set(o,5,.55+.62*k,-.06,.14);set(o,6,1.25+.95*k);set(o,2,.10*k)},
+  sip(o,t,q){ANIM.sit(o,t,q);const c=(t*.22+q)%1,k=c<.4?S(c/.4*PI):0;set(o,5,.66+.50*k,-.08,.14);set(o,6,1.20+1.02*k);set(o,2,.06*k,0,S(t*.4+q)*.25)},
+  sipfloor(o,t,q){ANIM.floor(o,t,q);const c=(t*.22+q)%1,k=c<.4?S(c/.4*PI):0;set(o,5,.62+.55*k,-.10,.14);set(o,6,1.10+1.12*k)},
+  lie(o,t,q){o[45]=-1.52;o[43]=-.80;set(o,1,.02+S(t*1.1)*.012);set(o,2,.12);set(o,3,.30,.16);set(o,5,.30,-.16);set(o,4,1.05,0,-.5);set(o,6,1.05,0,.5);set(o,7,.02,.05);set(o,10,.02,-.05);set(o,8,-.05);set(o,11,-.05)},
+  bench(o,t,q,p,k){o[45]=-1.57;o[43]=-.42;set(o,2,.05);const e=1-(k||0);set(o,3,1.52,.42*e+.12);set(o,5,1.52,-.42*e-.12);set(o,4,1.35*e,0,0);set(o,6,1.35*e,0,0);set(o,7,.55,.14);set(o,10,.55,-.14);set(o,8,-1.72);set(o,11,-1.72)},
+  curl(o,t,q,p,k){ANIM.idle(o,0,q);const a=S(p)>0?S(p):0,b=S(p)<0?-S(p):0;set(o,2,0);set(o,3,.12+.25*a,.12);set(o,5,.12+.25*b,-.12);set(o,4,.22+2.0*a);set(o,6,.22+2.0*b)},
+  squat(o,t,q,p,k){const d=1-(k??1);o[43]=-.40*d;o[42]=-.12*d;set(o,0,-.50*d);set(o,1,-.08);set(o,2,.25*d);set(o,7,1.52*d+.02,.14);set(o,10,1.52*d+.02,-.14);set(o,8,-1.95*d-.03);set(o,11,-1.95*d-.03);set(o,9,.88*d);set(o,12,.88*d);set(o,3,-.55,.85,.3);set(o,5,-.55,-.85,-.3);set(o,4,2.05);set(o,6,2.05)},
+  fish(o,t,q,p,k){ANIM.idle(o,0,q);const j=(k||0)*S(t*13)*.07;set(o,0,.03+.05*(k||0));set(o,1,.02+.08*(k||0));set(o,3,.80+j,-.16,-.22);set(o,4,1.12);set(o,5,.68+j,.02,.18);set(o,6,1.02);set(o,2,-.10,0,S(t*.5)*.10);set(o,7,.16);set(o,10,-.20);set(o,11,-.08)},
+  cast(o,t,q,p){ANIM.idle(o,0,q);const k=Math.min(1,p),a=k<.45?k/.45:1-(k-.45)/.55*.9,f=k<.45?0:Math.min(1,(k-.45)/.2);set(o,5,.68+1.75*a*(1-f*.55),-.10);set(o,6,1.0+.7*a*(1-f));set(o,3,.80+1.45*a*(1-f*.55),-.1);set(o,4,1.12+.6*a*(1-f));set(o,1,.10*a-.16*f)},
+  serve(o,t,q){ANIM.idle(o,t,q);const s=S(t*1.7+q*6),u=Math.max(0,S(t*.8+q*3));set(o,1,-.08);set(o,2,-.18);set(o,3,.55+.20*s*u,.02,-.12);set(o,5,.60-.20*s*u,-.02,.12);set(o,4,.95+.15*s);set(o,6,.95-.15*s)},
+  type(o,t,q){ANIM.sit(o,t,q);const s=S(t*7+q*4)*.05;set(o,3,.60+s,-.05);set(o,5,.60-s,.05);set(o,4,1.12);set(o,6,1.12);set(o,2,-.12)},
+  barber(o,t,q){ANIM.idle(o,t,q);const s=S(t*4+q);set(o,1,-.10);set(o,2,-.22);set(o,3,1.15,.10,-.15);set(o,4,.85+.08*s);set(o,5,1.20+.06*s,-.10,.15);set(o,6,.80+.16*S(t*9))},
+  pour(o,t,q){ANIM.idle(o,t,q);const k=.5+.5*S(t*1.3+q);set(o,3,.95+.25*k,.10);set(o,4,.95);set(o,5,.70,-.08);set(o,6,1.05);set(o,2,-.18)},
+  pray0(o,t,q){ANIM.qiyam(o,t,q)},
   hands(o,t,q){ANIM.idle(o,0,q);set(o,3,2.7,.45);set(o,5,2.7,-.45);set(o,4,.7);set(o,6,.7)},
   work(o,t,q){ANIM.idle(o,t,q);const s=S(t*3.4+q*6);set(o,0,-.22);set(o,1,-.18+.06*s);set(o,3,.75+.25*s,.05,-.2);set(o,5,.65+.25*s,-.15,.2);set(o,4,.7);set(o,6,.9);set(o,2,-.1)},
   scold(o,t,q){ANIM.idle(o,t,q);const s=S(t*8);set(o,5,1.35+.18*s,-.18);set(o,6,.85+.3*s);set(o,3,.2,.55);set(o,4,1.7);set(o,1,-.08);set(o,2,-.05+.05*s)}
@@ -92,7 +121,7 @@ function solve(o,out,off){for(let b=0;b<NB;b++){const x=o[b*3],y=o[b*3+1],z=o[b*
 
 const pickN=(a,r)=>a[Math.floor(r*a.length)%a.length],cl=new THREE.Color(),rgb=h=>{cl.setStyle(h,THREE.LinearSRGBColorSpace);return[cl.r,cl.g,cl.b]};
 /** what one person looks like, from a random number 0..1 */
-export function looks(kind,r,o={}){const K=KINDS[kind],q=(r*7.13)%1,w=(r*3.71)%1,s=(r*11.9)%1;const wk=kind==='worker';return{kind,seed:r,a:rgb(o.a||pickN(K.a,r)),b:rgb(o.b||pickN(K.b,q)),skin:o.skin??(wk?3+Math.floor(s*3):Math.floor(s*4)),face:o.face??pickN(K.f,w),scale:o.scale??(kind==='boy'?.68+q*.12:kind==='girl'?.62+q*.12:kind.startsWith('abaya')||kind==='lady'?.93+q*.05:.97+q*.07)}}
+export function looks(kind,r,o={}){const K=KINDS[kind],q=(r*7.13)%1,w=(r*3.71)%1,s=(r*11.9)%1;const wk=kind==='worker'||kind==='cook'||kind==='mech'||kind==='clerk';return{kind,seed:r,a:rgb(o.a||pickN(K.a,r)),b:rgb(o.b||pickN(K.b,q)),skin:o.skin??(wk?3+Math.floor(s*3):Math.floor(s*4)),face:o.face??pickN(K.f,w),scale:o.scale??(kind==='boy'?.68+q*.12:kind==='girl'?.62+q*.12:kind.startsWith('abaya')||kind==='lady'?.93+q*.05:.97+q*.07)}}
 
 export class Crowd{
   constructor(scene,cap=80,fleet,o={}){this.cap=cap;this.hiN=o.hi??10;this.hiR=o.hiR??13;this.fleet=fleet;this.org={value:new THREE.Vector3()};this.data=new Float32Array(NB*3*4*cap);this.tex=new THREE.DataTexture(this.data,NB*3,cap,THREE.RGBAFormat,THREE.FloatType);this.tex.needsUpdate=true;const face=faceAtlas(o.face||512);
@@ -105,6 +134,8 @@ export class Crowd{
     if(p.look2!==undefined){o[2*3+1]+=p.look2}solve(o,this.data,r*NB*12);
     const g=this.org.value,i=P.n++*16,D=P.b.array;D[i]=p.x-g.x;D[i+1]=p.y;D[i+2]=p.z-g.z;D[i+3]=L.scale;D[i+4]=Cs(p.h);D[i+5]=S(p.h);D[i+6]=r;D[i+7]=L.seed;D[i+8]=L.a[0];D[i+9]=L.a[1];D[i+10]=L.a[2];D[i+11]=L.skin;D[i+12]=L.b[0];D[i+13]=L.b[1];D[i+14]=L.b[2];D[i+15]=L.face;
     if(this.fleet&&p.shadow!==0)this.fleet.shadow(p.x,p.gy??p.y,p.z,.34,.30,p.h,.42);return r}
+  /** world position of a palm: side 0 left, 1 right */
+  palm(r,p,side,out){const b=side?6:4,k=(r*NB+b)*12,D=this.data,q=side?.215:-.215,f=p.look.scale,v=i=>(D[k+i]*.03+D[k+i+1]*.83+D[k+i+2]*q+D[k+i+3])*f,x=v(0),y=v(4),z=v(8),c=Cs(p.h),s=S(p.h);out.set(p.x+x*c-z*s,p.y+y,p.z+x*s+z*c);return out}
   /** world position and direction of the right hand of the row returned by add */
   hand(r,p,out){const k=r*NB*12+13*12,D=this.data,x=(D[k]*.02+D[k+1]*.80+D[k+2]*.215+D[k+3])*p.look.scale,y=(D[k+4]*.02+D[k+5]*.80+D[k+6]*.215+D[k+7])*p.look.scale,z=(D[k+8]*.02+D[k+9]*.80+D[k+10]*.215+D[k+11])*p.look.scale,c=Cs(p.h),s=S(p.h);out.set(p.x+x*c-z*s,p.y+y,p.z+x*s+z*c);return out}
   end(){for(const k in this.P){const p=this.P[k];p.g.instanceCount=p.n;p.q.visible=p.n>0;if(p.n){p.b.clearUpdateRanges();p.b.addUpdateRange(0,p.n*16);p.b.needsUpdate=true}}this.tex.needsUpdate=true}

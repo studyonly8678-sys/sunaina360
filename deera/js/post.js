@@ -46,9 +46,17 @@ export class Post{
     const d=new THREE.DepthTexture(W,H,THREE.UnsignedIntType);d.minFilter=d.magFilter=THREE.NearestFilter;this.main=this.rt(W,H,{depth:d,samples:this.Q.msaa||0});const a=this.Q.post>1?.5:.5;this.a0=this.rt(Math.round(W*a),Math.round(H*a),{type:THREE.UnsignedByteType,format:THREE.RGBAFormat});this.a1=this.rt(Math.round(W*a),Math.round(H*a),{type:THREE.UnsignedByteType,format:THREE.RGBAFormat});
     this.b=[];this.u=[];let x=W>>1,y=H>>1;for(let i=0;i<6&&Math.min(x,y)>5;i++){this.b.push(this.rt(x,y));this.u.push(this.rt(x,y));x>>=1;y>>=1}this.r0=this.rt(W>>2,H>>2);this.all=[this.main,this.a0,this.a1,...this.b,...this.u,this.r0]}
   pass(m,t){this.q.material=m;this.R.setRenderTarget(t);this.R.render(this.sc,this.cam)}
-  /** draw(rt): renders the scene; then everything the eye does */
-  render(scene,cam,dt=1/60){const R=this.R;if(!this.on){R.setRenderTarget(null);R.render(scene,cam);return}
-    const ac=R.autoClear;R.setRenderTarget(this.main);R.clear(true,true,false);R.render(scene,cam);this.calls=R.info.render.calls;this.tris=R.info.render.triangles;R.autoClear=false;const D=this.main.depthTexture,p=cam.projectionMatrix.elements,P=[1/p[0],1/p[5],cam.near,cam.far];
+  /** renders the scene; then everything the eye does */
+  render(scene,cam,dt=1/60){this.open();this.draw(scene,cam);this.close(cam,dt)}
+  /** start a picture made of several drawings on top of each other */
+  open(){const R=this.R;this.ac=R.autoClear;R.setRenderTarget(this.on?this.main:null);R.autoClear=false;R.clear(true,true,false);this.calls=this.tris=0}
+  draw(scene,cam){const R=this.R;R.render(scene,cam);this.calls+=R.info.render.calls;this.tris+=R.info.render.triangles}
+  /** limit drawing to a part of the picture (0..1 from the lower left) or to all of it */
+  clip(r){const R=this.R;if(this.on){const m=this.main;m.scissorTest=!!r;if(r)m.scissor.set(Math.floor(r[0]*m.width),Math.floor(r[1]*m.height),Math.ceil((r[2]-r[0])*m.width)+1,Math.ceil((r[3]-r[1])*m.height)+1);else m.scissor.set(0,0,m.width,m.height);R.setRenderTarget(m)}else{const s=R.getSize(this.sv||(this.sv=new THREE.Vector2()));R.setScissorTest(!!r);if(r)R.setScissor(Math.floor(r[0]*s.x),Math.floor(r[1]*s.y),Math.ceil((r[2]-r[0])*s.x)+1,Math.ceil((r[3]-r[1])*s.y)+1);R.setRenderTarget(null)}}
+  /** forget distances: what is drawn next covers what is there */
+  over(){const R=this.R;R.setRenderTarget(this.on?this.main:null);R.clear(false,true,false)}
+  close(cam,dt=1/60){const R=this.R,ac=this.ac;if(!this.on){R.autoClear=ac;return}
+    const D=this.main.depthTexture,p=cam.projectionMatrix.elements,P=[1/p[0],1/p[5],cam.near,cam.far];
     this.ao.uniforms.tD.value=D;this.ao.uniforms.uP.value.set(...P);this.ao.uniforms.uR.value.set(this.a0.width,this.a0.height);this.pass(this.ao,this.a0);
     const B=this.blur.uniforms;B.tA.value=this.a0.texture;B.uE.value.set(1.4/this.a0.width,0);this.pass(this.blur,this.a1);B.tA.value=this.a1.texture;B.uE.value.set(0,1.4/this.a0.height);this.pass(this.blur,this.a0);
     const dn=this.down.uniforms;let src=this.main;this.b.forEach((t,i)=>{dn.tC.value=src.texture;dn.uE.value.set(1/src.width,1/src.height);dn.uF.value=i?0:1;this.pass(this.down,t);src=t});

@@ -15,6 +15,7 @@ export class Body{
 export class Player extends Body{
   constructor(g,x,z,h){super(x,z,h,looks('thobe',.13,{a:'#fbfaf6',b:'#ffffff',skin:1,face:0,scale:1}));this.g=g;this.state='foot';this.car=null;this.hp=100;this.air=1;this.weapon=0;this.cool=0;this.stam=1;this.lock=0;this.peak=0;this.hide=false;this.combo=0;this.carry=null}
   get frozen(){return this.lock>0||this.state==='cut'}
+  get eye(){return this.act&&this.act.eye||1.56}
   place(x,z,h,y){this.x=x;this.z=z;if(h!==undefined)this.h=h;this.vx=this.vz=this.vy=0;const o=this.g.phys.ground(x,z,y??this.g.world.T.h(x,z)+.6,gr);this.y=this.gy=o.h;this.state='foot';this.anim='idle';this.w=1;return this}
   update(dt){const g=this.g,P=g.phys,inp=g.input;this.cool=Math.max(0,this.cool-dt);this.lock=Math.max(0,this.lock-dt);this.hurtT=Math.max(0,(this.hurtT||0)-dt);
     if(this.hp<100&&this.hp>0&&g.time-(this.lastHurt||-9)>9)this.hp=Math.min(100,this.hp+dt*2.2);
@@ -22,15 +23,16 @@ export class Player extends Body{
     if(this.state==='enter'){this.entering(dt);this.tick(dt);return}
     if(this.state==='climb'){this.climbing(dt);this.tick(dt);return}
     if(this.state==='fall'){this.falling(dt);this.tick(dt);return}
+    if(this.act){this.acting(dt);this.tick(dt);return}
     // wish direction relative to the camera
     let mx=inp.mx,my=inp.my;if(this.frozen||!inp.on)mx=my=0;const m=Math.min(1,Math.hypot(mx,my)),cy=Math.cos(g.cam.yaw),sy=Math.sin(g.cam.yaw);let wx=0,wz=0;if(m>.08){const l=Math.hypot(mx,my);wx=(cy*my-sy*mx)/l;wz=(sy*my+cy*mx)/l}
     const o=P.ground(this.x,this.z,this.y+.55,gr),deep=o.wet>1.05&&this.y<.2;
     if(this.state==='swim'||deep)this.swimming(dt,wx,wz,m,o);else this.walking(dt,wx,wz,m,o);
     this.tick(dt)}
-  walking(dt,wx,wz,m,o){const g=this.g,P=g.phys,inp=g.input;this.state='foot';const aim=inp.is('aim')&&this.weapon>0,run=inp.is('run')&&this.stam>.02&&!this.carry&&m>.5,slow=g.hush?.62:1;let s=m<.08?0:run?RUN:inp.kind==='keys'?JOG:m>.92?JOG+1.1:WALK+(JOG-WALK)*clamp((m-.35)/.55,0,1);if(this.carry)s=Math.min(s,2.7);if(aim)s=Math.min(s,1.7);s*=slow*(o.wet>.3?.55:1)*(o.kind===3?.88:1);
+  walking(dt,wx,wz,m,o){const g=this.g,P=g.phys,inp=g.input;this.state='foot';const aim=inp.is('aim')&&this.weapon>0,run=inp.is('run')&&this.stam>.02&&!this.carry&&m>.5,slow=(g.hush?.62:1)*(this.room?this.room.def.pace||.60:1);let s=m<.08?0:run?RUN:inp.kind==='keys'?JOG:m>.92?JOG+1.1:WALK+(JOG-WALK)*clamp((m-.35)/.55,0,1);if(this.carry)s=Math.min(s,2.7);if(aim)s=Math.min(s,1.7);s*=slow*(o.wet>.3?.55:1)*(o.kind===3?.88:1);
     if(this.anim==='punch'&&this.t<.34||this.anim==='toss'&&this.t<.5||this.anim==='offer')s*=.15;
     this.stam=clamp(this.stam+(run&&s>5?-dt*.055:dt*.14),0,1);const a=1-Math.exp(-(this.on?11:2)*dt);this.vx+=(wx*s-this.vx)*a;this.vz+=(wz*s-this.vz)*a;
-    this.x+=this.vx*dt;this.z+=this.vz*dt;const hit=this.walls(P);this.wall=hit;g.traffic&&g.traffic.block(this);
+    this.x+=this.vx*dt;this.z+=this.vz*dt;const hit=this.walls(P);this.wall=hit;!this.room&&g.traffic&&g.traffic.block(this);
     // vertical
     const q=P.ground(this.x,this.z,this.y+.55,gr);this.gy=q.h;this.kind=q.kind;this.edge=q.e;
     if(this.on){if(inp.take('jump')&&!this.frozen&&inp.on){if(!this.tryClimb()){this.vy=4.3;this.on=false;this.peak=this.y;g.sfx('step',.5)}}
@@ -39,6 +41,8 @@ export class Player extends Body{
     const v=this.speed;if(aim){this.h=g.cam.yaw}else if(v>.4&&m>.08){const d=wrap(Math.atan2(this.vz,this.vx)-this.h);this.h=wrap(this.h+d*Math.min(1,dt*(v>5?9:12)));this.lean=clamp(d*.6,-.2,.2)}
     if(this.anim==='punch'&&this.t<.36||this.anim==='toss'&&this.t<.55||this.anim==='offer'&&this.t<1.4||this.anim==='wave'&&this.t<1.5&&v<.4)this.ph=this.anim==='punch'?this.t/.36:this.t/.55;
     else if(!this.on)this.play('air',.12);else if(this.carry){this.gait(dt,v);this.k=clamp(v/6,0,.4);this.play('carry')}else if(aim&&this.weapon===2)this.play('aim',.12);else if(v>.25){if(this.anim!=='gait')this.play('gait',.16);const p0=Math.floor(this.ph/Math.PI);this.gait(dt,v);if(Math.floor(this.ph/Math.PI)!==p0)g.sfx('step',v>5?.55:.3,this.kind)}else if(this.emote){this.play(this.emote)}else this.play('idle',.25)}
+  /** sitting, eating, praying, lifting…: act={anim,x,z,y,h,end:text on the button,stop(),tick(dt),ph,k,eye} */
+  acting(dt){const a=this.act;a.t=(a.t||0)+dt;this.vx=this.vz=0;const k=Math.min(1,dt*(a.quick||7));if(a.x!==undefined){this.x+=(a.x-this.x)*k;this.z+=(a.z-this.z)*k}const y=a.y??this.gy;this.y+=(y-this.y)*k;if(a.h!==undefined)this.h=wrap(this.h+wrap(a.h-this.h)*k);this.play(a.anim,a.fade||.35);if(a.ph!==undefined)this.ph=a.ph;if(a.k!==undefined)this.k=a.k;a.tick&&a.tick(dt,a);if(this.act&&a.free!==0&&a.stop&&a.t>.8&&Math.hypot(this.g.input.mx,this.g.input.my)>.55&&this.g.input.on)a.stop()}
   swimming(dt,wx,wz,m,o){const g=this.g,P=g.phys;if(this.state!=='swim'){this.state='swim';g.sfx('splash',clamp(-this.vy*.2+.3,.2,1));if(this.vy<-4)g.fx.splash(this.x,this.z,1.2)}this.on=true;const inp=g.input,run=inp.is('run')&&this.stam>.02,s=m<.08?0:run?2.9:1.9;this.stam=clamp(this.stam+(run&&s?-dt*.07:dt*.05),0,1);const a=1-Math.exp(-2.6*dt);this.vx+=(wx*s-this.vx)*a;this.vz+=(wz*s-this.vz)*a;this.x+=this.vx*dt;this.z+=this.vz*dt;this.walls(P,-.4);const q=P.ground(this.x,this.z,.8,gr);this.gy=q.h;
     // diving for pearls keeps its own depth
     if(this.dive!==undefined){this.diving(dt,q)}else{this.y+=(-.80+Math.sin(this.t*1.4)*.05-this.y)*Math.min(1,dt*5);if(m>.08)this.play('swim',.3);else this.play('tread',.35)}
