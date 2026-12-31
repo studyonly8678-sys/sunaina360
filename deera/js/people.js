@@ -91,6 +91,8 @@ export const ANIM={
   /** both hands against something heavy, the feet dig in */
   push(o,t,q){const s=S(t*2.7+q*6);set(o,0,-.50+.03*s);set(o,1,-.10);set(o,2,.30,.10*S(t*.7));set(o,3,1.52,-.12,-.05);set(o,5,1.52,.12,.05);set(o,4,.34+.10*s);set(o,6,.34+.10*s);set(o,7,.86+.20*s,.04);set(o,8,-.70-.16*s);set(o,10,-.26-.18*s,-.04);set(o,11,-.24+.10*s)},
   behold(o,t,q){ANIM.idle(o,t,q);const b=S(t*1.1)*.015;set(o,5,.45+b,-.10,-.70);set(o,6,1.38-b,0,-.88);set(o,2,-.34,0,-.10)},beholdfloor(o,t,q){ANIM.floor(o,t,q);const b=S(t*1.1)*.015;set(o,5,.62+b,-.10,-.70);set(o,6,1.22-b,0,-.88);set(o,2,-.34,0,-.10)},
+  /** something long lies on both open hands in front of the chest */
+  hold(o,t,q){ANIM.idle(o,t,q);const b=S(t*1.1)*.012;set(o,5,.15+b,.10,-.10);set(o,6,1.05-b,1.20,-.10);set(o,3,.15+b,-.10,.10);set(o,4,1.05-b,-1.20,.10);set(o,2,-.10,0,0);set(o,1,-.05)},
   offer(o,t,q){ANIM.idle(o,t,q);set(o,5,1.05,-.02);set(o,6,.55);set(o,1,-.12);set(o,2,-.05)},
   // ---- prayer: standing, raised hands, bowing, on the ground, kneeling
   qiyam(o,t,q){set(o,1,.01+S(t*1.3+q*9)*.008);set(o,2,-.30);set(o,3,.42,-.02,-.30);set(o,5,.46,.02,.30);set(o,4,1.62,.35,-.55);set(o,6,1.52,-.35,.55);set(o,7,.02);set(o,10,-.02);set(o,8,-.03);set(o,11,-.02)},

@@ -49,7 +49,8 @@ export function extend(g,{LS,SAVE,SET}){
     if(id==='radio')return['الراديو',[...STATIONS.map((s,k)=>({t:s.n,s:s.s,i:g.audio.station===k?'check':'music',f:()=>{g.audio.tune(k);S.radio=k;close();g.ui.toast('شغّلت '+s.n,'music')}})),{t:'اسكّت الراديو',i:'x',f:()=>{g.audio.tune(-1);S.radio=-1;close()}}]];
     if(id==='cars')return['سياراتي',S.cars.length?S.cars.map(r=>({t:r.nick,s:`${km(g.dist(r.x,r.z))} عنك — بانزين ${Math.round((r.fuel??1)*100)}٪`,i:'car',f:()=>{close();g.ui.menu({title:r.nick,items:[{t:'وين واقفة؟',s:'الطريق على الخريطة',i:'pin',f:()=>g.gps.set(r.x,r.z,r.nick,true)},{t:'خل حمّود ييبها لك',s:'تكلّف ١٫٥٠٠ د.ب',i:'car',off:S.money<1.5||P.car||P.room,f:()=>{const[x,z,h]=g.park(P.x,P.z);g.money(-1.5,'توصيل السيارة');g.bring(r,x,z,h);g.sfx('horn',.7,1,x,z);g.ui.toast(r.nick+' وصلت يمّك','car')}}]})}})):['ما عندك سيارة للحين. زور معرض بو فهد في سلماباد، أو تاكسي ومشي أحسن للصحّة!']];
     if(id==='bank')return['البنك',[{t:bd(S.money)+' د.ب',s:'الرصيد',i:'bank'},{t:Math.round(S.stat.km*10)/10+' كم',s:'سقت لين الحين',i:'car'},{t:String(S.stat.salam),s:'سلّمت على الناس',i:'wave'},{t:String(S.stat.help||0),s:'فزعات',i:'heart'}]];
-    return['—',['قريب إن شاء الله']]};
+    if(id==='work')return['شغل وأنشطة',[{t:'مكتب التوظيف',s:'شغل في الكرك والصالون والورشة',i:'cash',f:()=>{close();g.gps.set(4074,-8474.6,'مكتب التوظيف',true);g.ui.toast('الطريق على الخريطة','pin')}},'التاكسي والتوصيل والحداق… قريب إن شاء الله']];
+    return['الديرة تيل',['ما في شي هني للحين']]};
   // ------------------------------------------------------------------ starting a day
   /** out of every room, at once */
   g.leaveAll=()=>{g.rooms&&g.rooms.clear();g.games&&g.games.stop();g.player.act=null;g.player.emote=null;g.things&&g.things.hold(null)};

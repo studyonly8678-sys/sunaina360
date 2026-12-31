@@ -131,10 +131,10 @@ kbd{display:inline-block;min-width:1.7em;text-align:center;font:700 .86em Tajawa
 .t .act{display:none}
 .t .goal{font-size:.98rem;max-width:44vw}
 .t .toast,.t .hint{font-size:.92rem}
-.t.port .goal{top:calc(9.6rem + var(--sat));max-width:92vw;width:max-content;left:50%}
-.t.port .tl{top:calc(14.4rem + var(--sat));width:min(20rem,86vw)}
+.t.port .goal{top:calc(10.8rem + var(--sat));max-width:92vw;width:max-content;left:50%}
+.t.port .tl{top:calc(15.2rem + var(--sat));width:min(20rem,86vw)}
 .t.port .sub{bottom:calc(19.5rem + var(--sab));width:92vw}
-.t.port .br{bottom:calc(16.6rem + var(--sab))}
+.t.port .br{right:auto;left:calc(1rem + var(--sal));transform:none;justify-items:end;max-width:52vw;bottom:calc(11.2rem + var(--sab))}
 .t.port .cine .sub,.t.cine.port .sub{bottom:calc(10.6vh + 1rem)}
 .t.cine .touch{display:none}
 
