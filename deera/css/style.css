@@ -94,7 +94,7 @@ kbd{display:inline-block;min-width:1.7em;text-align:center;font:700 .86em Tajawa
 .cine:before,.cine:after{content:'';position:absolute;left:0;right:0;height:9.5vh;background:#000;z-index:-1}
 .cine:before{top:0;animation:cb .5s}.cine:after{bottom:0;animation:cb .5s}
 @keyframes cb{from{height:0}}
-.cine .hud{opacity:0}.cine .sub{bottom:calc(10.6vh + 1rem)}
+.cine .banner{top:12%}.cine .hud{opacity:0}.cine .sub{bottom:calc(10.6vh + 1rem)}
 .hud{position:absolute;inset:0;transition:opacity .3s}
 .fade{position:absolute;inset:0;background:#070b0d;opacity:0}
 .banner{position:absolute;left:0;right:0;top:27%;display:grid;justify-items:center;text-align:center;animation:ban .5s cubic-bezier(.2,1.3,.4,1)}

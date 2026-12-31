@@ -46,7 +46,7 @@ export class UI{
   newDay(){this.g.newDay&&this.g.newDay()}
   // ------------------------------------------------ speech
   sub(name,text,color='#f0b84a',go){const e=this.e.sub;if(!text){e.innerHTML='';return}e.innerHTML=(name?`<b style="color:${color}">${esc(name)}</b>`:'')+esc(text)+(go?`<div class="go">${this.g.input.kind==='touch'?'المس الشاشة':this.keys('{use}')} للي بعده</div>`:'')}
-  bubble(o,text,t=2.6){if(!o)return;for(const b of this.bubs)if(b.o===o){b.el.remove();b.dead=1}this.bubs=this.bubs.filter(b=>!b.dead);if(this.bubs.length>6){this.bubs.shift().el.remove()}const el=$(`<div class="bub${o===this.g.player?' me':''}">${esc(text)}</div>`);this.e.bub.append(el);this.bubs.push({o,el,t,w:0});if(o.kind!==undefined||o===this.g.player)this.g.sfx('voice',.5,o.grp==='F'||o.grp==='K'?2:o===this.g.player?1:0,o.x,o.z)}
+  bubble(o,text,t=2.6){if(!o)return;for(const b of this.bubs)if(b.o===o){b.el.remove();b.dead=1}this.bubs=this.bubs.filter(b=>!b.dead);if(this.bubs.length>6){this.bubs.shift().el.remove()}const el=$(`<div class="bub${o===this.g.player?' me':''}">${esc(text)}</div>`);el.style.visibility='hidden';this.e.bub.append(el);this.bubs.push({o,el,t,w:0});if(o.kind!==undefined||o===this.g.player)this.g.sfx('voice',.5,o.grp==='F'||o.grp==='K'?2:o===this.g.player?1:0,o.x,o.z)}
   /** a name that floats over somebody important */
   tag(o,text,color){const q=this.tags.get(o);if(!text){if(q){q.el.remove();this.tags.delete(o)}return}if(q){q.el.textContent=text;return}const el=$(`<div class="tagn sh" style="color:${color||'#ffd979'}">${esc(text)}</div>`);this.e.bub.append(el);this.tags.set(o,{el})}
   project(x,y,z){const c=this.g.cam.c;v3.set(x,y,z).project(c);if(v3.z>1)return null;return[(v3.x*.5+.5)*innerWidth,(.5-v3.y*.5)*innerHeight]}

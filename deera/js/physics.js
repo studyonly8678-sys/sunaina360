@@ -37,7 +37,9 @@ export class Phys{
           const l=Math.sqrt(l2),sd=(qx*dz-qz*dx)/l;if(t0>0&&t0<1&&sd<0){if(sd>-.8)cb(dz/l,-dx/l,r-sd,kind,S[k+5],n)}else if(d<r&&d>1e-4&&sd>=-1e-3)cb(qx/d,qz/d,r-d,kind,S[k+5],n)}
         else if(d<r){if(d>1e-4)cb(qx/d,qz/d,r-d,kind,S[k+5],n)}}
       const R=c.R;for(let q=c.rnd.s[b];q<c.rnd.s[b+1];q++){const n=c.rnd.it[q],k=n*7;if(R[k+4]<=y0||R[k+3]>=y1)continue;const qx=lx-R[k],qz=lz-R[k+1],d=Math.hypot(qx,qz),rr=r+R[k+2];if(d<rr&&d>1e-4)cb(qx/d,qz/d,rr-d,R[k+5],R[k+4],{c,n,k:R[k+6],x:c.ox+R[k],z:c.oz+R[k+1]})}});
-    for(const e of this.extra){if(e.y1<=y0||e.y0>=y1)continue;const qx=x-e.x,qz=z-e.z,d=Math.hypot(qx,qz);if(d<r+e.r&&d>1e-4)cb(qx/d,qz/d,r+e.r-d,14,e.y1,e)}}
+    for(const e of this.extra){if(e.y1<=y0||e.y0>=y1)continue;const qx=x-e.x,qz=z-e.z;if(e.hx){ // a box that is turned by e.a
+        const c=Math.cos(e.a),s=Math.sin(e.a),u=qx*c+qz*s,v=-qx*s+qz*c,cu=u<-e.hx?-e.hx:u>e.hx?e.hx:u,cv=v<-e.hz?-e.hz:v>e.hz?e.hz:v;let nu=u-cu,nv=v-cv,l=Math.hypot(nu,nv);if(l>=r)continue;if(l<1e-4){const pu=e.hx-Math.abs(u),pv=e.hz-Math.abs(v);if(pu<pv){nu=Math.sign(u)||1;nv=0;l=-pu}else{nu=0;nv=Math.sign(v)||1;l=-pv}}else{nu/=l;nv/=l}cb(nu*c-nv*s,nu*s+nv*c,r-l,14,e.y1,e);continue}
+      const d=Math.hypot(qx,qz);if(d<r+e.r&&d>1e-4)cb(qx/d,qz/d,r+e.r-d,14,e.y1,e)}}
   /** first solid hit on the way from a to b (heights ya, yb); returns the fraction 0..1, 1 when free */
   ray(ax,ya,az,bx,yb,bz){if(this.room)return this.room.ray(ax,ya,az,bx,yb,bz);let best=1;const x0=Math.min(ax,bx),x1=Math.max(ax,bx),z0=Math.min(az,bz),z1=Math.max(az,bz),dx=bx-ax,dz=bz-az;
     this.bins(x0,z0,x1,z1,(c,b)=>{const S=c.S;for(let q=c.seg.s[b];q<c.seg.s[b+1];q++){const k=c.seg.it[q]*6,px=S[k]+c.ox-ax,pz=S[k+1]+c.oz-az,ex=S[k+2]-S[k],ez=S[k+3]-S[k+1],D=dx*ez-dz*ex;if(Math.abs(D)<1e-9)continue;const t=(px*ez-pz*ex)/D,u=(px*dz-pz*dx)/D;if(t<0||t>=best||u<0||u>1)continue;const y=ya+(yb-ya)*t;if(y>S[k+4]&&y<S[k+5])best=t}});return best}
