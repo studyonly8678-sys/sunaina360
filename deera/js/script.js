@@ -1,9 +1,12 @@
 // The story runner: people speak in turn, goals and markers, companions, chases, failing and trying again from the last point.
 import{Car}from'./vehicle.js';
+import{stepBoat}from'./craft.js';
 import{route,onRoute,speedOf}from'./nav.js';
 import{wrap,clamp}from'./camera.js';
 const R=Math.random,gr={},GOLD='#f7c948';
 export class Halt extends Error{constructor(kind,why=''){super(kind);this.kind=kind;this.why=why}}
+/** how far a line gets before a car stands in its way, 0..1 */
+export function carRay(g,x0,y0,z0,x1,y1,z1){let b=1;const l=Math.hypot(x1-x0,z1-z0);for(const c of g.traffic.cars){if(c.t.air)continue;const r=c.rad+l;if((c.x-x0)**2+(c.z-z0)**2>r*r)continue;const[u0,w0]=c.local(x0,z0),[u1,w1]=c.local(x1,z1);let lo=0,hi=1;for(const[a,d,h]of[[u0,u1-u0,c.t.L/2+.1],[w0,w1-w0,c.t.W/2+.1],[y0-c.y-c.t.H/2,y1-y0,c.t.H/2+.06]]){if(Math.abs(d)<1e-6){if(Math.abs(a)>h){lo=2;break}continue}const p=(-h-a)/d,q=(h-a)/d;lo=Math.max(lo,Math.min(p,q));hi=Math.min(hi,Math.max(p,q))}if(lo<hi&&lo<b)b=lo}return b}
 /** one step of somebody walking towards a point: walls, ground and feet included. Gives the distance that is left */
 export function walk(g,q,tx,tz,s,dt,stop=.4){const P=g.phys,dx=tx-q.x,dz=tz-q.z,d=Math.hypot(dx,dz),v=d>stop?s:0,a=1-Math.exp(-7*dt);q.vx+=(dx/(d||1)*v-q.vx)*a;q.vz+=(dz/(d||1)*v-q.vz)*a;q.x+=q.vx*dt;q.z+=q.vz*dt;const w=q.walls(P);if(w&&v){q.x+=-w.nz*dt*2.2*(q.wd0||1);q.z+=w.nx*dt*2.2*(q.wd0||1);q.st0=(q.st0||0)+dt;if(q.st0>1.6){q.st0=0;q.wd0=-(q.wd0||1)}}if(!q.room&&g.traffic&&!P.room)g.traffic.block(q,false);
   const o=P.ground(q.x,q.z,q.y+.6,gr);q.y+=clamp(o.h-q.y,-dt*7,dt*6);if(Math.abs(o.h-q.y)>2)q.y=o.h;q.gy=o.h;const k=q.speed;if(k>.3){q.h=wrap(q.h+wrap(Math.atan2(q.vz,q.vx)-q.h)*Math.min(1,dt*8));if(q.anim!=='gait')q.play('gait',.18);q.gait(dt,k)}return d}
@@ -39,7 +42,7 @@ export class Driver{
     I.steer=clamp(a*2.0+av,-1,1);const t=Math.abs(a);if(t>1.2)v=Math.min(v,6);I.gas=sp<v?clamp((v-sp)*.6,.25,1):0;I.brake=sp>v+1.2?clamp((sp-v)*.25,.2,1):0;I.hand=t>1.3&&sp>8?1:0;
     if(sp>5&&(this.pt=(this.pt||0)-dt)<=0){this.pt=.12;const f=(b,L)=>g.phys.ray(c.x,c.y+.8,c.z,c.x+Math.cos(c.yaw+b)*L,c.y+.8,c.z+Math.sin(c.yaw+b)*L)*L,L=5+sp*.6,m=f(0,L);this.av=0;if(m<L*.9){const l=f(-.38,L),r=f(.38,L);this.av=(r>l?1:-1)*clamp(1.3-m/L,.2,.9);if(m<sp*.4)I.brake=1}}if(this.av)I.steer=clamp(I.steer+this.av,-1,1)}
   jump(q,L){const c=this.c,A=this.at(q,L),B=this.at(q,L+4);c.x=A[0];c.z=A[1];c.yaw=Math.atan2(B[1]-A[1],B[0]-A[0]);c.vx=Math.cos(c.yaw)*8;c.vz=Math.sin(c.yaw)*8;c.y=this.g.world.T.h(c.x,c.z)+.5;c.place(this.g.phys);c.r=0;this.tries=0;this.rev=0}
-  step(h){const c=this.c;if(c.hp<=0&&!this.o.tough){this.inp.gas=0;this.dead=1}c.asleep=false;c.step(h,this.inp,this.g.phys);for(const q of c.hits)if(q[0]>4)this.g.sfx('crash',clamp(q[0]/16,.1,.7),q[0],q[1],q[2]);c.hits.length=0}
+  step(h){const c=this.c;if(c.hp<=0&&!this.o.tough){this.inp.gas=0;this.dead=1}c.asleep=false;if(c.t.sea)stepBoat(c,h,this.inp,this.g.phys,this.g.time);else c.step(h,this.inp,this.g.phys);for(const q of c.hits)if(q[0]>4)this.g.sfx('crash',clamp(q[0]/16,.1,.7),q[0],q[1],q[2]);c.hits.length=0}
 }
 // =================================================================================================
 export class Scene{
@@ -68,7 +71,7 @@ export class Scene{
   async cine(on){const g=this.g;if(on===this.cin)return;this.cin=on;g.cut=on;g.input.on=!on&&!g.paused;g.ui.cine(on);if(on){g.player.vx=g.player.vz=0}else{g.cam.cut(null);g.cam.snap(g.player.car?g.player.car.yaw:g.player.h)}this.ok()}
   /** the camera looks at a from beside b */
   shot(a,b,o={}){const P=this.g.phys,ha=(a.st==='seat'||a.act&&a.act.anim)&&/floor|sip/.test(a.anim)?.95:a.anim==='sit'||a.anim==='sip'?1.18:1.5*(a.look?.scale||1),ay=a.y+(a.car?1.25:ha),dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz)||1,ux=dx/d,uz=dz/d;if(a===b||d>9){const h=a.h+(o.side||.5);return this.cam({x:a.x+Math.cos(h)*2.3,y:ay+.12,z:a.z+Math.sin(h)*2.3,tx:a.x,ty:ay-.05,tz:a.z,fov:o.fov||38,move:[.03,0,.03]})}
-    const L=clamp(d+.45,1.5,2.7),A=this.p===a?-1:1;let best=null;for(const s of[A,-A])for(const l of[L,L*.75,1.25])for(const w of[.62,.95,.35]){const x=a.x+ux*l-uz*s*w,z=a.z+uz*l+ux*s*w;let f=P.ray(a.x,ay,a.z,x,ay+.1,z);if(b!==a&&Math.hypot(x-b.x,z-b.z)<.42)f*=.6;if(!best||f>best.f+.02)best={f,x,z};if(f>=.999)break}this.cam({x:best.x,y:ay+.10,z:best.z,tx:a.x-uz*A*.10,ty:ay-.06,tz:a.z+ux*A*.10,fov:o.fov||40,move:[-uz*.02,0,ux*.02]})}
+    const L=clamp(d+.45,1.5,2.7),A=this.p===a?-1:1;let best=null;for(const s of[A,-A])for(const l of[L,L*.75,1.25])for(const w of[.62,.95,.35]){const x=a.x+ux*l-uz*s*w,z=a.z+uz*l+ux*s*w;let f=P.ray(a.x,ay,a.z,x,ay+.1,z);if(!a.car&&!a.room&&f>.3)f=Math.min(f,carRay(this.g,a.x,ay,a.z,x,ay+.1,z));for(const o of this.P)if(o!==a&&o!==b&&!o.hide&&f>.3){const ex=x-a.x,ez=z-a.z,m=ex*ex+ez*ez||1,t=((o.x-a.x)*ex+(o.z-a.z)*ez)/m;if(t>.1&&t<1.15&&Math.hypot(a.x+ex*t-o.x,a.z+ez*t-o.z)<.34)f*=.55}if(b!==a&&Math.hypot(x-b.x,z-b.z)<.42)f*=.6;if(!best||f>best.f+.02)best={f,x,z};if(f>=.999)break}this.cam({x:best.x,y:ay+.10,z:best.z,tx:a.x-uz*A*.10,ty:ay-.06,tz:a.z+ux*A*.10,fov:o.fov||40,move:[-uz*.02,0,ux*.02]})}
   cam(s){g_cut(this.g,s)}
   async fade(k,s=.45){await this.g.ui.fade(k,s);this.ok()}
   /** dark, change something, light again */

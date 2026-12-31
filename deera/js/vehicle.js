@@ -10,7 +10,7 @@ export class Car{
   constructor(type,x,z,yaw,o={}){this.id=uid++;this.type=type;this.t=TYPES[type];this.x=x;this.z=z;this.y=o.y??0;this.yaw=yaw;this.vx=this.vz=this.vy=this.r=0;this.pitch=this.roll=this.sp=this.sr=this.wp=this.wr=this.hv=this.wh=0;this.gp=this.gr=0;this.q=new THREE.Quaternion();this.steer=0;this.spin=0;this.sus=[0,0,0,0];this.state=0;this.dirt=o.dirt??Math.random()*.35;this.dmg=0;this.hp=100;this.seed=o.seed??Math.random();this.rgb=o.rgb||paintFor(type,this.seed*7.31%1);this.air=0;this.rpm=.2;this.gear=1;this.lamps=0;this.thr=0;this.brk=0;this.kind=6;this.gy=this.y;this.wet=0;this.hits=[];this.slip=0;this.L1=this.t.xf;this.L2=-this.t.xr||1;this.rad=Math.hypot(this.t.L,this.t.W)/2}
   get speed(){return Math.hypot(this.vx,this.vz)}
   get fwd(){return this.vx*Math.cos(this.yaw)+this.vz*Math.sin(this.yaw)}
-  place(P){const o=P.ground(this.x,this.z,this.y+.5);this.y=this.gy=o.h;this.vy=0;this.pose(P,0);return this}
+  place(P){const o=P.ground(this.x,this.z,this.y+.5);if(this.t.sea&&o.wet>.4){this.y=this.t.big||this.type==='dhow'?0:-.05;this.gy=0;this.vy=0;this.pitch=.02;this.roll=0;E.set(0,-this.yaw,.02,'YXZ');this.q.setFromEuler(E);return this}this.y=this.gy=o.h;this.vy=0;this.pose(P,0);return this}
   /** one physics step; inp: {gas,brake,steer,hand} */
   step(dt,inp,P){
     const t=this.t,c=Math.cos(this.yaw),s=Math.sin(this.yaw),hw=t.tw;

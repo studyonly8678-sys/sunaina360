@@ -6,6 +6,8 @@ import{Car,crash}from'./vehicle.js';
 import{TYPES,paintFor}from'./cars.js';
 import{wrap,clamp}from'./camera.js';
 import{CELL}from'./codec.js';
+import{stepBoat}from'./craft.js';
+const GS={};
 const p1={},p2={},UPV=new THREE.Vector3(0,1,0);
 const MIX=[['sedan',36],['suv',22],['hatch',12],['pickup',11],['taxi',4],['sport',4],['shas',5],['bus',2],['tanker',2],['police',1.4]],WILD=[['shas',30],['pickup',26],['suv',26],['sedan',12],['tanker',6]],PARK=[['sedan',42],['suv',26],['hatch',15],['pickup',10],['shas',3],['sport',4]];
 const pick=(l,r)=>{let s=0;for(const q of l)s+=q[1];r*=s;for(const q of l){r-=q[1];if(r<=0)return q[0]}return l[0][0]};
@@ -69,7 +71,7 @@ export class Traffic{
     const day=g.world.hour,busy=day<5?.28:day<7?.65:day<9.5?1:day<13?.85:day<19?1:day<23?.85:.5,want=Math.round(this.max*busy*this.dens*g.crowdK),n=this.cars.reduce((s,c)=>s+(c.ai?1:0),0);if(this.fill){for(let k=0;k<want*4&&this.cars.filter(c=>c.ai).length<want;k++)this.spawn(true);this.fill=false}else if(n<want)for(let k=0;k<2;k++)this.spawn(false);
     this.parked(x,z);if((this.st-=dt)<=0){this.st=.25;this.drawLights()}}
   // ---------------------------------------------------------- physics of cars that were hit
-  physics(dt){const P=this.g.phys,L=this.cars,me=this.g.player.car;for(const c of L){if(c.ai||c===me||c.pilot)continue;if(c.asleep)continue;c.step(dt,c.t.big||c.driver?STOP:STOP,P);if(c.speed<.15&&Math.abs(c.r)<.1&&c.on){c.still=(c.still||0)+dt;if(c.still>.7){c.asleep=!c.mine||c!==me;c.vx=c.vz=c.r=0}}else c.still=0}
+  physics(dt){const P=this.g.phys,L=this.cars,me=this.g.player.car;for(const c of L){if(c.ai||c===me||c.pilot)continue;if(c.t.sea){if(this.g.dist(c.x,c.z)<220&&P.ground(c.x,c.z,1,GS).wet>.4){stepBoat(c,dt,STOP,P,this.g.time);c.hits.length=0}continue}if(c.asleep)continue;c.step(dt,c.t.big||c.driver?STOP:STOP,P);if(c.speed<.15&&Math.abs(c.r)<.1&&c.on){c.still=(c.still||0)+dt;if(c.still>.7){c.asleep=!c.mine||c!==me;c.vx=c.vz=c.r=0}}else c.still=0}
     for(let i=0;i<L.length;i++){const a=L[i];if(a.ai||a.asleep&&a!==me)continue;for(let j=0;j<L.length;j++){const b=L[j];if(a===b||!b.ai&&!b.asleep&&j<i)continue;const dx=a.x-b.x,dz=a.z-b.z,R=a.rad+b.rad;if(dx*dx+dz*dz>R*R)continue;if(b.ai){b.anchor=false}const f=crash(a,b);if(f>0){b.asleep=false;b.still=0;if(b.pid)b.moved=true;if(f>1.1&&b.ai){this.loosen(b)}else if(b.ai){b.ai.v=Math.max(0,b.vx*Math.cos(b.yaw)+b.vz*Math.sin(b.yaw))}this.g.crashed(a,b,f)}}}}
   loosen(c){if(!c.ai)return;c.was=c.ai;c.ai=null;c.asleep=false;c.hurtAt=this.t;this.freeJ(c)}
   /** put a bumped car back on its lane, if it still stands close to it */

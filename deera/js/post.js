@@ -14,9 +14,9 @@ export class Post{
     this.ao=mk(DEPTH+`uniform vec2 uR;const int N=NS;
      void main(){float z=Z(uv);if(z>170.){oC=vec4(1.,1.,1.,1.);return;}vec3 p=V(uv);vec2 e=1./uR;vec3 r=V(uv+vec2(e.x,0.)),l=V(uv-vec2(e.x,0.)),t=V(uv+vec2(0.,e.y)),b=V(uv-vec2(0.,e.y));
       vec3 dx=abs(r.z-p.z)<abs(p.z-l.z)?r-p:p-l,dy=abs(t.z-p.z)<abs(p.z-b.z)?t-p:p-b;vec3 n=normalize(cross(dy,dx));
-      float R=mix(.75,2.6,smoothstep(6.,60.,z)),rs=min(R/(z*uP.y)*.5,.20),R2=R*R;float ph=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*6.2832;float s=0.;
+      float cl=smoothstep(1.2,8.,z),R=mix(mix(.22,.80,cl),2.6,smoothstep(8.,60.,z)),rs=min(R/(z*uP.y)*.5,.20),R2=R*R;float ph=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*6.2832;float s=0.;
       for(int i=0;i<N;i++){float a=(float(i)+.5)/float(N),g=a*6.2832*float(TURNS)+ph;vec2 q=uv+vec2(cos(g)*uP.y/uP.x,sin(g))*rs*a;if(q.x<0.||q.y<0.||q.x>1.||q.y>1.)continue;vec3 v=V(q)-p;float vv=dot(v,v),vn=dot(v,n)-.012*z*.12-.004;float f=max(R2-vv,0.);s+=f*f*f*max(vn/(vv+.012),0.);}
-      float A=max(0.,1.-s*5.2*R/(R2*R2*R2*float(N)));A=mix(A,1.,smoothstep(110.,170.,z));oC=vec4(A,z/170.,0.,1.);}`,{tD:U(null),uP:U(new THREE.Vector4()),uR:U(new THREE.Vector2())},{NS:Q.post>1?14:8,TURNS:Q.post>1?5:3});
+      float A=max(0.,1.-s*5.2*R/(R2*R2*R2*float(N)));A=mix(A,1.,max(smoothstep(110.,170.,z),.34*(1.-cl)));oC=vec4(A,z/170.,0.,1.);}`,{tD:U(null),uP:U(new THREE.Vector4()),uR:U(new THREE.Vector2())},{NS:Q.post>1?14:8,TURNS:Q.post>1?5:3});
     this.blur=mk(`uniform sampler2D tA;uniform vec2 uE;void main(){vec4 c=textureLod(tA,uv,0.);float w=1.,s=c.r,z=c.g*170.;for(int i=-3;i<=3;i++){if(i==0)continue;vec2 q=textureLod(tA,uv+uE*float(i),0.).rg;float k=exp(-abs(q.g*170.-z)*(6./(.4+z*.10)))*(1.-abs(float(i))*.18);s+=q.r*k;w+=k;}oC=vec4(s/w,c.g,0.,1.);}`,{tA:U(null),uE:U(new THREE.Vector2())});
     this.down=mk(`uniform sampler2D tC;uniform vec2 uE;uniform float uF;vec3 T(float x,float y){return min(textureLod(tC,uv+uE*vec2(x,y),0.).rgb,vec3(48.));}float k(vec3 c){return 1./(1.+max(c.r,max(c.g,c.b)));}
      void main(){vec3 a=T(-1.,-1.),b=T(1.,-1.),c=T(-1.,1.),d=T(1.,1.),e=T(0.,0.),f=T(-2.,0.),g=T(2.,0.),h=T(0.,-2.),i=T(0.,2.),j=T(-2.,-2.),l=T(2.,-2.),m=T(-2.,2.),n=T(2.,2.);
@@ -34,7 +34,7 @@ export class Post{
      vec3 film(vec3 x){x*=.92;vec3 a=(x*(2.51*x+.03))/(x*(2.43*x+.59)+.14);return clamp(a,0.,1.);}
      void main(){vec3 e=uUp>.5?cubic(uv):px(uv);vec3 a=px(uv+vec2(uT.x,0.)),b=px(uv-vec2(uT.x,0.)),c=px(uv+vec2(0.,uT.y)),d=px(uv-vec2(0.,uT.y));vec3 mn=min(e,min(min(a,b),min(c,d))),mx=max(e,max(max(a,b),max(c,d)));
       vec3 am=sqrt(clamp(min(mn,1.-mx)/max(mx,vec3(.02)),0.,1.));vec3 w=-am*uG.x;e=clamp((e+(a+b+c+d)*w)/(1.+4.*w),mn*.92,min(mx*1.08,vec3(.997)));
-      vec3 h=iv(e);float ao=textureLod(tA,uv,0.).r;float L=dot(h,vec3(.25,.6,.15));ao=mix(1.,ao,uAO*(1.-.45*smoothstep(.5,2.2,L)));h*=mix(vec3(ao),vec3(1.),.10*(1.-ao)*vec3(1.6,.9,.4));
+      vec3 h=iv(e);float ao=textureLod(tA,uv,0.).r;float L=dot(h,vec3(.25,.6,.15));ao=mix(1.,ao,uAO*(1.-.45*smoothstep(.5,2.2,L)));h*=mix(vec3(ao),vec3(1.),.10*(1.-ao)*vec3(1.25,1.,.75));
       h+=textureLod(tB,uv,0.).rgb*uG.y+textureLod(tR,uv,0.).rgb*uRay;h*=textureLod(tE,vec2(.5),0.).r;
       vec2 q=uv-.5;h*=1.-uVig*dot(q,q)*1.5;h*=vec3(1.+uWarm*.06,1.,1.-uWarm*.07);
       vec3 o=film(h);float g=dot(o,vec3(.2126,.7152,.0722));o=mix(vec3(g),o,uSat);o=pow(max(o,0.),vec3(1./2.2));o=mix(o,o*o*(3.-2.*o),uCon);

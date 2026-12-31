@@ -63,7 +63,7 @@ export function waterMesh(ground){
      float shal=smoothstep(.02,.42,l);
      vec3 r=reflect(-v,n);r.y=abs(r.y)+.01;float f=.022+.978*pow(1.-max(dot(n,v),0.),5.);f*=mix(1.,.72,smoothstep(200.,3000.,d));
      float sh=d<300.?shadowAt(wp,vec3(0.,1.,0.)):1.;vec3 body=lin(seaCol(p));body=mix(body,vec3(.24,.52,.47),shal*.5);vec3 o=body*(uSun*max(uSunDir.y,0.)*.62*(.4+.6*sh)+mix(uHor,uZen,.4)*.55+.004);
-     o=mix(o,envAt(normalize(vec3(r.x,r.y+.015,r.z)),.08+.25*smoothstep(60.,900.,d)),f);float g=pow(max(dot(r,uSunDir),0.),mix(520.,130.,smoothstep(50.,1500.,d)));o+=uSun*g*3.2*sh;o+=lampLight(wp,vec3(0.,1.,0.))*(.05+f*.9)*(.6+2.*w.x);
+     o=mix(o,envAt(normalize(vec3(r.x,r.y+.015,r.z)),.08+.25*smoothstep(60.,900.,d)),f);float g=pow(max(dot(r,uSunDir),0.),mix(520.,130.,smoothstep(50.,1500.,d)));float sk=texture(uWave,p*.83+vec2(t*.09,-t*.07)).b*texture(uWave,p.yx*.57-vec2(t*.06,t*.05)).b;o+=uSun*g*3.2*sh*mix(.05,1.,smoothstep(.02,.34,f))*mix(1.,smoothstep(.16,.42,sk)*2.2,1.-smoothstep(40.,260.,d));o+=lampLight(wp,vec3(0.,1.,0.))*(.05+f*.9)*(.6+2.*w.x);
      float wv=texture(uWave,p*.09+vec2(t*.02,-t*.016)).b;float fo=smoothstep(.20,.36,l+wv*.13-.07+.03*sin(t*.9+p.x*.05+p.y*.04))*smoothstep(.40,.62,wv+.12);o=mix(o,(uSun*max(uSunDir.y,.0)*.55+ambient(vec3(0.,1.,0.)))*.8,fo*.75);
      oC=vec4(finish(fogTo(o,wp)),mix(1.,.62,shal*(1.-f)));}`});
   const q=new THREE.Mesh(g,m);q.frustumCulled=false;q.renderOrder=70;q.layers.enable(5);return q}
