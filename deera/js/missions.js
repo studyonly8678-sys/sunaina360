@@ -4,23 +4,31 @@ import{along}from'./roads.js';
 import{A1}from'./story1.js';
 import{A2}from'./story2.js';
 import{A3}from'./story3.js';
-import{walk,follow}from'./script.js';
+import{walk,follow,carRay}from'./script.js';
 import{ar}from'./games.js';
-const R=Math.random;
+const R=Math.random,hy=Math.hypot,cos=Math.cos,sin=Math.sin;
 /** everybody who plays a part, always dressed the same */
 export const CAST={yadti:['abaya',{name:'يدّتي',look:{face:10,a:'#1d1a20',b:'#2a2530'}}],ham:['thobe',{name:'حمّود',look:{face:1}}],rashid:['thobe',{name:'النوخذة بو راشد',look:{face:3,a:'#d8ccb2'}}],khalid:['police',{name:'النقيب خالد',look:{face:0}}],
   thief:['casual',{name:'الحرامي',look:{face:4,a:'#23272f',b:'#2f3440'}}],saleh:['shmagh',{name:'بو صالح',look:{face:1,a:'#d9cfb8'}}],hamour:['bisht',{name:'الهامور',look:{face:2}}],sultan:['casual',{name:'سلطان',look:{face:0,a:'#b3202a',b:'#22252b'}}],
   mariam:['abaya2',{name:'مريم',look:{face:8,a:'#2d2433',b:'#b79ac8'}}],khal:['bisht',{name:'بو خالد',look:{face:3}}],sad:['thobe',{name:'سعد',look:{face:4}}],ibra:['casual',{name:'إبراهيم',look:{face:5,a:'#2c6a58'}}]};
+/** tone of the skin, build and size of each of them */
+const SK={yadti:[0,.31,.93],ham:[1,.27,1.0],rashid:[3,.62],khalid:[0,.45,1.03],thief:[2,.71],saleh:[1,.83],hamour:[2,.19,1.04],sultan:[1,.38],mariam:[6,.52,.95],khal:[0,.57],sad:[1,.09],ibra:[3,.77]};
 /** tools that every chapter uses */
 export const kit=g=>{const T={
-  cast:(s,k,x,z,h,o={})=>{const[a,b]=CAST[k];return s.npc(a,x,z,h,{...b,...o,look:{...b.look,...(o.look||{})}})},
+  cast:(s,k,x,z,h,o={})=>{const[a,b]=CAST[k],{kind,...r}=o;return s.npc(kind||a,x,z,h,{seed:SK[k][1],...b,...r,look:{skin:SK[k][0],scale:SK[k][2]||1.01,...b.look,...(r.look||{})}})},
   /** the nearest shop of a kind among the loaded streets: {x,z,nx,nz} */
   shop(id,x,z,R0=700){let b=null,bd=R0;for(const c of g.world.cells.values()){const L=c.near&&c.near!==1&&c.near.o.shops;if(!L)continue;for(let k=0;k<L.length;k+=8){if(L[k+4]!==id)continue;const X=c.i*512+L[k],Z=c.j*512+L[k+1],d=Math.hypot(X-x,Z-z);if(d<bd){bd=d;b={x:X,z:Z,nx:L[k+2],nz:L[k+3],d}}}}return b},
   inShop:id=>!!(g.rooms.cur&&g.rooms.cur.def===g.shopDefs[id]),inRoom:k=>!!(g.rooms.cur&&g.rooms.cur.def.key===k),
   /** a car length after car length on the same side of a street: gives (metres back)→[x,z,yaw] */
   queue(x,z,room=0){const G=g.world.G,q={},[X,Z,Y,e,s0,sd]=g.park(x,z);if(e===undefined)return b=>[X-Math.cos(Y)*b,Z-Math.sin(Y)*b,Y];let sp=s0;const back=sd>0?s0:G.len[e]-s0;if(back<room)sp=clamp(s0+sd*(room-back),2,G.len[e]-2);return b=>{along(G,e,clamp(sp-sd*b,1,G.len[e]-1),q);const u=sd*Math.max(.9,G.hw[e]-1.2);return[q.x-q.dz*u,q.z+q.dx*u,Math.atan2(q.dz*sd,q.dx*sd)]}},
+  /** how well somebody sees the player: 0 not at all … 1 */
+  eyes(q,r=15,w=.45){const p=g.player,dx=p.x-q.x,dz=p.z-q.z,d=hy(dx,dz)||1;if(d>r||q.dead||q.hide)return 0;return(dx*cos(q.h)+dz*sin(q.h))/d>w&&g.phys.ray(q.x,q.y+1.6,q.z,p.x,p.y+1.5,p.z)>.98&&carRay(g,q.x,q.y+1.6,q.z,p.x,p.y+1.5,p.z)>=.98?1.15-d/(r*1.33):0},
   /** lines while driving, spoken only when nobody else speaks: [[seconds, who, text], …] */
   chatter(s,L,o={}){let t=0,i=0,busy=0;s.each(dt=>{if(busy||i>=L.length)return;if(o.if&&!o.if())return;t+=dt;if(t<L[i][0])return;const[,w,x]=L[i++];busy=1;t=0;s.say(w,x,{t:clamp(1.2+x.length*.07,2.4,6)}).then(()=>{busy=0},()=>{})})},
+  /** a car that hunts the player: along the roads first, then straight at him. o.v top speed, o.push how hard it shoves */
+  hunter(s,c,o={}){const D=s.drive(c,{v:o.v||30,free:true,tough:1,grip:6.4,near:3}),base=D.think.bind(D),p=g.player;let rt=0,st=0,rev=0,cool=0;c.tough=.35;D.think=dt=>{if(D.hold)return base(dt);const dx=p.x-c.x,dz=p.z-c.z,d=hy(dx,dz)||1,pv=p.car?p.car.speed:p.speed,I=D.inp;D.d=d;const far=o.see||46,see=d<far&&g.phys.ray(c.x,c.y+1.2,c.z,p.x,p.y+1.2,p.z)>=.99;
+    D.o.v=clamp(pv+(d-11)*.34,9,o.v||30);if(!see||d>far){if((rt-=dt)<=0||!D.R){rt=1.6;D.to(p.x,p.z)}return base(dt)}rt=0;D.R=null;cool-=dt;if(d<5.6&&cool<-.9)cool=1.5+R()*1.6;const k=Math.min(1,d/26),a=wrap(Math.atan2(dz+p.vz*k*.7,dx+p.vx*k*.7)-c.yaw),sp=c.fwd??c.speed,lim=cool>0?Math.max(5,pv-3):Math.min(pv+(o.push||3.2)+Math.max(0,d-9)*.4,Math.abs(a)>.9?Math.max(7,d<16?pv-5:7):Math.abs(a)>.4?Math.max(15,pv-2):99,o.v||30);
+    if(c.speed<1&&d>7)st+=dt;else st=0;if(st>1.5){st=0;rev=1.2}if(rev>0){rev-=dt;I.gas=0;I.brake=1;I.hand=0;I.steer=-Math.sign(a);return}I.steer=clamp(a*2,-1,1);I.gas=sp<lim?1:0;I.brake=sp>lim+3?1:0;I.hand=Math.abs(a)>1.6&&sp>8?1:0;const f=(b,L)=>g.phys.ray(c.x,c.y+.8,c.z,c.x+cos(c.yaw+b)*L,c.y+.8,c.z+sin(c.yaw+b)*L)*L,L=5+sp*.6,m=f(0,L);if(m<L*.9)I.steer=clamp(I.steer+(f(.38,L)>f(-.38,L)?1:-1)*clamp(1.3-m/L,.2,.9),-1,1)};return D},
   /** an opponent in a friendly brawl; three good hits and he has had enough */
   foe(s,q,o={}){q.enemy=true;q.life=o.life||3;q.cool=1+R();q.st='idle';q.down=0;q.fixed=null;const p=g.player;q.ctl=(b,dt)=>{b.cool-=dt;if(b.down>0){b.down-=dt;b.vx*=.9;b.vz*=.9;if(b.down<=0){if(b.life<=0){b.out=true;b.enemy=false;g.peds.speak(b,o.end||['خلاص خلاص! توبة!','والله ما أعيدها!','امي تنطرني على العشا!'][(R()*3)|0],3);b.ctl=(c,d)=>{const a=Math.atan2(c.z-p.z,c.x-p.x);walkTo(c,c.x+Math.cos(a)*9,c.z+Math.sin(a)*9,5.4,d);if(g.dist(c.x,c.z)>55)s.remove(c)}}else b.play('idle',.4)}return}
       const d=Math.hypot(p.x-b.x,p.z-b.z),far=o.throw&&d>4.5;b.h=wrap(b.h+wrap(Math.atan2(p.z-b.z,p.x-b.x)-b.h)*Math.min(1,dt*6));if(p.state==='fall'||p.hp<=0){b.play('idle',.3);b.vx=b.vz=0;return}

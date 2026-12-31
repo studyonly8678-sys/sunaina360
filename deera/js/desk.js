@@ -1,4 +1,5 @@
 // What the phone, the map and the menus ask the game for: search, taxi, messages, own cars, photos, settings, saved games.
+import{Lens}from'./lens.js';
 import{ZONES,SIGHTS,SERVICES,zoneAt}from'./places.js';
 import{Car}from'./vehicle.js';
 import{STATIONS}from'./audio.js';
@@ -40,7 +41,7 @@ export function extend(g,{LS,SAVE,SET}){
   g.shots=[];
   /** keep what is on the screen as a picture with a name */
   g.capture=(name,s)=>{const p=g.player;g.sfx('shutter',.9);setTimeout(()=>{const c=g.R.domElement,w=640,h=Math.round(640*c.height/c.width),k=document.createElement('canvas');k.width=w;k.height=h;g.draw(0);k.getContext('2d').drawImage(c,0,0,w,h);const u=k.toDataURL('image/jpeg',.82);g.shots.unshift({u,t:name,d:g.S.day});if(g.shots.length>12)g.shots.pop();const n=$(`<div class="shot"><img alt="" src="${u}"><b>${esc(name)}</b></div>`);g.ui.e.over.append(n);setTimeout(()=>n.classList.add('out'),2600);setTimeout(()=>n.remove(),3200);for(const m of g.mods)m.photo&&m.photo(s)},60)};
-  g.photo=()=>{const p=g.player;if(g.cut)return;const s=p.room?null:SIGHTS.find(s=>Math.hypot(s[2]-p.x,s[3]-p.z)<260);g.capture(s?s[1]:p.room?p.room.name:zoneAt(p.x,p.z).n,s)};
+  g.add(new Lens(g));
   // ------------------------------------------------------------------ phone
   g.phoneApp=(id,list,close)=>{const S=g.S,P=g.player;for(const m of g.mods){const r=m.app&&m.app(id,list,close);if(r)return r}
     if(id==='chat'){for(const m of S.msgs)m.r=1;return['قروب الفريج',S.msgs.length?S.msgs.map(m=>({msg:m.msg,n:m.n,me:m.me})):['القروب هادي للحين']]}

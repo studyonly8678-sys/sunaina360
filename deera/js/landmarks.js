@@ -133,6 +133,6 @@ export function landmarks(T){
   // bronze-age burial mounds of A'ali and Hamad Town
   for(const[n,x,z,c,q]of[['aali',-3355,-525,15,150],['hamad',-5054,3786,34,210]])mk(n,x,z,3000,(B,y,S,Y)=>{const r=(a,b)=>((Math.sin(a*91.7+b*47.3)*43758.5)%1+1)%1;for(let k=0;k<c;k++){const a=k*2.39996,d=q*Math.sqrt((k+.6)/c),X=Math.cos(a)*d,Z=Math.sin(a)*d,R=c<20?9+r(k,1)*8:5+r(k,1)*4,H=R*(.42+r(k,2)*.12),g=T.h(x+X,z+Z)-Y;const P=[[R*1.25,g-.5],[R*1.02,g+H*.22],[R*.78,g+H*.58],[R*.45,g+H*.9],[R*.14,g+H],[.02,g+H+.02]];lathe(B,X,Z,P,14,L.sand,11,k,1)}return{mounds:1}},true);
 
-  mk('tree',3264,17901,1500,(B,y,S)=>{lathe(B,0,0,[[30,y-1.2],[22,y+.6],[14,y+1.9],[7,y+2.3],[.05,y+2.4]],26,L.sand,11,3,1);for(let k=0;k<40;k++){if(k%10===0)continue;const a=k/40*6.283;box(B,Math.cos(a)*24,Math.sin(a)*24,-Math.sin(a),Math.cos(a),1.75,.3,y-.5,y+1,L.plain,11,3,1);S(rect(Math.cos(a)*24,Math.sin(a)*24,-Math.sin(a),Math.cos(a),1.75,.3),-1,1)}return{lifeTree:[0,2.2,0]}},true);
+  mk('tree',3264,17901,1500,(B,y,S)=>{for(let k=0;k<44;k++){if(k%11===0)continue;const a=k/44*6.283;box(B,Math.cos(a)*25,Math.sin(a)*25,-Math.sin(a),Math.cos(a),1.72,.26,y-2.2,y-.30,L.plain,11,3,1);S(rect(Math.cos(a)*25,Math.sin(a)*25,-Math.sin(a),Math.cos(a),1.72,.26),-2.2,-.30)}return{lifeTree:[0,-.12,0]}},true);
   return{list:out,solid};
 }

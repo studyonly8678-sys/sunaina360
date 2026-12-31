@@ -12,7 +12,9 @@ const trackDist=(x,z)=>{let d=1e9;for(let k=0;k<TRK.length;k+=2){const m=(k+2)%T
 const race=(ox,oz,m=60)=>{for(let k=0;k<TRK.length;k+=2)if(TRK[k]>ox-m&&TRK[k]<ox+CELL+m&&TRK[k+1]>oz-m&&TRK[k+1]<oz+CELL+m)return true;return false};
 export function cell(i,j){const k=i+','+j;let c=cache.get(k);if(c===undefined){const s=TXT.get(k);c=s?tidy(decodeCell(s)):null;
   cache.set(k,c);if(cache.size>500)cache.delete(cache.keys().next().value)}return c}
-function tidy(c){const ox=c.i*CELL,oz=c.j*CELL,R=REPLACED.filter(r=>r[0]>ox-r[2]&&r[0]<ox+CELL+r[2]&&r[1]>oz-r[2]&&r[1]<oz+CELL+r[2]);const near=TRK.length&&(race(ox,oz)||inside(TRK,ox+256,oz+256));c.bld=c.bld.filter(b=>b.t!==15&&!(near&&(b.t<8&&b.t!==6)&&(inside(TRK,ox+b.x,oz+b.z)||trackDist(ox+b.x,oz+b.z)<55))&&!(near&&trackDist(ox+b.x,oz+b.z)<14)&&!R.some(r=>Math.hypot(ox+b.x-r[0],oz+b.z-r[1])<r[2]));for(const b of c.bld)if(area(b.p)<0)b.p=rev(b.p);return c}
+function tidy(c){const ox=c.i*CELL,oz=c.j*CELL,R=REPLACED.filter(r=>r[0]>ox-r[2]&&r[0]<ox+CELL+r[2]&&r[1]>oz-r[2]&&r[1]<oz+CELL+r[2]);const near=TRK.length&&(race(ox,oz)||inside(TRK,ox+256,oz+256));c.bld=c.bld.filter(b=>b.t!==15&&!(near&&(b.t<8&&b.t!==6)&&(inside(TRK,ox+b.x,oz+b.z)||trackDist(ox+b.x,oz+b.z)<55))&&!(near&&trackDist(ox+b.x,oz+b.z)<14)&&!R.some(r=>Math.hypot(ox+b.x-r[0],oz+b.z-r[1])<r[2]));for(const b of c.bld)if(area(b.p)<0)b.p=rev(b.p);
+  // out in the desert the small footprints are huts, stores and pump houses: one low floor, not a villa
+  let n=0,A=0;for(const b of c.bld)if(b.t===0||b.t===7){n++;A+=Math.abs(area(b.p))}if(n&&n<130&&A/n<112)for(const b of c.bld)if(b.t===0){const a=Math.abs(area(b.p)),q=hash(Math.round((ox+b.x)*4),Math.round((oz+b.z)*4),5)&255;if(a<130){b.t=7;b.h=2.7+q/255*.9}else if(b.h>5)b.h=a<260?3.6:Math.min(b.h,7.4)}return c}
 const inPoly=(rs,x,z)=>{if(!inside(rs[0].p,x,z))return false;for(let k=1;k<rs.length;k++)if(inside(rs[k].p,x,z))return false;return true};
 export const isLand=(c,x,z)=>{if(!c)return false;if(c.all)return true;for(const l of c.land)if(inPoly(l,x,z))return true;return false};
 

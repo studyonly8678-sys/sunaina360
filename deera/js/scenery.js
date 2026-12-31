@@ -2,7 +2,7 @@
 import*as THREE from'../vendor/three.module.min.js';
 import{mat,common as C}from'./shaders.js';
 import{Shape,objMaterial}from'./objects.js';
-import{leafTexture,lifeTree}from'./plants.js';
+import{leafTexture,lifeTree,ghafLeaves}from'./plants.js';
 
 export const FLAG=`vec3 flagCol(vec2 u){float t=1.-abs(fract(u.y*5.)*2.-1.);float w=max(fwidth(u.x),.002);return mix(vec3(.80,.80,.78),vec3(.43,.007,.018),smoothstep(-w,w,u.x-.25-.155*t));}`;
 /** flags of Bahrain: a list of [x, y, z, pole height, cloth length] */
@@ -30,7 +30,7 @@ export class Scenery{
       for(const t of o.turb||[]){const g=new THREE.Group();g.position.set(X+t[0],Y+t[1],Z+t[2]);g.rotation.y=-(o.dir*Math.PI/180);const q=new THREE.Mesh(blade,bm);q.renderOrder=12;q.layers.enable(2);g.add(q);S.add(g);this.rot.push(q)}
       for(const s of o.smoke||[])for(let k=0;k<12;k++)puff.push([X+s[0],Y+s[1],Z+s[2],1,k/12+Math.random()*.03,.045,Math.random(),0]);
       for(const s of o.flare||[]){for(let k=0;k<14;k++)puff.push([X+s[0],Y+s[1],Z+s[2],1,k/14,1.25,Math.random(),1]);this.flare=[X+s[0],Y+s[1]+3,Z+s[2]]}
-      if(o.lifeTree){const lt=new THREE.InstancedBufferGeometry().copy(lifeTree());const ib=(a,n)=>new THREE.InstancedBufferAttribute(new Float32Array(a),n);lt.setAttribute('iP',ib([X,Y+o.lifeTree[1],Z,1.12],4));lt.setAttribute('iR',ib([1,0,.62,0],4));lt.instanceCount=1;const mt=W.plants.material({value:new THREE.Vector3()});const q=new THREE.Mesh(lt,mt);q.frustumCulled=false;q.renderOrder=30;q.layers.enable(1);q.layers.enable(2);S.add(q);this.items.push({o,m:q})}}
+      if(o.lifeTree){const lt=new THREE.InstancedBufferGeometry().copy(lifeTree());const ib=(a,n)=>new THREE.InstancedBufferAttribute(new Float32Array(a),n);lt.setAttribute('iP',ib([X,Y+o.lifeTree[1],Z,1.06],4));lt.setAttribute('iR',ib([1,0,.62,0],4));lt.instanceCount=1;const mt=W.plants.material({value:new THREE.Vector3()},ghafLeaves());const q=new THREE.Mesh(lt,mt);q.frustumCulled=false;q.renderOrder=30;q.layers.enable(1);q.layers.enable(2);S.add(q);this.items.push({o,m:q})}}
     // blinking red lights on the tall towers
     const bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.Float32BufferAttribute(glow,3));this.beacon=new THREE.Points(bg,mat({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,vs:`uniform vec2 uRes;uniform float uTime;out float b;void main(){vec3 w=position-cameraPosition;b=.25+.75*pow(.5+.5*sin(uTime*2.4+position.x),6.);vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(w,1.);gl_Position=p;gl_PointSize=clamp(5.*uRes.y/p.w,3.,26.);}`,fs:`in float b;void main(){float d=length(gl_PointCoord*2.-1.);if(d>1.)discard;oC=vec4(vec3(1.,.08,.04)*pow(1.-d,2.)*b*(.12+uNight*1.6),1.);}`}));this.beacon.frustumCulled=false;this.beacon.renderOrder=91;S.add(this.beacon);
     const pg=new THREE.InstancedBufferGeometry();pg.setAttribute('q',new THREE.Float32BufferAttribute([-1,-1,1,-1,1,1,-1,1],2));pg.setIndex([0,1,2,0,2,3]);const A=new Float32Array(puff.length*4),B=new Float32Array(puff.length*4);puff.forEach((p,k)=>{A.set(p.slice(0,4),k*4);B.set(p.slice(4),k*4)});pg.setAttribute('iP',new THREE.InstancedBufferAttribute(A,4));pg.setAttribute('iK',new THREE.InstancedBufferAttribute(B,4));pg.instanceCount=puff.length;

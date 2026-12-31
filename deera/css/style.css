@@ -275,3 +275,25 @@ kbd{display:inline-block;min-width:1.7em;text-align:center;font:700 .86em Tajawa
 .flash{position:absolute;inset:0;background:#fff;animation:fla .5s both}@keyframes fla{to{opacity:0}}
 .shot.port img{width:11rem}
 .t .needs i{width:1.65rem;height:1.65rem}
+
+/* the camera of the phone */
+.lens{position:absolute;inset:0;pointer-events:none;z-index:6;direction:ltr}
+.lens>i{position:absolute;width:2.6rem;height:2.6rem;border:.16rem solid #fffd;filter:drop-shadow(0 0 3px #0008)}
+.lens>i:nth-of-type(1){left:14%;top:15%;border-right:0;border-bottom:0}.lens>i:nth-of-type(2){right:14%;top:15%;border-left:0;border-bottom:0}
+.lens>i:nth-of-type(3){left:14%;bottom:20%;border-right:0;border-top:0}.lens>i:nth-of-type(4){right:14%;bottom:20%;border-left:0;border-top:0}
+.lens .nm{position:absolute;left:50%;top:18.5%;transform:translateX(-50%);direction:rtl;background:#0d1418cc;color:#fff;border-radius:.5rem;padding:.35rem .9rem;font-size:1.05rem}
+.lens .nm.ok{background:#1f7a4c;}
+.lens .bt{position:absolute;left:0;right:0;bottom:3.2%;display:flex;gap:2.2rem;justify-content:center;align-items:center}
+.lens button{pointer-events:auto;border:0;cursor:pointer;color:#fff;background:#0d1418b8;border-radius:50%;width:3rem;height:3rem;display:grid;place-items:center;font-size:1.5rem;line-height:1}
+.lens button svg{width:1.4rem;height:1.4rem}
+.lens .sh{width:4.4rem;height:4.4rem;background:#fff;box-shadow:0 0 0 .28rem #0d1418aa,0 0 0 .46rem #fff}
+.lens .zm{position:absolute;right:3%;top:50%;transform:translateY(-50%);display:grid;gap:.7rem}
+.lens p{position:absolute;left:0;right:0;bottom:17%;margin:0;text-align:center;direction:rtl;color:#fffc;text-shadow:0 1px 4px #000a;font-size:.9rem}
+.lens u{position:absolute;inset:0;background:#fff;opacity:0}.lens u.go{animation:flash .28s ease-out}
+@keyframes flash{0%{opacity:.85}100%{opacity:0}}
+.lensing .act,.lensing .touch{visibility:hidden}
+.trio{position:absolute;left:0;right:0;top:13%;display:flex;gap:1.2rem;justify-content:center;pointer-events:none}
+.trio figure{margin:0;background:#fffdf4;padding:.45rem .45rem .3rem;box-shadow:0 .6rem 1.6rem #0009;transform:rotate(-2.5deg);width:min(27%,17rem);animation:trio .5s ease-out both}
+.trio figure:nth-child(2){transform:rotate(1.4deg);animation-delay:.18s}.trio figure:nth-child(3){transform:rotate(3.2deg);animation-delay:.36s}
+.trio img{width:100%;display:block}.trio figcaption{color:#2a2018;text-align:center;font-size:1rem;padding-top:.2rem}
+@keyframes trio{from{opacity:0;translate:0 -1.4rem}}
