@@ -11,10 +11,10 @@ export class Things{
   /** put something into the player's hand (1 right, 0 left); null empties it */
   hold(fn,o={}){if(this.h){this.kill(this.h);this.h=null}if(!fn)return;this.h=this.put(fn,this.g.player.x,-50,this.g.player.z,0,{shadow:0});this.h.side=o.side??1;this.h.up=o.up||0;this.h.till=o.t?this.g.time+o.t:0}
   /** tie a thing to somebody's hands: side 0 left, 1 right, 2 between both; up, back: small offsets */
-  tie(q,who,side=2,o={}){q.tie={who,side,up:o.up||0,fwd:o.fwd||0};if(!this.fix.includes(q))this.fix.push(q);return q}
+  tie(q,who,side=2,o={}){q.tie={who,side,up:o.up||0,fwd:o.fwd||0,turn:o.turn||0};if(!this.fix.includes(q))this.fix.push(q);return q}
   untie(q,x,y,z,yaw){q.tie=null;const i=this.fix.indexOf(q);if(i>=0)this.fix.splice(i,1);if(q.G){q.G.visible=true;if(x!==undefined)this.move(q,x,y,z,yaw)}}
   /** after everybody has been posed */
-  hands(K){const h=this.h,g=this.g,p=g.player;for(const q of this.fix){if(!q.G||!q.tie)continue;const{who:w,side:s,up,fwd}=q.tie,row=w===p?g.row:w.row;if(!(row>=0)||w.dead||w.hide){q.G.visible=false;continue}q.G.visible=true;let x,y,z;if(s===2){K.palm(row,w,0,v);x=v.x;y=v.y;z=v.z;K.palm(row,w,1,v);x=(x+v.x)/2;y=(y+v.y)/2;z=(z+v.z)/2}else{K.palm(row,w,s,v);x=v.x;y=v.y;z=v.z}this.move(q,x+Math.cos(w.h)*fwd,y+up,z+Math.sin(w.h)*fwd,w.h)}if(!h)return;if(h.till&&g.time>h.till||p.car){this.hold(null);return}if(!(g.row>=0)||p.hide){h.G.visible=false;return}h.G.visible=true;K.palm(g.row,p,h.side,v);this.move(h,v.x,v.y+h.up,v.z,p.h)}
+  hands(K){const h=this.h,g=this.g,p=g.player;for(const q of this.fix){if(!q.G||!q.tie)continue;const{who:w,side:s,up,fwd,turn}=q.tie,row=w===p?g.row:w.row;if(!(row>=0)||w.dead||w.hide){q.G.visible=false;continue}q.G.visible=true;let x,y,z;if(s===2){K.palm(row,w,0,v);x=v.x;y=v.y;z=v.z;K.palm(row,w,1,v);x=(x+v.x)/2;y=(y+v.y)/2;z=(z+v.z)/2}else{K.palm(row,w,s,v);x=v.x;y=v.y;z=v.z}this.move(q,x+Math.cos(w.h)*fwd,y+up,z+Math.sin(w.h)*fwd,w.h+turn)}if(!h)return;if(h.till&&g.time>h.till||p.car){this.hold(null);return}if(!(g.row>=0)||p.hide){h.G.visible=false;return}h.G.visible=true;K.palm(g.row,p,h.side,v);this.move(h,v.x,v.y+h.up,v.z,p.h)}
   outside(r){for(const q of[...this.l])if(q.room===r)this.kill(q);this.fix=this.fix.filter(q=>q.G)}
   begin(){for(const q of[...this.l])this.kill(q);this.h=null;this.fix=[]}
 }

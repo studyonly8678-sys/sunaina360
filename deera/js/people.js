@@ -79,6 +79,8 @@ export const ANIM={
   air(o,t,q){set(o,0,-.05);set(o,2,.1);set(o,3,.5,.75);set(o,5,.5,-.75);set(o,4,.5);set(o,6,.5);set(o,7,.55);set(o,8,-.85);set(o,10,-.05);set(o,11,-.55)},
   climb(o,t,q,p){const s=S(p*PI);set(o,3,2.6-p*1.6,.05);set(o,5,2.6-p*1.6,-.05);set(o,4,.5+s);set(o,6,.5+s);set(o,7,.4+s*1.0);set(o,8,-.6-s*1.1);set(o,10,.1);set(o,11,-.4);set(o,0,-.15*s)},
   carry(o,t,q,p,k){if(k>.02)gait(o,p,Math.min(.4,k),1);else ANIM.idle(o,t,q);set(o,3,.95,-.02);set(o,5,.95,.02);set(o,4,.75);set(o,6,.75)},
+  cradle(o,t,q){ANIM.idle(o,t,q);set(o,1,.03,0,S(t*.9)*.08);set(o,2,-.30,0,-.22+S(t*.5)*.08);set(o,3,.47,0,-.97);set(o,4,.62,0,.30);set(o,5,.31,-.28,.99);set(o,6,.92,0,.25)},
+  rest(o,t,q){ANIM.lie(o,t,q);set(o,2,.22,0,.18);set(o,3,-.02,.10,-.30);set(o,4,1.02,0,-.55);set(o,5,.06,-.06,.14);set(o,6,.86,0,.80)},
   offer(o,t,q){ANIM.idle(o,t,q);set(o,5,1.05,-.02);set(o,6,.55);set(o,1,-.12);set(o,2,-.05)},
   // ---- prayer: standing, raised hands, bowing, on the ground, kneeling
   qiyam(o,t,q){set(o,1,.01+S(t*1.3+q*9)*.008);set(o,2,-.30);set(o,3,.42,-.02,-.30);set(o,5,.46,.02,.30);set(o,4,1.62,.35,-.55);set(o,6,1.52,-.35,.55);set(o,7,.02);set(o,10,-.02);set(o,8,-.03);set(o,11,-.02)},
