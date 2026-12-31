@@ -129,7 +129,7 @@ if(uDepth>.5){oC=vec4(1.);return;}vec3 N=normalize(vN),V=normalize(vE),n=N;float
  if(dl<12&&code!=8){float s=1./SC[dl];vec4 d=det(dl,q*s,qx*s,qy*s);vec3 q1=dFdx(vP),q2=dFdy(vP);float D=qx.x*qy.y-qx.y*qy.x;if(abs(D)>1e-14){vec3 T=(q1*qy.y-q2*qx.y)/D,B=(q2*qx.x-q1*qy.x)/D;float lt=length(T),lb=length(B);if(lt>1e-5&&lb>1e-5)n=normalize(n+(T/lt*(d.x-.5)+B/lb*(d.y-.5))*SK[dl]);}al*=clamp(1.+(d.z-.5)*2.*SB[dl],.2,1.9);rough=clamp(rough+(d.z-.5)*-.25,.03,1.);}
 
 #ifdef OUT
- {mat3 MM=mat3(modelMatrix);vec3 nw=normalize(MM*n),vw=normalize(uCam-vW),gn=normalize(MM*N);if(!gl_FrontFacing){nw=-nw;gn=-gn;}float sh=shadowAt(vW,gn);vec3 fz=mix(vec3(.04),al,metal);vec3 oo=lit(al*(1.-metal),vW,nw,ao,sh)+gloss(fz,rough,vW,nw,vw,ao,sh);if(em>0.){float k=em*(code==11?(3.4+1.4*sin(uTime*11.+vP.x*9.)*sin(uTime*7.3+vP.y*7.)):4.2);oo=al*k*(uRoom>.5?1.:mix(.55,1.,uNight));}oC=vec4(finish(fogTo(oo,vW)),1.);return;}
+ {mat3 MM=mat3(modelMatrix);vec3 nw=normalize(MM*n),vw=normalize(uCam-vW),gn=normalize(MM*N);if(!gl_FrontFacing){nw=-nw;gn=-gn;}float sh=shadowAt(vW,gn);vec3 fz=mix(vec3(.04),al,metal);vec3 oo=lit(al*(1.-metal),vW,nw,ao,sh)+gloss(fz,rough,vW,nw,vw,ao,sh);if(em>0.){float k=em*(code==11?(3.4+1.4*sin(uTime*11.+vP.x*9.)*sin(uTime*7.3+vP.y*7.)):4.2);oo=oo*(1.-smoothstep(.10,.30,em))+al*k*(uRoom>.5?1.:mix(.55,1.,uNight));}oC=vec4(finish(fogTo(oo,vW)),1.);return;}
 #endif
  float tilt=dot(n-N,vec3(.35,.75,.55))*.9;L*=clamp(1.+tilt,.35,1.7);
  float nv=max(dot(n,V),.03);vec3 R=reflect(-V,n),f0=mix(vec3(.04),al,metal);vec3 E;

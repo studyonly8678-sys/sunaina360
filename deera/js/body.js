@@ -55,9 +55,9 @@ function hand(m,g,z0,F,hi){const y=.905,x0=.006;m.col('#ffffff',1,.08);const R=[
   const T=[[.030,-.022,0,.0125],[.049,-.046,.004,.0118],[.0605,-.070,.009,.0100],[.0640,-.094,.014,.0072]];m.loft(T.map(([x,d,b,r])=>({c:[x0+x,y+d,z0-g*b],u:[r*.92,r*.35,0],v:[0,0,r],b:F})),8,2)}
 function foot(m,g,o,hi){const F=g<0?9:12,z=g*.092,R=[[-.072,.030,.024,.026],[-.050,.044,.042,.034],[-.015,.050,.048,.036],[.030,.045,.043,.038],[.075,.034,.031,.043],[.118,.025,.021,.046],[.152,.019,.015,.043],[.180,.014,.009,.030]],w=o.shoe?1.16:1,ax=g*.16;
   const L=(f=1,dy=0)=>R.map(([x,y,a,b])=>({c:[x,y*f+dy,z+ax*Math.max(0,x)*.6],u:[0,0,-b*w],v:[0,a*f*w,0],b:F}));if(o.shoe){m.col(o.shoe,6,.12).loft(L(1.06,.012),hi?14:6);m.col('#1b1a19',0,.3);m.loft([[-.080,.034],[-.05,.042],[.02,.042],[.09,.050],[.15,.050],[.196,.030]].map(([x,b])=>({c:[x,.010,z+ax*Math.max(0,x)*.6],u:[0,0,-b],v:[0,.011,0],b:F})),hi?10:5);m.col(o.shoe,6,.2).tube([[-.03,.118,z,.040,.037,F],[-.03,.060,z,.047,.040,F]],hi?12:6,0)}
-  else{m.col('#ffffff',1,.10).loft(L(1,.018),hi?14:6);if(hi)for(let k=0;k<5;k++){const q=(k-2)*g,x=.186-Math.abs(k-.6)*.0085,r=k===0?.0125:.0088;m.loft([{c:[x-.022,.027,z+ax*.1-q*.0165],u:[0,0,-r],v:[0,r,0],b:F},{c:[x,.025,z+ax*.1-q*.0170],u:[0,0,-r*.95],v:[0,r*.9,0],b:F}],6)}
-    m.col('#3b2616',6,.1).loft([[-.084,.030],[-.055,.041],[.02,.043],[.10,.052],[.16,.050],[.202,.028]].map(([x,b])=>({c:[x,.010,z+ax*Math.max(0,x)*.6],u:[0,0,-b],v:[0,.010,0],b:F})),hi?10:5);
-    m.col('#2c1b10',6,0);const st=(x,y,a,b,t)=>m.grid(1,hi?10:4,(i,j)=>{const q=(j/(hi?10:4))*PI;return[x+(i-.5)*t,y+S(q)*a,z+ax*x*.6-C(q)*b,F]});st(.092,.012,.052,.0475,.032);st(.035,.014,.084,.0405,.014)}
+  else{const up=o.bare?-.004:.018;m.col('#ffffff',1,.10).loft(L(1,up),hi?14:6);if(hi)for(let k=0;k<5;k++){const q=(k-2)*g,x=.186-Math.abs(k-.6)*.0085,r=k===0?.0125:.0088;m.loft([{c:[x-.022,.009+up,z+ax*.1-q*.0165],u:[0,0,-r],v:[0,r,0],b:F},{c:[x,.007+up,z+ax*.1-q*.0170],u:[0,0,-r*.95],v:[0,r*.9,0],b:F}],6)}
+    if(!o.bare){m.col('#3b2616',6,.1).loft([[-.084,.030],[-.055,.041],[.02,.043],[.10,.052],[.16,.050],[.202,.028]].map(([x,b])=>({c:[x,.010,z+ax*Math.max(0,x)*.6],u:[0,0,-b],v:[0,.010,0],b:F})),hi?10:5);
+    m.col('#2c1b10',6,0);const st=(x,y,a,b,t)=>m.grid(1,hi?10:4,(i,j)=>{const q=(j/(hi?10:4))*PI;return[x+(i-.5)*t,y+S(q)*a,z+ax*x*.6-C(q)*b,F]});st(.092,.012,.052,.0475,.032);st(.035,.014,.084,.0405,.014)}}
   m.col('#ffffff',1,.2);if(!o.shoe||o.robe)m.tube([[-.018,.205,z,.040,.038,F-1],[-.022,.125,z,.035,.034,F-1,F,.4],[-.026,.070,z,.037,.034,F]],hi?12:6,0)}
 
 // ------------------------------------------------------------------ clothes
@@ -91,7 +91,7 @@ function suit(m,o,hi){const sh=o.fem?.90:1,N=hi?32:11,fw=o.fem;const X=crv([[.97
 
 // ------------------------------------------------------------------ what covers the head
 const HD='#ffffff';
-function cap(m,k,code,col,y0,hi,yf=()=>y0,o={}){const N=hi?36:14,R=hi?9:4;m.col(col,code);m.grid(R,N,(i,j)=>{const a=turn(j,N,false),b=yf(a),t=i/R,y=mix(.2314,b,Math.pow(t,1.35)),q=skull(y,a,k*(t>.98?.55:1),o);return[...q,2,2,0,j/N*.6,y,.04]},true)}
+function cap(m,k,code,col,y0,hi,yf=()=>y0,o={}){const N=hi?36:14,R=hi?10:4;m.col(col,code);m.grid(R,N,(i,j)=>{const a=turn(j,N,false),b=yf(a),t=i/R;if(!i){const u=skull(.2314,0,k,o),v=skull(.2314,PI,k,o);return[(u[0]+v[0])/2,Math.max(u[1],v[1])+.0014,0,2,2,0,j/N*.6,.2314,.04]}const y=mix(.2314,b,Math.pow((i-.72)/(R-.72),1.35)),q=skull(y,a,k*(t>.98?.55:1),o);return[...q,2,2,0,j/N*.6,y,.04]},true)}
 function hair(m,col,hi,o){const line=a=>{const q=Math.abs(a);return q<.55?mix(.176,.170,q/.55):q<1.0?mix(.170,.125,ss(.55,.95,q)):q<1.32?mix(.125,.080,ss(1.0,1.25,q)):q<1.75?mix(.080,.115,ss(1.32,1.48,q)):mix(.115,.012,ss(1.75,2.3,q))};cap(m,o.long?.013:.0085,7,col,.1,hi,line,{});
   if(o.long){m.col(col,7);const N=hi?26:9;m.grid(hi?9:4,N,(i,j)=>{const t=i/(hi?9:4),a=mix(1.12,TAU-1.12,j/N),y=mix(1.66,1.33+.05*Math.abs(C(a*3)),t),q=skull(Math.max(.02,(y-HY)/HS),a,.012);const f=ss(.35,1,t);return[mix(q[0],C(a)*.115-.012,f),y,mix(q[2],S(a)*.112,f)+S(a*9)*.004*f,t<.45?2:1,t<.45?2:2,t<.45?0:mix(1,0,ss(.45,.9,t)),j/N*.7,y,.10]},true)}}
 /** headscarf of men: hugs the crown, hangs in folds over back and chest, held by the black agal */

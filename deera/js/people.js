@@ -24,7 +24,7 @@ export const KINDS={
   mech:{o:{head:'hair',shoe:'#2a2420',sleeve:2,belt:'#15161a'},a:['#2f4a6a','#c9713a'],b:['#2f4a6a','#26303c'],f:[5,6,4]},
   police:{o:{head:'pcap',cap:'#1a2747',shoe:'#0e0f12',belt:'#0e0f12',sleeve:2},a:['#8fb0d0'],b:['#1a2747'],f:[0,1]},
   bisht:{o:{robe:'thobe',head:'ghutra',cover:1,bisht:'#17120d'},a:['#fbfaf6'],b:['#ffffff'],f:[3,2]},
-  diver:{o:{short:1,head:'hair'},a:['#fbfaf6'],b:['#fbfaf6'],f:[0]}};
+  diver:{o:{short:1,head:'hair',bare:1},a:['#fbfaf6'],b:['#fbfaf6'],f:[0]}};
 export const SKIN=['#c49b7c','#b28566','#d0ab8e','#9f7455','#85604a','#64473a','#dbb89c','#ece6da'];
 
 const VS=`uniform highp sampler2D uBones;uniform vec3 uOrg;in vec4 aC;in vec4 aB;in vec4 iP;in vec4 iR;in vec4 iC;in vec4 iD;out vec3 wp;out vec3 vn;out vec4 vc;out vec2 vu;out float vo;flat out vec4 vi;flat out vec4 vd;flat out float vs;
@@ -81,6 +81,12 @@ export const ANIM={
   carry(o,t,q,p,k){if(k>.02)gait(o,p,Math.min(.4,k),1);else ANIM.idle(o,t,q);set(o,3,.95,-.02);set(o,5,.95,.02);set(o,4,.75);set(o,6,.75)},
   cradle(o,t,q){ANIM.idle(o,t,q);set(o,1,.03,0,S(t*.9)*.08);set(o,2,-.30,0,-.22+S(t*.5)*.08);set(o,3,.47,0,-.97);set(o,4,.62,0,.30);set(o,5,.31,-.28,.99);set(o,6,.92,0,.25)},
   rest(o,t,q){ANIM.lie(o,t,q);set(o,2,.22,0,.18);set(o,3,-.02,.10,-.30);set(o,4,1.02,0,-.55);set(o,5,.06,-.06,.14);set(o,6,.86,0,.80)},
+  /** at the wheel of a dhow */
+  helm(o,t,q,p,k){ANIM.idle(o,t,q);k=k||0;set(o,1,-.04,0,-k*.12);set(o,2,-.02,0,S(t*.4+q)*.25+k*.2);set(o,3,.86+k*.30,-.04);set(o,5,.86-k*.30,.04);set(o,4,.78);set(o,6,.78);set(o,7,.10,.06);set(o,10,-.06,-.06)},
+  /** hand over hand on a rope that comes up from below */
+  haul(o,t,q){const s=S(t*3.4+q*6),a=.5+.5*s,b=.5-.5*s;set(o,0,-.26+.05*s);set(o,1,-.10,0,.12*s);set(o,2,-.18);set(o,3,.72+.62*a,-.16,-.1);set(o,5,.72+.62*b,.16,.1);set(o,4,.35+1.15*b);set(o,6,.35+1.15*a);set(o,7,.42,.05);set(o,8,-.32);set(o,10,-.12,-.05);set(o,11,-.18)},
+  /** the singer: one hand behind the ear, the other keeps the beat */
+  sing(o,t,q){ANIM.idle(o,t,q);const b=Math.abs(S(t*2.05));set(o,1,.05+.03*S(t*1.02));set(o,2,.16+.05*S(t*.8),.05,S(t*.5+q)*.25);set(o,5,1.05,-.62,.30);set(o,6,2.32);set(o,3,.55+.25*b,.10);set(o,4,1.05+.30*b)},
   offer(o,t,q){ANIM.idle(o,t,q);set(o,5,1.05,-.02);set(o,6,.55);set(o,1,-.12);set(o,2,-.05)},
   // ---- prayer: standing, raised hands, bowing, on the ground, kneeling
   qiyam(o,t,q){set(o,1,.01+S(t*1.3+q*9)*.008);set(o,2,-.30);set(o,3,.42,-.02,-.30);set(o,5,.46,.02,.30);set(o,4,1.62,.35,-.55);set(o,6,1.52,-.35,.55);set(o,7,.02);set(o,10,-.02);set(o,8,-.03);set(o,11,-.02)},
