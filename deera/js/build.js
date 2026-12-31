@@ -109,6 +109,7 @@ export function building(B,b,ox,oz,lod,ctx){ // lod 0 near, 1 far
   if(t===12){ // open canopy on posts
     const y=yb+h;prism(B,p,y-.45,y,L.crown,L.roofm,s%3?0:9,s,1,near);if(near){const q=inset(p,.7);for(let k=0;k<n;k+=2)if(n<=12||k%4===0)box(B,q[k],q[k+1],1,0,.16,.16,yb-.3,y-.45,L.concrete,0,s,1,false,-1)}return}
   if(t===13){const R=Math.sqrt(A/Math.PI);cyl(B,b.x,b.z,ymin,yb+h,R,R,near?20:10,L.tank,0,s,1,false);lathe(B,b.x,b.z,[[R,yb+h],[R*.6,yb+h+R*.09],[.05,yb+h+R*.13]],near?20:10,L.tank,0,s,1);return}
+  if(t===17&&TRK.length&&trackDist(ox+b.x,oz+b.z)<190&&stands(B,p,ox,oz,yb,ymin,Math.max(5.5,Math.min(h,15)),lod===0,s,A))return;
   const st=STY[t]||STY[0],tint=pick(TV[st.tint],r),U=L[pick(st.U,r)],top=yb+h,roof=L[st.roof||'roof'],rt=s%3===0?14:s%3===1?9:0;
   const hg=h<st.hg+2.2?h:st.hg,low=h<11;
   if(near){
@@ -147,6 +148,23 @@ export function building(B,b,ox,oz,lod,ctx){ // lod 0 near, 1 far
   if(t===8)mosque(B,b,p,A,yb,top,tint,s,r,near);
   if((t===2||t===3||t===14)&&h>32)crown(B,b,p,A,top,h,U,tint,s,r,near);
 }
+/** a grandstand at the race track: rows of seats that rise away from it, stairs between the blocks, a back wall and a light roof on posts */
+function stands(B,p,ox,oz,yb,ymin,H,near,s,A){let{cx,cz,ux,uz,hu,hv}=frame(p);if(hv>hu){[ux,uz]=[-uz,ux];[hu,hv]=[hv,hu]}if(A<hu*hv*4*.62||hv<2.5)return false;
+  let qx=0,qz=0,bd=1e18;for(let k=0;k<TRK.length;k+=2){const d=(TRK[k]-ox-cx)**2+(TRK[k+1]-oz-cz)**2;if(d<bd){bd=d;qx=TRK[k]-ox-cx;qz=TRK[k+1]-oz-cz}}
+  let vx=-uz,vz=ux;if(qx*vx+qz*vz<0){vx=-vx;vz=-vz}const P=(u,v,y)=>[cx+ux*u+vx*v,y,cz+uz*u+vz*v],F=1.25,W=2*hu,N=near?Math.max(7,Math.min(22,Math.round((H-F)/.46))):1,e=(H-F)/N,d=(2*hv-1.2)/N,V=i=>hv-.6-i*d,Y=i=>yb+F+e*i,f=[vx,0,vz],bk=[-vx,0,-vz],WH=30;
+  const q=(a,b,c,g,uv,l,t,n,ao)=>up(B,[a,b,c,g],uv,l,t,s,n,ao),bl=near?Math.max(1,Math.round(W/15)):1,bw=W/bl,ai=near&&bl>1?.62:0;
+  for(let i=0;i<N;i++){const y0=Y(i),y1=Y(i+1),v0=V(i),v1=V(i+1);
+    if(near){for(let k=0;k<bl;k++){const a=-hu+k*bw+ai,b=-hu+(k+1)*bw-ai,r=(i%5)*.2;q(P(a,v0,y0),P(b,v0,y0),P(b,v0,y1),P(a,v0,y1),[[a/4,r+.02],[b/4,r+.02],[b/4,r+.19],[a/4,r+.19]],L.seat,0,f,.95);if(ai&&k<bl-1)q(P(b,v0,y0),P(b+ai*2,v0,y0),P(b+ai*2,v0,y1),P(b,v0,y1),[[0,0],[.3,0],[.3,.1],[0,.1]],L.plain,WH,f,.9)}
+      q(P(-hu,v0,y1),P(hu,v0,y1),P(hu,v1,y1),P(-hu,v1,y1),[[0,0],[W/4,0],[W/4,d/4],[0,d/4]],L.concrete,0,[0,1,0],.8)}
+    else q(P(-hu,v0,y0),P(hu,v0,y0),P(hu,v1,y1),P(-hu,v1,y1),[[0,0],[W/4,0],[W/4,H/3],[0,H/3]],L.seat,0,[vx*.7,.7,vz*.7],.9);
+    for(const g of[-1,1])q(P(g*hu,v0,ymin),P(g*hu,v1,ymin),P(g*hu,v1,y1),P(g*hu,v0,near?y1:y0),[[0,0],[d/4,0],[d/4,(y1-ymin)/4],[0,(y1-ymin)/4]],L.plain,WH,[ux*g,0,uz*g],.85)}
+  // front wall with a red band, back wall, roof
+  q(P(-hu,hv,ymin),P(hu,hv,ymin),P(hu,hv,yb+F+.75),P(-hu,hv,yb+F+.75),[[0,0],[W/4,0],[W/4,.6],[0,.6]],L.plain,WH,f,.9);q(P(-hu,hv+.03,yb+F+.15),P(hu,hv+.03,yb+F+.15),P(hu,hv+.03,yb+F+.62),P(-hu,hv+.03,yb+F+.62),[[0,0],[W/4,0],[W/4,.1],[0,.1]],L.crown,32,f,1);q(P(-hu,hv,yb+F+.75),P(hu,hv,yb+F+.75),P(hu,hv-.6,yb+F+.75),P(-hu,hv-.6,yb+F+.75),[[0,0],[W/4,0],[W/4,.1],[0,.1]],L.plain,WH,[0,1,0],1);
+  const T1=yb+H+1.15,v9=V(N);q(P(-hu,-hv,ymin),P(hu,-hv,ymin),P(hu,-hv,T1),P(-hu,-hv,T1),[[0,0],[W/4,0],[W/4,(T1-ymin)/4],[0,(T1-ymin)/4]],L.plain,WH,bk,.85);q(P(-hu,v9,yb+H),P(hu,v9,yb+H),P(hu,v9,T1),P(-hu,v9,T1),[[0,0],[W/4,0],[W/4,.3],[0,.3]],L.plain,WH,f,.9);q(P(-hu,v9,T1),P(hu,v9,T1),P(hu,-hv,T1),P(-hu,-hv,T1),[[0,0],[W/4,0],[W/4,.2],[0,.2]],L.plain,WH,[0,1,0],1);
+  const r0=-hv-.8,r1=hv*.62,ya=yb+H+4.0,yc=yb+H+5.9,uv=[[0,0],[W/4,0],[W/4,(r1-r0)/4],[0,(r1-r0)/4]];q(P(-hu-.5,r0,ya),P(hu+.5,r0,ya),P(hu+.5,r1,yc),P(-hu-.5,r1,yc),uv,L.crown,WH,[0,1,0],1);q(P(-hu-.5,r0,ya-.22),P(hu+.5,r0,ya-.22),P(hu+.5,r1,yc-.22),P(-hu-.5,r1,yc-.22),uv,L.crown,WH,[0,-1,0],.6);
+  for(const[v,y,n]of[[r1,yc,f],[r0,ya,bk]])q(P(-hu-.5,v,y-.24),P(hu+.5,v,y-.24),P(hu+.5,v,y),P(-hu-.5,v,y),[[0,0],[W/4,0],[W/4,.06],[0,.06]],L.crown,32,n,1);for(const g of[-1,1])q(P(g*(hu+.5),r0,ya-.24),P(g*(hu+.5),r1,yc-.24),P(g*(hu+.5),r1,yc),P(g*(hu+.5),r0,ya),[[0,0],[1,0],[1,.06],[0,.06]],L.crown,32,[ux*g,0,uz*g],1);
+  if(near){const n=Math.max(2,Math.round(W/9));for(let i=0;i<=n;i++){const u=-hu+.3+(W-.6)*i/n,a=P(u,-hv+.35,0),yt=ya+(yc-ya)*(.35+.8)/(r1-r0)-.2;box(B,a[0],a[2],ux,uz,.15,.15,yb+H,yt,L.crown,31,s,1);const m=P(u,hv*.05,0),k=(hv*.05-r0)/(r1-r0);void m;const A0=P(u,-hv+.4,yb+H+1.6),A1=P(u,hv*.05,ya+(yc-ya)*k-.24);for(const g of[-1,1]){const o=g*.07;q([A0[0]+ux*o,A0[1],A0[2]+uz*o],[A1[0]+ux*o,A1[1]-.10,A1[2]+uz*o],[A1[0]+ux*o,A1[1]+.06,A1[2]+uz*o],[A0[0]+ux*o,A0[1]+.2,A0[2]+uz*o],[[0,0],[1,0],[1,.05],[0,.05]],L.crown,31,[ux*g,0,uz*g],1)}}}
+  return true}
 function mosque(B,b,p,A,yb,top,tint,s,r,near){
   const f=frame(p),m=Math.min(f.hu,f.hv),R=Math.max(1.6,Math.min(8,m*.5)),dt=pick(TV.dome,r),n=near?16:8;
   cyl(B,f.cx,f.cz,top,top+R*.45,R*1.02,R*1.02,n,L.msq,tint,s,0,false);dome(B,f.cx,f.cz,top+R*.45,R,n,near?7:3,L.crown,dt,s,1,.35);
@@ -219,7 +237,7 @@ function decks(B,D,i,j,W){
 
 // ------------------------------------------------------------------ plants and street furniture
 function furnish(i,j,c,O){ // returns {trees:[x,y,z,scale,type], props:[x,y,z,heading,type]} in cell coordinates
-  const ox=i*CELL,oz=j*CELL,TR=[],PR=[],r=rng(hash(i,j,3)),y=(x,z)=>T.h(ox+x,oz+z),tree=(x,z,s,t)=>TR.push(x,y(x,z),z,s,t),inn=(x,z)=>x>=0&&z>=0&&x<CELL&&z<CELL;
+  const ox=i*CELL,oz=j*CELL,TR=[],PR=[],r=rng(hash(i,j,3)),y=(x,z)=>T.h(ox+x,oz+z),tk=TRK.length>0&&race(ox,oz,30),tree=(x,z,s,t)=>{if(tk&&trackDist(ox+x,oz+z)<14)return;TR.push(x,y(x,z),z,s,t)},inn=(x,z)=>x>=0&&z>=0&&x<CELL&&z<CELL;
   if(c&&c.trees)for(let k=0;k<c.trees.length;k+=2){const x=c.trees[k],z=c.trees[k+1];if(!(O.get(x,z)&3))tree(x,z,.8+r()*.45,r()<.72?0:2)}
   const farms=c?c.use.filter(u=>u.t===3):[],parks=c?c.use.filter(u=>u.t===1||u.t===11):[],at=(l,x,z)=>{for(const u of l)if(inPoly(u.r,x,z))return true;return false};
   if(c)for(let a=0;a<51;a++)for(let b=0;b<51;b++){const x=a*10+2+r()*8,z=b*10+2+r()*8,g=green(ox+x,oz+z);if(g<.1)continue;if(r()>g*2.1)continue;if(O.get(x,z)&7||!isLand(c,x,z))continue;

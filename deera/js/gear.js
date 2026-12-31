@@ -1,6 +1,7 @@
 // Things of the desert, the sea and the feast: tents, camp fire, coffee, a pearl diver's tools, drums, sweets, the auction. Front is +z, everything stands on y = 0.
 import*as F from'./furni.js';
 import{kettle}from'./machines.js';
+import{signo}from'./pics.js';
 const PI=Math.PI,HP=PI/2,TAU=PI*2,cos=Math.cos,sin=Math.sin;
 /** ridge tent of cream canvas with a red lining. w along the ridge (x), d deep; open in front */
 export const tent=(o={})=>k=>{const w=o.w||6.4,d=o.d||4.2,h=o.h||2.7,e=o.e||1.55,X=w/2,Z=d/2,c=o.col||'#eee6d3',n=10,m=5,sag=(u,v)=>-.10*sin(u*PI)*(.4+.6*sin(v*PI))-.05*sin(v*PI);
@@ -72,3 +73,25 @@ export const note=k=>{k.mt('paper').col('#efe2c2').quad([-.09,.012,.06],[.09,.00
 export const coil=k=>{const P=[];for(let i=0;i<=60;i++)P.push([cos(i*.52)*(.12+.0022*i),.012+i*.0022,sin(i*.52)*(.12+.0022*i)]);k.mt('raw').col('#e0a030').tube(P,.012,{n:5})};
 /** round tray of rice with meat for many people */
 export const feast=k=>{k.mt('steel').col('#d9dcdc').lathe(0,0,0,[[0,.004],[.40,.004],[.44,.045],[.432,.048],[.395,.014],[0,.014]],{n:32});k.mt([.75,0,0,0,5]).col('#e2b45c').lathe(0,.014,0,[[.38,0],[.33,.05],[.18,.095],[0,.11]],{n:26});let q=3;const R=()=>{q=(q*16807+5)%2147483647;return q/2147483647};for(let i=0;i<9;i++){const a=i*.7+R()*.3,r=.08+R()*.16;k.mt([.5,0,0,0,5]).col(['#8a4a20','#a35a28','#6f3a18'][i%3]).at(cos(a)*r,.105-r*.16,sin(a)*r,R()*6,()=>k.ball(0,0,0,.062,.036,.045,{n:8,m:6}),R()*.6)}for(let i=0;i<40;i++){const a=R()*TAU,r=Math.sqrt(R())*.33;k.mt('gloss').col(i%3?'#3a1c10':'#c8902c').ball(cos(a)*r,.112-r*.21,sin(a)*r,.010,.007,.007,{n:5,m:4})}};
+
+// ------------------------------------------------------------------ the race circuit
+const sheetQ=(k,x0,y0,x1,y1,z,i,back)=>{k.mt([.5,0,.02,0,255]).col('#ffffff').quad([x0,y0,z],[x1,y0,z],[x1,y1,z],[x0,y1,z],{p:signo(i),n:[0,0,1],sub:9});if(back!==undefined)k.quad([x1,y0,back],[x0,y0,back],[x0,y1,back],[x1,y1,back],{p:signo(i),n:[0,0,-1],sub:9})};
+/** gate over the start line, w wide; its front looks at the drivers */
+export const gantry=(w=20)=>k=>{const X=w/2;for(const s of[-1,1]){k.mt('paint').col('#e8eaee').box(s*X-.26,0,-.26,s*X+.26,6.9,.26,{b:.04});k.mt('paint').col('#c8102e').box(s*X-.42,0,-.42,s*X+.42,1.15,.42,{b:.10});k.mt('paint').col('#ffffff').box(s*X-.43,.42,-.43,s*X+.43,.72,.43,{b:.10})}
+  k.mt('paint').col('#16181d').box(-X,5.45,-.20,X,6.95,.20,{b:.03});sheetQ(k,-3.6,5.62,3.6,6.78,.215,32,-.215);for(const s of[-1,1]){const n=9,m=3,a=.40;for(let i=0;i<n;i++)for(let j=0;j<m;j++){k.mt('paint').col((i+j)&1?'#f4f4f2':'#101216');const x=s*(4.35+i*a),y=5.62+j*a;for(const f of[1,-1])k.quad([x-f*a/2,y,f*.212],[x+f*a/2,y,f*.212],[x+f*a/2,y+a-.01,f*.212],[x-f*a/2,y+a-.01,f*.212],{n:[0,0,f],sub:9})}}
+  k.mt('steel').col('#8f959c');for(const s of[-1,1])k.tube([[s*1.95,5.45,.0],[s*1.95,5.0,.0]],.03,{n:6})};
+/** five lamps under the gate, the first n are lit */
+export const lamps=(n=0,c='#ff1a12')=>k=>{k.mt('plastic').col('#101114').box(-2.15,0,-.10,2.15,.74,.10,{b:.04});for(let i=0;i<5;i++){const on=i<n;k.at(-1.64+i*.82,.37,.10,0,()=>{k.mt('plastic').col('#050506').cyl(0,0,0,.05,.29,.29,{n:20});k.mt(on?[.4,0,.95,0,255]:[.25,0,0,0,255]).col(on?c:'#3a1210').cyl(0,.012,0,.05,.235,.235,{n:20})},HP)}};
+/** chequered line across the road, w wide and d deep; slope = rise to the right */
+export const cheque=(w=16.4,d=1.6,slope=0,n=26)=>k=>{const a=w/n,m=4,b=d/m;for(let i=0;i<n;i++)for(let j=0;j<m;j++){k.mt([.75,0,0,0,255]).col((i+j)&1?'#efefec':'#15161a');const x0=-w/2+i*a,z0=-d/2+j*b;k.quad([x0,x0*slope+.014,z0+b],[x0+a,(x0+a)*slope+.014,z0+b],[x0+a,(x0+a)*slope+.014,z0],[x0,x0*slope+.014,z0],{n:[0,1,0],sub:9})}};
+/** the painted corner of a starting place */
+export const slot=(sx=0,sz=0)=>k=>{k.mt([.75,0,0,0,255]).col('#efefec');const q=(x0,z0,x1,z1)=>{const h=(x,z)=>x*sx+z*sz+.013;k.quad([x0,h(x0,z1),z1],[x1,h(x1,z1),z1],[x1,h(x1,z0),z0],[x0,h(x0,z0),z0],{n:[0,1,0],sub:9})};q(-1.35,2.45,1.35,2.60);q(-1.35,1.55,-1.21,2.45);q(1.21,1.55,1.35,2.45)};
+/** wall of old tyres, painted red and white in turn */
+export const wall=(n=8)=>k=>{for(let i=0;i<n;i++){const x=(i-(n-1)/2)*.68;for(let y=0;y<4;y++){k.mt('rubber').col(i&1?(y&1?'#c42030':'#e9e7e2'):'#1b1c1f').lathe(x,.02+y*.225,0,[[.17,0],[.30,.004],[.335,.05],[.335,.16],[.30,.214],[.17,.218]],{n:16})}}};
+/** flag on a short stick, held in the hand. kind 0 chequered, 1 Bahrain, else a colour */
+export const flag=(kind=0,w=.92,h=.62)=>k=>{k.mt('wood').col('#b99a6a').cyl(0,-.12,0,1.12,.011,.009,{n:7});const y0=1.10-h,W=(u,v)=>[0,y0+v*h-.05*u*(1-v)-.03*sin(u*5),.02+u*w],Z=(u,v)=>[.055*sin(u*7.5+v*1.1)*u,0,0],P=(u,v)=>{const a=W(u,v),b=Z(u,v);return[a[0]+b[0],a[1],a[2]]},cell=(u0,u1,v0,v1,c)=>{k.mt('cloth').col(c);for(const f of[1,-1]){const a=P(u0,v0),b=P(u1,v0),d=P(u1,v1),e=P(u0,v1);f>0?k.quad(a,b,d,e,{n:[1,0,0],sub:9}):k.quad(b,a,e,d,{n:[-1,0,0],sub:9})}};
+  if(kind===0){for(let i=0;i<8;i++)for(let j=0;j<6;j++)cell(i/8,(i+1)/8,j/6,(j+1)/6,(i+j)&1?'#f4f4f2':'#101216')}
+  else if(kind===1){for(let i=0;i<10;i++){const u0=i/10,u1=(i+1)/10;if(u1<=.301)cell(u0,u1,0,1,'#f6f5f1');else cell(u0,u1,0,1,'#c8102e')}for(let j=0;j<5;j++){const v0=j/5,v1=(j+1)/5,q=(v0+v1)/2;k.mt('cloth').col('#f6f5f1');for(const f of[1,-1]){const a=P(.299,v0),b=P(.299,v1),t=P(.42,q),d=[f*.006,0,0],A=a.map((x,i)=>x+d[i]),B=b.map((x,i)=>x+d[i]),T=t.map((x,i)=>x+d[i]);f>0?k.quad(A,T,T,B,{n:[1,0,0],sub:9}):k.quad(T,A,B,T,{n:[-1,0,0],sub:9})}}}
+  else for(let i=0;i<8;i++)cell(i/8,(i+1)/8,0,1,kind)};
+/** advertising board on the ground, w wide */
+export const hoard=(i,w=5,h=.9)=>k=>{k.mt('paint').col('#d9dbdf').box(-w/2-.05,0,-.05,w/2+.05,h+.06,.05,{b:.015});sheetQ(k,-w/2,.05,w/2,h,.056,i,-.056)};

@@ -17,6 +17,8 @@ export function prepRoads(G,cellText){
       for(let j=i0;j<i1;j++){if(j===i)continue;const w=G.adj[j],f=w>>1,q=f*4+(w&1)*2;if(G.cls[f]>G.cls[e]||G.cls[f]>=9)continue;
         const c=D[o]*D[q]+D[o+1]*D[q+1],s=Math.sqrt(Math.max(0,1-c*c));if(s<.4)continue;t=Math.max(t,Math.min(G.hw[f]/s,G.hw[f]*1.7)+.5)}
       if(v&1)G.trimB[e]=t;else G.trimA[e]=t}}
+  // service roads inside the race circuit lie on the ground: their ramps would stand across the track
+  for(let e=0;e<E;e++)if(G.hot[e]>=0&&G.cls[e]===8){const x=G.px[G.p0[e]],z=G.pz[G.p0[e]];if(x>-4120&&x<-3100&&z>13050&&z<14420)G.hot[e]=-1}
   // built-up cells get pavements
   const dense=new Set();for(const[k,s]of cellText){const p=s.split('|',3);if(p[2].length>330)dense.add(k)}
   for(let e=0;e<E;e++){const m=G.p0[e]+(G.p0[e+1]-G.p0[e]>>1),k=Math.floor(G.px[m]/512)+','+Math.floor(G.pz[m]/512);if(dense.has(k)&&!G.link[e]&&!(G.flags[e]&2))G.side[e]=SIDE[G.cls[e]]}
