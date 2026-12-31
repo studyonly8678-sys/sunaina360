@@ -94,7 +94,7 @@ export class Kit{
 // ==================================================================== drawing
 const VS=`in vec3 aP;in vec4 aN,aC,aM,aL;in vec3 aT;uniform vec3 uEye;out vec3 vP,vN,vE,vW,vT,vL;out vec2 vA;out vec3 vC;flat out vec4 vM;flat out float vD;
 void main(){vP=aP;vN=aN.xyz*2.-1.;vC=aC.rgb;vD=aC.a*255.;vM=aM;vT=aT;vec3 l=aL.rgb;vL=l*l*4.;vA=vec2(aL.a,0.);vE=uEye-aP;vec4 w=modelMatrix*vec4(aP,1.);vW=w.xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(aP,1.);}`;
-const HEAD=`uniform highp sampler2DArray uPics;uniform sampler2D uFl,uMir;uniform vec4 uFR,uMK;uniform vec3 uB0,uB1,uPr;uniform vec2 uYaw;uniform mat4 uMM;in vec3 vP,vN,vE,vW,vT,vL;in vec2 vA;in vec3 vC;flat in vec4 vM;flat in float vD;
+const HEAD=`uniform highp sampler2DArray uPics;uniform sampler2D uFl,uMir;uniform vec4 uFR,uMK;uniform vec3 uB0,uB1,uPr,uEye;uniform vec2 uYaw;uniform mat4 uMM;in vec3 vP,vN,vE,vW,vT,vL;in vec2 vA;in vec3 vC;flat in vec4 vM;flat in float vD;
 /** what is seen in direction r from here: the cube picture of the room, bent to its walls */
 vec3 envR(vec3 r,float rough){vec3 k=max((uB1-vP)/(r+sign(r)*1e-4+1e-5),(uB0-vP)/(r+sign(r)*1e-4+1e-5));float t=min(min(k.x,k.y),k.z);vec3 d=vP+r*t-uPr;d=normalize(mix(d,r*length(d),smoothstep(.35,.9,rough)));d=vec3(d.x*uYaw.x+d.z*uYaw.y,d.y,-d.x*uYaw.y+d.z*uYaw.x);if(uEnvK>.5)return textureLod(uEnv,d,rough*5.5).rgb/max(uExp,.01);return uRA*(1.05+d.y*.8);}
 float gl2(vec2 g,vec2 hw){vec2 w=fwidth(g)+1e-5,d=.5-abs(fract(g)-.5),l=clamp((hw-d)/w+.5,0.,1.);l=mix(l,hw*2.,clamp(w*1.6-.6,0.,1.));return 1.-(1.-l.x)*(1.-l.y);}
@@ -104,7 +104,12 @@ const FS=HEAD+`
 uniform mat4 modelMatrix;
 #endif
 const float SC[12]=float[12](1.5,2.4,2.3,1.3,3.2,2.2,1.6,.22,1.15,2.4,.55,.38);const float SK[12]=float[12](1.,1.,1.,1.,.7,1.,.22,1.1,.75,.0,1.5,1.0);const float SB[12]=float[12](1.,1.,1.,1.,1.1,1.,.05,1.25,1.7,1.7,1.2,1.0);
-void main(){if(uDepth>.5){oC=vec4(1.);return;}vec3 N=normalize(vN),V=normalize(vE),n=N;float rough=max(vM.x,.03),metal=vM.y,em=vM.z;int code=int(vM.w*255.+.5),dl=int(vD+.5);vec3 c=vC;vec3 L=vL;float ao=vA.x;
+void main(){
+#ifndef OUT
+ // the camera stands behind the front wall: what is on that wall is left out
+ if(uEye.z<.05&&vP.z<.30&&vP.y>.02&&vP.y<uB1.y-.02)discard;
+#endif
+if(uDepth>.5){oC=vec4(1.);return;}vec3 N=normalize(vN),V=normalize(vE),n=N;float rough=max(vM.x,.03),metal=vM.y,em=vM.z;int code=int(vM.w*255.+.5),dl=int(vD+.5);vec3 c=vC;vec3 L=vL;float ao=vA.x;
  vec2 du=dFdx(vT.xy),dv=dFdy(vT.xy);vec3 A=abs(N);vec2 p=A.y>.6?vP.xz:A.x>A.z?vP.zy:vP.xy;vec2 px=dFdx(p),py=dFdy(p);float LY=vT.z,al2=1.;
  if(code==5){float z=floor(LY+.5),l=floor(z/4.),k=z-l*4.;vec2 q=(vec2(mod(k,2.),floor(k/2.))+.006+fract(vT.xy)*.988)*.5;c*=textureGrad(uPics,vec3(q,l),du*.5,dv*.5).rgb;}
  else if(LY>-.5)c*=textureGrad(uPics,vT,du,dv).rgb;
@@ -135,7 +140,7 @@ void main(){if(uDepth>.5){oC=vec4(1.);return;}vec3 N=normalize(vN),V=normalize(v
  vec3 o=al*(1.-metal)*L*(1.-f0*.5)+sp;
  if(em>0.){float k=em*(code==11?(3.4+1.4*sin(uTime*11.+vP.x*9.)*sin(uTime*7.3+vP.y*7.)):4.2);o=al*k+sp*.4;}
  oC=vec4(finish(o),1.);}`;
-const GFS=HEAD+`void main(){if(uDepth>.5)discard;vec3 N=normalize(vN),V=normalize(vE);if(dot(N,V)<0.)N=-N;float nv=max(dot(N,V),.02),F=.04+.96*pow(1.-nv,5.);vec3 E=envR(reflect(-V,N),.03);vec3 al=lin(vC);float a=clamp(F*1.0+vM.z,.02,1.);if(vT.z>-.5){vec4 t=textureLod(uPics,vT,0.);al*=lin(t.rgb);}vec3 o=(E*F+al*vL*vM.z)/a;oC=vec4(finish(o),a);}`;
+const GFS=HEAD+`void main(){if(uDepth>.5||uEye.z<.05&&vP.z<.30)discard;vec3 N=normalize(vN),V=normalize(vE);if(dot(N,V)<0.)N=-N;float nv=max(dot(N,V),.02),F=.04+.96*pow(1.-nv,5.);vec3 E=envR(reflect(-V,N),.03);vec3 al=lin(vC);float a=clamp(F*1.0+vM.z,.02,1.);if(vT.z>-.5){vec4 t=textureLod(uPics,vT,0.);al*=lin(t.rgb);}vec3 o=(E*F+al*vL*vM.z)/a;oC=vec4(finish(o),a);}`;
 let M=null;
 /** materials are made once and shared by every room */
 export function material(pics){if(M)return M;const U=v=>({value:v}),one=new THREE.DataTexture(new Uint8Array([127,127,127,255]),1,1);one.needsUpdate=true;const un={uPics:U(pics),uFl:U(one),uMir:U(one),uFR:U(new THREE.Vector4()),uMK:U(new THREE.Vector4()),uB0:U(new THREE.Vector3()),uB1:U(new THREE.Vector3()),uPr:U(new THREE.Vector3()),uYaw:U(new THREE.Vector2(1,0)),uMM:U(new THREE.Matrix4()),uEye:U(new THREE.Vector3())};

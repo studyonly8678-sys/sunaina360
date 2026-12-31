@@ -28,6 +28,8 @@ const FX={
   spray:()=>norm(hp(buf(.8,(a,n)=>{for(let i=0;i<n;i++)a[i]=(R()*2-1)*Math.min(1,i/900)*Math.min(1,(n-i)/2500)}),2600),.4),
   boom:()=>{const a=lp(noise(1.8,.35),t=>900*Math.exp(-t*3)+70);mix(a,tone(1.6,t=>70-t*18,.3),1.4);return norm(a,.95)},pop:()=>{const a=lp(noise(.6,.09),2600);for(let q=0;q<40;q++)mix(a,noise(.03,.006),.22,.12+R()*.45);return norm(a,.7)},
   camel:()=>norm(lp(buf(1.3,(a,n)=>{let p=0;for(let i=0;i<n;i++){const t=i/SR;p+=(78+14*Math.sin(t*9)+R()*20)/SR;a[i]=((p%1)*2-1+(R()-.5)*.5)*Math.sin(Math.min(1,t/1.3)*Math.PI)}}),620),.7),
+  /** the joy cry of the women at a wedding */
+  yabab:()=>{const L=1.25+R()*.55,f=900+R()*260,a=buf(L,(b,n)=>{let p=0;for(let i=0;i<n;i++){const t=i/SR,w=Math.sin(PI2*(12.2+t*.8)*t);p+=f*(1+.06*w+.05*Math.min(1,t*4)-.10*Math.max(0,t-L+.3))/SR;b[i]=(((p%1)*2-1)*.7+Math.sin(PI2*p)*.5+(R()-.5)*.06)*(.5+.5*Math.max(-1,Math.min(1,w*2.2)))*Math.min(1,t*12)*Math.min(1,(L-t)*7)}}),b=bp(a.slice(),2950,2.4);return norm(mix(bp(a,1280,1.1),b,.55),.62)},
   meow:()=>norm(bp(buf(.6,(a,n)=>{let p=0;for(let i=0;i<n;i++){const t=i/SR;p+=(520+260*Math.sin(t*5.2)-t*160)/SR;a[i]=((p%1)*2-1)*Math.sin(t/.6*Math.PI)}}),1300,1.4),.5)
 };
 /** a mumbled phrase: buzzing source through two moving formants */
