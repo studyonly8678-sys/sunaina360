@@ -36,7 +36,7 @@ export function skyMesh(){
      float mo=dot(d,uMoon);if(uNight>.05&&mo>.9985){vec3 u=normalize(cross(uMoon,vec3(0.,1.,0.))),w=cross(u,uMoon);vec2 l=vec2(dot(d,u),dot(d,w))/.0125;float r=length(l);float disc=smoothstep(1.,.93,r);float lit=smoothstep(-.15,.25,l.x*.8+sqrt(max(0.,1.-r*r))*.55);c+=vec3(.85,.88,.92)*disc*lit*uNight*(.75+.3*texture(uNoise,l*.12).g);}
      if(d.y>.015){vec2 p=d.xz/(d.y+.09);float n=cl(p);float k=smoothstep(.53,.78,n)*smoothstep(.015,.16,d.y)*.62;float n2=cl(p+uSunDir.xz*.09);vec3 cc=mix(uHor*1.05,uSun*.30+uHor*.75,clamp(.55+(n-n2)*4.,0.,1.));c=mix(c,cc,k*mix(1.,.35,uNight));}
      oC=vec4(finish(c),1.);}`});
-  const q=new THREE.Mesh(g,m);q.frustumCulled=false;q.renderOrder=60;q.onBeforeRender=()=>{};
+  const q=new THREE.Mesh(g,m);q.frustumCulled=false;q.renderOrder=60;q.layers.enable(5);q.onBeforeRender=()=>{};
   q.setHour=h=>{sunDir(h,m.uniforms.uSunReal.value);sunDir((h+12)%24,m.uniforms.uMoon.value);const y=m.uniforms.uMoon.value;y.y=Math.max(y.y,.35);y.normalize()};
   return q}
 
@@ -58,25 +58,32 @@ export function waterMesh(ground){
      float k=1./(1.+d*.004);vec2 a=texture(uWave,p*.045+vec2(t*.018,t*.011)).rg-.5,b=texture(uWave,p.yx*.0131-vec2(t*.006,-t*.009)).rg-.5,c2=texture(uWave,p*.17+vec2(-t*.05,t*.038)).rg-.5;
      vec2 w=(a*.9+b*1.1+c2*.55*(1.-smoothstep(20.,90.,d)))*(.10+.34*k);vec3 n=normalize(vec3(w.x,1.,w.y));
      // closeness to land from the blurred mask of the painted ground
-     vec2 q1=(p-uR1.xy)/uR1.z,q2=(p-uR2.xy)/uR2.z;float l=0.;float ls=log2(float(textureSize(uL1,0).x)/512.);if(ed(q1)<.48)l=textureLod(uL1,q1,3.4+ls).a;else if(ed(q2)<.48)l=textureLod(uL2,q2,1.6+ls).a;
+     vec2 q1=(p-uR2.xy)/uR2.z,q2=(p-uR3.xy)/uR3.z;float l=0.,e1=ed(q1),e2=ed(q2),ls=log2(float(textureSize(uL2,0).x)/512.);if(e2<.49)l=textureLod(uL3,q2,1.7+ls).a*(1.-smoothstep(.40,.49,e2));if(e1<.48)l=mix(textureLod(uL2,q1,3.9+ls).a,l,smoothstep(.36,.47,e1));
      float shal=smoothstep(.02,.42,l);
      vec3 r=reflect(-v,n);r.y=abs(r.y)+.01;float f=.022+.978*pow(1.-max(dot(n,v),0.),5.);f*=mix(1.,.72,smoothstep(200.,3000.,d));
      float sh=d<300.?shadowAt(wp,vec3(0.,1.,0.)):1.;vec3 body=lin(seaCol(p));body=mix(body,vec3(.24,.52,.47),shal*.5);vec3 o=body*(uSun*max(uSunDir.y,0.)*.62*(.4+.6*sh)+mix(uHor,uZen,.4)*.55+.004);
-     o=mix(o,skyBase(r),f);float g=pow(max(dot(r,uSunDir),0.),mix(520.,130.,smoothstep(50.,1500.,d)));o+=uSun*g*3.2*sh;o+=lampLight(wp,vec3(0.,1.,0.))*(.05+f*.9)*(.6+2.*w.x);
+     o=mix(o,envAt(normalize(vec3(r.x,r.y+.015,r.z)),.08+.25*smoothstep(60.,900.,d)),f);float g=pow(max(dot(r,uSunDir),0.),mix(520.,130.,smoothstep(50.,1500.,d)));o+=uSun*g*3.2*sh;o+=lampLight(wp,vec3(0.,1.,0.))*(.05+f*.9)*(.6+2.*w.x);
      float wv=texture(uWave,p*.09+vec2(t*.02,-t*.016)).b;float fo=smoothstep(.20,.36,l+wv*.13-.07+.03*sin(t*.9+p.x*.05+p.y*.04))*smoothstep(.40,.62,wv+.12);o=mix(o,(uSun*max(uSunDir.y,.0)*.55+ambient(vec3(0.,1.,0.)))*.8,fo*.75);
      oC=vec4(finish(fogTo(o,wp)),mix(1.,.62,shal*(1.-f)));}`});
-  const q=new THREE.Mesh(g,m);q.frustumCulled=false;q.renderOrder=70;return q}
+  const q=new THREE.Mesh(g,m);q.frustumCulled=false;q.renderOrder=70;q.layers.enable(5);return q}
 
-export class Shadows{ // two cascades around the player; the wide one is refreshed only when needed
+export class Shadows{ // three cascades: around the feet, down the street, and the whole neighbourhood (refreshed only when needed)
   constructor(R,o){this.R=R;this.on=o.shadow>0;
-    const dd=new THREE.DepthTexture(4,4,THREE.UnsignedIntType);dd.compareFunction=THREE.LessEqualCompare;const dr=new THREE.WebGLRenderTarget(4,4,{depthTexture:dd});R.setRenderTarget(dr);R.clear();R.setRenderTarget(null);this.none=dd;C.uSh0.value=C.uSh1.value=dd; // stand-in while the real maps are being drawn
-    this.sizes=[o.shadow,o.shadow];this.half=[o.shNear||34,o.shFar||230];this.t=[];if(!this.on){C.uShOn.value=0;return}
-    for(let k=0;k<2;k++){const n=this.sizes[k],d=new THREE.DepthTexture(n,n,THREE.UnsignedIntType);d.compareFunction=THREE.LessEqualCompare;d.minFilter=d.magFilter=THREE.LinearFilter;const rt=new THREE.WebGLRenderTarget(n,n,{depthTexture:d,generateMipmaps:false,minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter});const c=new THREE.OrthographicCamera(-1,1,1,-1,1,1200);c.layers.set(k?2:1);this.t.push({rt,c,x:1e9,z:1e9,dir:new THREE.Vector3(),n})}
-    C.uSh0.value=this.t[0].rt.depthTexture;C.uSh1.value=this.t[1].rt.depthTexture;this.M=new THREE.Matrix4();this.frame=0}
-  place(k,x,y,z){const t=this.t[k],h=this.half[k],c=t.c,s=C.uSunDir.value;c.left=-h;c.right=h;c.top=h;c.bottom=-h;c.near=1;c.far=k?1100:420;c.up.set(0,1,0);if(Math.abs(s.y)>.98)c.up.set(0,0,1);
+    const dd=new THREE.DepthTexture(4,4,THREE.UnsignedIntType);dd.compareFunction=THREE.LessEqualCompare;const dr=new THREE.WebGLRenderTarget(4,4,{depthTexture:dd});R.setRenderTarget(dr);R.clear();R.setRenderTarget(null);this.none=dd;C.uSh0.value=C.uSh1.value=C.uSh2.value=dd; // stand-in while the real maps are being drawn
+    this.half=o.shHalf||[17,68,290];this.t=[];if(!this.on){C.uShOn.value=0;return}
+    for(let k=0;k<3;k++){const n=o.shadow,d=new THREE.DepthTexture(n,n,THREE.UnsignedIntType);d.compareFunction=THREE.LessEqualCompare;d.minFilter=d.magFilter=THREE.LinearFilter;const rt=new THREE.WebGLRenderTarget(n,n,{depthTexture:d,generateMipmaps:false,minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter});const c=new THREE.OrthographicCamera(-1,1,1,-1,1,1200);c.layers.set(k===2?2:1);this.t.push({rt,c,x:1e9,z:1e9,dir:new THREE.Vector3(),n})}
+    C.uSh0.value=this.t[0].rt.depthTexture;C.uSh1.value=this.t[1].rt.depthTexture;C.uSh2.value=this.t[2].rt.depthTexture;C.uShR.value.set(.034/2/this.half[0]+.6/o.shadow,.10/2/this.half[1]+.5/o.shadow,.34/2/this.half[2]+.5/o.shadow);this.M=new THREE.Matrix4();this.frame=0}
+  place(k,x,y,z){const t=this.t[k],h=this.half[k],c=t.c,s=C.uSunDir.value,back=k===2?700:450;c.left=-h;c.right=h;c.top=h;c.bottom=-h;c.near=1;c.far=back+(k===2?500:220);c.up.set(0,1,0);if(Math.abs(s.y)>.98)c.up.set(0,0,1);
     c.position.set(0,0,0);c.lookAt(-s.x,-s.y,-s.z);c.updateMatrixWorld(true);const g=2*h/t.n;v.set(x,y,z).applyMatrix4(this.M.copy(c.matrixWorld).invert());v.x=Math.round(v.x/g)*g;v.y=Math.round(v.y/g)*g;v.applyMatrix4(c.matrixWorld);
-    c.position.copy(v).addScaledVector(s,k?600:200);c.updateMatrixWorld(true);c.updateProjectionMatrix();(k?C.uSM1:C.uSM0).value.multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse);t.x=x;t.z=z;t.dir.copy(s)}
-  render(scene,x,y,z,force){if(!this.on||C.uSunDir.value.y<.02)return;this.frame++;const R=this.R;
-    for(let k=0;k<2;k++){const t=this.t[k];if(k&&!force&&!this.dirty){const m=Math.hypot(x-t.x,z-t.z)>26||t.dir.distanceTo(C.uSunDir.value)>.004;if(!m)continue}if(k)this.dirty=false;
-      this.place(k,x,y,z);C.uDepth.value=1;const q=[C.uSh0.value,C.uSh1.value];C.uSh0.value=C.uSh1.value=this.none;R.setRenderTarget(t.rt);R.clear(true,true,false);R.render(scene,t.c);R.setRenderTarget(null);C.uSh0.value=q[0];C.uSh1.value=q[1];C.uDepth.value=0}}
+    c.position.copy(v).addScaledVector(s,back);c.updateMatrixWorld(true);c.updateProjectionMatrix();[C.uSM0,C.uSM1,C.uSM2][k].value.multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse);t.x=x;t.z=z;t.dir.copy(s)}
+  /** (x,y,z) is the player, (cx,cz) the camera and (dx,dz) where it looks */
+  render(scene,x,y,z,cx,cz,dx,dz,force){if(!this.on||C.uSunDir.value.y<.02)return;this.frame++;const R=this.R,U=[C.uSh0,C.uSh1,C.uSh2];
+    for(let k=0;k<3;k++){const t=this.t[k];if(k===2&&!force&&!this.dirty){const m=Math.hypot(x-t.x,z-t.z)>30||t.dir.distanceTo(C.uSunDir.value)>.004;if(!m)continue}if(k===1&&!force&&this.frame%2&&Math.hypot(cx-this.lx1,cz-this.lz1)<20)continue;if(k===2)this.dirty=false;
+      const f=k===2?0:this.half[k]*.72;if(k===1){this.lx1=cx;this.lz1=cz}this.place(k,k===2?x:cx+dx*f,y,k===2?z:cz+dz*f);C.uDepth.value=1;const q=U.map(u=>u.value);for(const u of U)u.value=this.none;R.setRenderTarget(t.rt);R.clear(true,true,false);R.render(scene,t.c);R.setRenderTarget(null);U.forEach((u,i)=>u.value=q[i]);C.uDepth.value=0}}
+}
+/** a small picture of the surroundings in all directions, one side per frame, for glass, car paint and water */
+export class Probe{
+  constructor(R,size){this.R=R;this.on=size>0;this.f=0;const d=new THREE.WebGLCubeRenderTarget(2,{type:THREE.HalfFloatType});for(let k=0;k<6;k++){R.setRenderTarget(d,k);R.clear()}R.setRenderTarget(null);this.none=d.texture;C.uEnv.value=this.none;if(!this.on)return;
+    this.rt=new THREE.WebGLCubeRenderTarget(size,{type:THREE.HalfFloatType,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter,magFilter:THREE.LinearFilter});this.cc=new THREE.CubeCamera(.4,12000,this.rt);this.cc.coordinateSystem=R.coordinateSystem;this.cc.updateCoordinateSystem();for(const c of this.cc.children)c.layers.set(5)}
+  update(scene,x,y,z,n=1){if(!this.on)return;const R=this.R;this.cc.position.set(x,y,z);this.cc.updateMatrixWorld(true);C.uEnv.value=this.none;C.uEnvK.value=0;const s=C.uShOn.value;for(let k=0;k<n;k++){R.setRenderTarget(this.rt,this.f);R.clear();R.render(scene,this.cc.children[this.f]);this.f=(this.f+1)%6}R.setRenderTarget(null);C.uShOn.value=s;C.uEnv.value=this.rt.texture;C.uEnvK.value=1}
 }

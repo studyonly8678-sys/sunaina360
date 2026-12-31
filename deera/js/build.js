@@ -64,11 +64,35 @@ const STY={0:{U:['vU0','vU1','vU2'],G:['vG0','vG1'],S:'vS',fh:3.4,hg:3.7,par:.9,
  3:{U:['gA','gB','gC'],G:['lob'],S:'lob',fh:3.8,hg:5,par:1.6,tint:'tower'},4:{U:['aU0','aU2','vU1'],G:['s0'],S:'aS',fh:3.4,hg:4.2,par:.9,tint:'shop'},5:{U:['oU0','oU1'],G:['oG0'],S:'oG0',fh:3.4,hg:3.6,par:.8,tint:'old'},
  6:{U:['ind'],G:['indG'],S:'ind',fh:6,hg:5,par:.5,tint:'ind',roof:'roofm'},7:{U:['plain'],G:['plain'],S:'plain',fh:3,hg:9,par:0,tint:'ind',roof:'roofm'},8:{U:['msq'],G:['msqG'],S:'msqG',fh:6,hg:5,par:1,tint:'pub'},9:{U:['sch'],G:['sch'],S:'sch',fh:3.5,hg:7,par:.9,tint:'pub'},
  10:{U:['hos'],G:['hos'],S:'hos',fh:3.5,hg:7,par:1,tint:'pub'},11:{U:['mall'],G:['lob'],S:'mall',fh:8,hg:5,par:1.2,tint:'pub'},14:{U:['hot'],G:['lob'],S:'lob',fh:3.3,hg:5,par:1.2,tint:'tower'},16:{U:['mesh'],G:['mesh'],S:'mesh',fh:4,hg:9,par:0,tint:'ind',roof:'mesh'},17:{U:['seat'],G:['seat'],S:'plain',fh:4,hg:4,par:0,tint:'pub',roof:'seat'}};
-const isShop=l=>l>=L.s0&&l<=L.s5;
+// where the wall painter hangs air conditioners: texture position in metres
+const ACS={[L.vU0]:[[3.55,4.4]],[L.vS]:[[6.75,2.6]],[L.aU0]:[[2.45,.55],[6.45,.55],[2.45,3.85],[6.45,3.85]],[L.aS]:[[4.6,2.7]]};
+function acs(B,ax,az,bx,bz,len,y0,y1,u0,u1,v1,l,s,top){const A=ACS[l],q=SIZE_[l];if(!A||len<3)return;const nx=(bz-az)/len,nz=-(bx-ax)/len,ex=nz,ez=-nx,ku=len/(u1-u0)/q[0],kv=(y1-y0)/v1/q[1];let c=0;
+  for(const[tx,ty]of A)for(let i=Math.floor(u0);i<u1;i++)for(let j=0;j<v1;j++){const u=(tx+i*q[0]-u0*q[0])*ku,y=y0+(ty+j*q[1])*kv,w=.86*ku,h=.58*kv;if(u<.1||u+w>len-.1||y+h>y1-.1||y>top||c++>26)continue;
+    const P=(a,o)=>[bx+ex*a+nx*o,bz+ez*a+nz*o],a=P(u,.34),b=P(u+w,.34),a0=P(u,.02),b0=P(u+w,.02);
+    wall(B,...b,...a,y,y+h,0,1,0,1,L.acf,0,s,1);wall(B,...a,...a0,y,y+h,0,.3,0,.2,L.crown,30,s,1,.8);wall(B,...b0,...b,y,y+h,0,.3,0,.2,L.crown,30,s,1,.8);
+    const i4=B.v(...lift(a0,y+h),0,1,0,0,0,L.crown,30,s,1);B.v(...lift(b0,y+h),0,1,0,.3,0,L.crown,30,s,1);B.v(...lift(b,y+h),0,1,0,.3,.1,L.crown,30,s,1);B.v(...lift(a,y+h),0,1,0,0,.1,L.crown,30,s,1);B.quad(i4,i4+3,i4+2,i4+1);
+    const i5=B.v(...lift(a0,y),0,-1,0,0,0,L.crown,31,s,1,.5);B.v(...lift(b0,y),0,-1,0,.3,0,L.crown,31,s,1,.5);B.v(...lift(b,y),0,-1,0,.3,.1,L.crown,31,s,1,.6);B.v(...lift(a,y),0,-1,0,0,.1,L.crown,31,s,1,.6);B.quad(i5,i5+1,i5+2,i5+3)}}
+const lift=(p,y)=>[p[0],y,p[1]];
+/** a real shop front: pillars, deep glass, frames, a lit sign box and sometimes an awning. (lx,lz) is its left end as seen from the street */
+function shopfront(B,lx,lz,ex,ez,nx,nz,w,ymin,yb,hg,id,s,tint){
+  const yo=yb+Math.min(2.86,hg-1.06),top=yb+hg,g=.15,D=-.24,P=(u,o)=>[lx+ex*u+nx*o,lz+ez*u+nz*o],F=(u0,u1,o,y0,y1,l,t,f,U0,U1,V0,V1,a0=1,a1=1)=>wall(B,...P(u1,o),...P(u0,o),y0,y1,U0,U1,V0,V1,l,t,s,f,a0,a1);
+  const side=(u,o0,o1,y0,y1,right,l,t,ao=.7)=>right?wall(B,...P(u,o0),...P(u,o1),y0,y1,0,.1,0,(y1-y0)/4,l,t,s,1,ao,ao):wall(B,...P(u,o1),...P(u,o0),y0,y1,0,.1,0,(y1-y0)/4,l,t,s,1,ao,ao);
+  const lid=(u0,u1,o0,o1,y,up,l,t,ao=1,y2=y)=>{const a=P(u0,o0),b=P(u1,o0),c=P(u1,o1),d=P(u0,o1),k=up?1:-1,q=Math.hypot(o1-o0,y2-y)||1,ny=(o1-o0)/q*k,h=(y-y2)/q*k,W=(u1-u0)/2,V=(o1-o0)/2,i=B.v(a[0],y,a[1],nx*h,ny,nz*h,0,0,l,t,s,1,ao);B.v(b[0],y,b[1],nx*h,ny,nz*h,W,0,l,t,s,1,ao);B.v(c[0],y2,c[1],nx*h,ny,nz*h,W,V,l,t,s,1,ao);B.v(d[0],y2,d[1],nx*h,ny,nz*h,0,V,l,t,s,1,ao);if(up)B.quad(i,i+3,i+2,i+1);else B.quad(i,i+1,i+2,i+3)};
+  F(0,g,0,ymin,top,L.plain,tint,1,0,g/4,0,hg/4,.6);F(w-g,w,0,ymin,top,L.plain,tint,1,0,g/4,0,hg/4,.6);F(g,w-g,0,yo,top,L.plain,tint,1,0,w/4,0,(top-yo)/4);F(g,w-g,0,ymin,yb+.12,L.concrete,31,1,0,w/4,0,.06,.5);
+  F(g,w-g,D,yb+.12,yo,L.plain,id,5,g/w*4,4-g/w*4,.12,yo-yb,.8);side(g,D,0,yb+.12,yo,true,L.plain,tint);side(w-g,D,0,yb+.12,yo,false,L.plain,tint);lid(g,w-g,D,0,yb+.12,true,L.concrete,31,.8);lid(g,w-g,D,0,yo,false,L.plain,tint,.45);
+  const m=s%3===0?31:s%3===1?17:29,b=.055,z0=D+.01,z1=D+.075;for(const u of[g,w*.36,w*.64-b,w-g-b]){F(u,u+b,z1,yb+.12,yo,L.crown,m,1,0,.05,0,.7);side(u,z0,z1,yb+.12,yo,false,L.crown,m);side(u+b,z0,z1,yb+.12,yo,true,L.crown,m)}
+  F(g,w-g,z1-.01,yb+.12,yb+.24,L.crown,m,1,0,w/4,0,.03);F(g,w-g,z1-.01,yo-.09,yo,L.crown,m,1,0,w/4,0,.03,.6,.6);for(const u of[w*.5-.13,w*.5+.09])F(u,u+.04,z1+.03,yb+1,yb+1.5,L.crown,30,1,0,.02,0,.1);F(w*.5-.02,w*.5+.02,z1,yb+.24,yo,L.crown,m,1,0,.02,0,.7);
+  const sy=yo+.1,st=Math.min(sy+1.02,top-.03),o=.15;F(.05,w-.05,o,sy,st,L.crown,id,6,0,1,0,1);side(.05,0,o,sy,st,false,L.crown,31,.9);side(w-.05,0,o,sy,st,true,L.crown,31,.9);lid(.05,w-.05,0,o,st,true,L.crown,31);lid(.05,w-.05,0,o,sy,false,L.crown,31,.6);
+  const i=B.v(...lift(P(.3,.04),sy-.005),nx*.3,-.95,nz*.3,0,0,L.crown,0,s,7);B.v(...lift(P(w-.3,.04),sy-.005),nx*.3,-.95,nz*.3,1,0,L.crown,0,s,7);B.v(...lift(P(w-.3,.11),sy-.005),nx*.3,-.95,nz*.3,1,1,L.crown,0,s,7);B.v(...lift(P(.3,.11),sy-.005),nx*.3,-.95,nz*.3,0,1,L.crown,0,s,7);B.quad(i,i+1,i+2,i+3);
+  if(hash(s,id,5)%5<2&&hg>3.8){const c=[32,33,34,38,39,36][hash(s,id,6)%6],y0=yo+.06,y1=yo-.42;lid(.08,w-.08,.02,1.3,y0,true,L.awn,c,1,y1);lid(.08,w-.08,.02,1.3,y0-.03,false,L.awn,c,.6,y1-.03);F(.08,w-.08,1.3,y1-.24,y1,L.awn,c,1,0,(w-.16)/2,0,.12);wall(B,...P(.08,1.29),...P(w-.08,1.29),y1-.24,y1,0,(w-.16)/2,0,.12,L.awn,c,s,1,.7,.7)}}
+/** satellite dish on a pole, looking south-west like every dish in Bahrain */
+function dish(B,x,z,y,r,s){const f=[-.70,.62,.36],q=Math.hypot(...f);f[0]/=q;f[1]/=q;f[2]/=q;const h=Math.hypot(f[0],f[2]),a=[-f[2]/h,0,f[0]/h],b=[f[1]*a[2]-f[2]*a[1],f[2]*a[0]-f[0]*a[2],f[0]*a[1]-f[1]*a[0]],cy=y+r+.35,n=10;cyl(B,x,z,y,cy,.045,.045,5,L.crown,31,s,1,false);
+  for(const g of[1,-1]){const c=B.v(x-f[0]*.16,cy-f[1]*.16,z-f[2]*.16,f[0]*g,f[1]*g,f[2]*g,.5,.5,L.crown,30,s,1);for(let k=0;k<=n;k++){const t=k/n*6.2832,p=Math.cos(t)*r,w=Math.sin(t)*r;B.v(x+a[0]*p+b[0]*w,cy+a[1]*p+b[1]*w,z+a[2]*p+b[2]*w,f[0]*g*.8+a[0]*-p/r*g*.5,f[1]*g*.8+(a[1]*-p-b[1]*w)/r*g*.5,f[2]*g*.8+(a[2]*-p-b[2]*w)/r*g*.5,p*.25,w*.25,L.crown,30,s,1)}for(let k=0;k<n;k++)if(g>0)B.tri(c,c+k+1,c+k+2);else B.tri(c,c+k+2,c+k+1)}
+  box(B,x+f[0]*r*.75,z+f[2]*r*.75,1,0,.05,.05,cy+f[1]*r*.75-.05,cy+f[1]*r*.75+.05,L.crown,31,s,1)}
 
-function upper(B,ax,az,bx,bz,len,y0,y1,l,fh,t,s,ao=1){ // window grid from y0 to y1 with whole bays and floors
+function upper(B,ax,az,bx,bz,len,y0,y1,l,fh,t,s,ao=1,ac=0){ // window grid from y0 to y1 with whole bays and floors
   const q=SIZE_[l],fm=Math.max(1,Math.round(q[1]/fh)),nf=Math.max(1,Math.round((y1-y0)/fh)),half=q[0]>=8?2:1,n=Math.max(1,Math.round(len/q[0]*half))/half,u0=(s%4)/half;
-  if(len<1.6)wall(B,ax,az,bx,bz,y0,y1,0,len/4,0,(y1-y0)/4,L.plain,t,s,0,ao,1);else wall(B,ax,az,bx,bz,y0,y1,u0,u0+n,0,nf/fm,l,t,s,0,ao,1)}
+  if(len<1.6)wall(B,ax,az,bx,bz,y0,y1,0,len/4,0,(y1-y0)/4,L.plain,t,s,0,ao,1);else{wall(B,ax,az,bx,bz,y0,y1,u0,u0+n,0,nf/fm,l,t,s,0,ao,1);if(ac)acs(B,ax,az,bx,bz,len,y0,y1,u0,u0+n,nf/fm,l,s,ac)}}
 const SIZE_=[];for(const n in L)SIZE_[L[n]]=SIZE[n]||[4,4];
 
 function tank(B,x,z,y,r,s){cyl(B,x,z,y+.5,y+1.7,.62,.62,7,L.tank,0,s,1);box(B,x,z,1,0,.55,.55,y,y+.5,L.concrete,20,s,1)}
@@ -88,21 +112,23 @@ export function building(B,b,ox,oz,lod,ctx){ // lod 0 near, 1 far
   const st=STY[t]||STY[0],tint=pick(TV[st.tint],r),U=L[pick(st.U,r)],top=yb+h,roof=L[st.roof||'roof'],rt=s%3===0?14:s%3===1?9:0;
   const hg=h<st.hg+2.2?h:st.hg,low=h<11;
   if(near){
-    const shops=t===4||(t===1&&(s&3)!==0);let entr=false;
+    const shops=t===4||(t===1&&(s&3)!==0);let entr=false,dr=null;const door=(st,x,z,nx,nz,len)=>{const v=st-Math.min(len,30)*.12;if(!dr||v<dr[0])dr=[v,x,z,nx,nz]};
     for(let k=0;k<n;k+=2){const m=(k+2)%n,ax=p[k],az=p[k+1],bx=p[m],bz=p[m+1],len=Math.hypot(bx-ax,bz-az);if(len<.08)continue;const nx=(bz-az)/len,nz=-(bx-ax)/len,mx=(ax+bx)/2,mz=(az+bz)/2;
       let street=99;if(len>3&&ctx){ctx.R.near(mx+nx*7,mz+nz*7,13,(d,qx,qz,hw)=>{const e=(mx+nx*7+qx-mx)*nx+(mz+nz*7+qz-mz)*nz;if(e>0)street=Math.min(street,d-hw)})}
       const face=street<8;
       if(len<1.6)wall(B,ax,az,bx,bz,ymin,yb+hg,0,len/4,0,hg/4,L.plain,tint,s,0,.55,1);
-      else if(shops&&face){const cnt=Math.max(1,Math.round(len/4));let q=0;while(q<cnt){const c=Math.min(3,cnt-q),f0=1-q/cnt,f1=1-(q+c)/cnt;wall(B,ax+(bx-ax)*f1,az+(bz-az)*f1,ax+(bx-ax)*f0,az+(bz-az)*f0,ymin,yb+hg,0,c/3,0,1,L.s0+hash(s,k,q)%6,tint,s+q*7&255,0,.6,1);q+=c}}
-      else if(st.G[0]===st.U[0]||t===7||t===16)upper(B,ax,az,bx,bz,len,ymin,yb+hg,L[st.U[0]],st.fh,tint,s,.55);
+      else if(shops&&face){const cnt=Math.max(1,Math.round(len/4)),deep=ctx.hi&&hg>3.3;let q=0;while(q<cnt){const c=Math.min(3,cnt-q),f0=1-q/cnt,f1=1-(q+c)/cnt,ly=hash(s,k,q)%8;if(!deep)wall(B,ax+(bx-ax)*f1,az+(bz-az)*f1,ax+(bx-ax)*f0,az+(bz-az)*f0,ymin,yb+hg,0,c/3,0,1,L.s0+ly,tint,s+q*7&255,0,.6,1);
+          for(let m=0;m<c;m++){const w=len/cnt,lu=(q+m)*w,lx=bx+nz*lu,lz=bz-nx*lu,id=ly*3+m,sd=hash(s0,k,q+m)&255;if(deep)shopfront(B,lx,lz,nz,-nx,nx,nz,w,ymin,yb,hg,id,sd,tint);if(ctx.shops)ctx.shops.push(lx+nz*w/2,lz-nx*w/2,nx,nz,id,sd,w,yb)}q+=c}}
+      else if(st.G[0]===st.U[0]||t===7||t===16){upper(B,ax,az,bx,bz,len,ymin,yb+hg,L[st.U[0]],st.fh,tint,s,.55);if(len>5)door(street,mx,mz,nx,nz,len)}
       else{let l=L[st.S];if(t===1&&face)l=L.aG;if((t===0||t===5||t===6||t===8)&&face&&!entr&&len>5){entr=true;l=L[pick(st.G,r)]}
-        const q=SIZE_[l],nn=Math.max(1,Math.round(len/q[0]*2))/2;
-        if(entr&&l!==L[st.S]&&len>12&&t!==8){const f=q[0]/len;wall(B,ax,az,ax+(bx-ax)*f,az+(bz-az)*f,ymin,yb+hg,0,1,0,1,l,tint,s,0,.55,1);const n2=Math.max(1,Math.round((len-q[0])/q[0]*2))/2;wall(B,ax+(bx-ax)*f,az+(bz-az)*f,bx,bz,ymin,yb+hg,0,n2,0,1,L[st.S],tint,s,0,.55,1);
+        const q=SIZE_[l],nn=Math.max(1,Math.round(len/q[0]*2))/2,ac=ctx&&ctx.hi&&face?yb+hg:0;if(len>4)door(street,mx,mz,nx,nz,len);
+        if(entr&&l!==L[st.S]&&len>12&&t!==8){const f=q[0]/len;wall(B,ax,az,ax+(bx-ax)*f,az+(bz-az)*f,ymin,yb+hg,0,1,0,1,l,tint,s,0,.55,1);const n2=Math.max(1,Math.round((len-q[0])/q[0]*2))/2;wall(B,ax+(bx-ax)*f,az+(bz-az)*f,bx,bz,ymin,yb+hg,0,n2,0,1,L[st.S],tint,s,0,.55,1);if(ac)acs(B,ax+(bx-ax)*f,az+(bz-az)*f,bx,bz,len*(1-f),ymin,yb+hg,0,n2,1,L[st.S],s,ac);
           if(t===0){const px=ax+(bx-ax)*f*.27,pz=az+(bz-az)*f*.27,ux=(bx-ax)/len,uz=(bz-az)/len;box(B,px+nx*.9,pz+nz*.9,ux,uz,1.7,.95,yb+2.95,yb+3.25,L.plain,tint,s,1,true);for(const g of[-1.4,1.4])box(B,px+nx*1.6+ux*g,pz+nz*1.6+uz*g,ux,uz,.15,.15,yb-.2,yb+2.95,L.plain,tint,s,1,false,-1)}}
-        else wall(B,ax,az,bx,bz,ymin,yb+hg,0,nn,0,1,l,tint,s,0,.55,1)}
-      if(hg<h)upper(B,ax,az,bx,bz,len,yb+hg,top,U,st.fh,tint,s);
+        else{wall(B,ax,az,bx,bz,ymin,yb+hg,0,nn,0,1,l,tint,s,0,.55,1);if(ac)acs(B,ax,az,bx,bz,len,ymin,yb+hg,0,nn,1,l,s,ac)}}
+      if(hg<h)upper(B,ax,az,bx,bz,len,yb+hg,top,U,st.fh,tint,s,1,ctx&&ctx.hi&&street<14?yb+17:0);
       if(t===1&&U===L.aU1&&face&&len>6&&ctx.hi){const nb=Math.max(1,Math.round(len/8*2))/2,nf=Math.round((h-hg)/st.fh),ux=(bx-ax)/len,uz=(bz-az)/len;for(let f=0;f<Math.min(nf,9);f++)for(let q=.5;q<nb;q++){const g=q/nb;balcony(B,ax+(bx-ax)*g,az+(bz-az)*g,ux,uz,nx,nz,yb+hg+f*(h-hg)/nf+.12,1.7,1.15,tint,s)}}
     }
+    if(dr&&ctx&&ctx.shops&&(t>=8&&t<=11||t===14||t===17))ctx.shops.push(dr[1],dr[2],dr[3],dr[4],100+t,s,A,yb);
     if(st.par>0){const q=inset(p,.22),y=top+st.par;for(let k=0;k<n;k+=2){const m=(k+2)%n,len=Math.hypot(p[m]-p[k],p[m+1]-p[k+1]);if(len<.08)continue;const l4=len/4;
         wall(B,p[k],p[k+1],p[m],p[m+1],top,y,0,l4,0,st.par/4,t===3||t===2?L.crown:L.plain,tint,s,1);wall(B,q[m],q[m+1],q[k],q[k+1],top,y,0,l4,0,st.par/4,L.plain,tint,s,1,.6);
         const c=B.v(p[k],y,p[k+1],0,1,0,0,0,L.plain,tint,s,1);B.v(p[m],y,p[m+1],0,1,0,l4,0,L.plain,tint,s,1);B.v(q[m],y,q[m+1],0,1,0,l4,.05,L.plain,tint,s,1);B.v(q[k],y,q[k+1],0,1,0,0,.05,L.plain,tint,s,1);B.quad(c,c+3,c+2,c+1)}}
@@ -111,11 +137,12 @@ export function building(B,b,ox,oz,lod,ctx){ // lod 0 near, 1 far
       const f=b.rect?{cx:b.x,cz:b.z,ux:Math.cos(b.rect[2]),uz:Math.sin(b.rect[2]),hu:b.rect[0]/2,hv:b.rect[1]/2}:frame(p),put=(u,v)=>[f.cx+f.ux*u-f.uz*v,f.cz+f.uz*u+f.ux*v],ok=(u,v,m)=>{for(const[a,c]of[[-m,-m],[m,-m],[m,m],[-m,m]]){const q=put(u+a,v+c);if(!inside(p,q[0],q[1]))return false}return true};
       if(h>5&&h<50&&f.hu>4&&f.hv>3.4){const u=(r()<.5?-1:1)*(f.hu-2.6),v=(r()<.5?-1:1)*(f.hv-2.6);if(ok(u,v,1.9)){const q=put(u,v);box(B,q[0],q[1],f.ux,f.uz,1.9,1.7,top,top+2.6,L.plain,tint,s,1,false,L.roof)}}
       const nt=low?1+(r()<.45?1:0):2;for(let k=0;k<nt;k++){const u=(r()*2-1)*Math.max(0,f.hu-1.4),v=(r()<.5?-1:1)*Math.max(0,f.hv-1.4);if(ok(u,v,.8)){const q=put(u,v);tank(B,q[0],q[1],top,.6,s)}}
-      const na=Math.min(ctx&&ctx.hi?8:3,Math.floor(A/110));for(let k=0;k<na;k++){const u=(r()*2-1)*(f.hu-1),v=(r()*2-1)*(f.hv-1);if(ok(u,v,.7)){const q=put(u,v);box(B,q[0],q[1],f.ux,f.uz,.55,.42,top+.1,top+.95,L.crown,0,s,1)}}}
+      const na=Math.min(ctx&&ctx.hi?8:3,Math.floor(A/110));for(let k=0;k<na;k++){const u=(r()*2-1)*(f.hu-1),v=(r()*2-1)*(f.hv-1);if(ok(u,v,.7)){const q=put(u,v);box(B,q[0],q[1],f.ux,f.uz,.55,.42,top+.1,top+.95,L.crown,0,s,1)}}
+      if(ctx&&ctx.hi&&h<24&&(t<2||t===4||t===5)){const nd=t===1||t===4?1+s%3:s%2;for(let k=0;k<nd;k++){const u=(r()*2-1)*(f.hu-1),v=(r()<.5?-1:1)*Math.max(0,f.hv-.8);if(ok(u,v,.5)){const q=put(u,v);dish(B,q[0],q[1],top,.42+r()*.3,s)}}}}
   }else{
     const y=top+st.par*.8;for(let k=0;k<n;k+=2){const m=(k+2)%n,ax=p[k],az=p[k+1],bx=p[m],bz=p[m+1],len=Math.hypot(bx-ax,bz-az);if(len<.3)continue;
       if(low||t===6)upper(B,ax,az,bx,bz,len,ymin,y,U,st.fh,tint,s,.7);
-      else{const l=t===1||t===4?L.s0+(s+k)%6:L[st.S],q=SIZE_[l];wall(B,ax,az,bx,bz,ymin,yb+hg,0,Math.max(1,Math.round(len/q[0]*2))/2,0,1,l,tint,s,0,.6,1);upper(B,ax,az,bx,bz,len,yb+hg,y,U,st.fh,tint,s)}}
+      else{const l=t===1||t===4?L.s0+(s+k)%8:L[st.S],q=SIZE_[l];wall(B,ax,az,bx,bz,ymin,yb+hg,0,Math.max(1,Math.round(len/q[0]*2))/2,0,1,l,tint,s,0,.6,1);upper(B,ax,az,bx,bz,len,yb+hg,y,U,st.fh,tint,s)}}
     flat(B,p,y,roof,rt,s,1)}
   if(t===8)mosque(B,b,p,A,yb,top,tint,s,r,near);
   if((t===2||t===3||t===14)&&h>32)crown(B,b,p,A,top,h,U,tint,s,r,near);
@@ -244,6 +271,17 @@ function surface(c){const N=128,m=new Uint8Array(N*N).fill(c.bld.length<12?3:0),
   for(const l of c.land)for(const R of l){const p=R.p,n=p.length/2;for(let k=0;k<n;k++){if(!R.f[k])continue;const x=p[k*2],z=p[k*2+1],m1=(k+1)%n,X=p[m1*2],Z=p[m1*2+1],L=Math.hypot(X-x,Z-z);for(let s=0;s<=L;s+=4){const cx=(x+(X-x)*s/(L||1))/4,cz=(z+(Z-z)*s/(L||1))/4;for(let b=Math.max(0,Math.floor(cz-9));b<Math.min(N,cz+9);b++)for(let a=Math.max(0,Math.floor(cx-9));a<Math.min(N,cx+9);a++)m[b*N+a]=6}}}
   return m}
 
+// raised kerb stones along the carriageways, broken where another road crosses
+function kerbs(Q,i,j,R){const ox=i*CELL,oz=j*CELL;for(const e of G.near(ox+CELL/2,oz+CELL/2,CELL/2)){const cl=G.cls[e],sd=G.side[e],md=G.med[e],hw=G.hw[e];if(cl>8||G.flags[e]&34||(sd<.05&&md<.1))continue;const h0=G.hot[e],k0=G.p0[e],k1=G.p0[e+1]-1,bw=cl>0&&cl<5;
+    const N=[];for(let k=k0;k<=k1;k++){const a=Math.max(k0,k-1),b=Math.min(k1,k+1);let dx=G.px[b]-G.px[a],dz=G.pz[b]-G.pz[a];const q=Math.hypot(dx,dz)||1;N.push([-dz/q,dx/q])}
+    for(const g of[-1,1]){if(g>0?sd<.05:Math.max(md>.1?1:0,sd)<.05)continue;let al=0;
+      for(let k=k0;k<k1;k++){const ax=G.px[k]-ox,az=G.pz[k]-oz,bx=G.px[k+1]-ox,bz=G.pz[k+1]-oz,l=Math.hypot(bx-ax,bz-az);if(l<.05)continue;const mx=(ax+bx)/2,mz=(az+bz)/2,hiR=h0>=0&&Math.max(G.ph[h0+k-k0],G.ph[h0+k+1-k0])>.05;
+        if(mx>=0&&mz>=0&&mx<CELL&&mz<CELL&&!hiR){const n=Math.max(1,Math.round(l/2)),na=N[k-k0],nb=N[k+1-k0],P=(t,o)=>{const x=na[0]+(nb[0]-na[0])*t,z=na[1]+(nb[1]-na[1])*t;return[ax+(bx-ax)*t+x*g*o,az+(bz-az)*t+z*g*o]};let from=-1;
+          for(let m=0;m<=n;m++){let ok=m<n;if(ok){const c=P((m+.5)/n,hw+.1);R.near(c[0],c[1],9,(d,qx,qz,w,c2,f)=>{if(f!==e&&c2<9&&d<w+.25)ok=false})}
+            if(ok&&from<0)from=m;if(from>=0&&(!ok||m-from>=12)){const t0=from/n,t1=m/n,B=Q[(mx>CELL/2?1:0)+(mz>CELL/2?2:0)],a=P(t0,hw+.01),b=P(t1,hw+.01),c=P(t1,hw+.17),d=P(t0,hw+.17),ya=T.h(a[0]+ox,a[1]+oz),yb=T.h(b[0]+ox,b[1]+oz),u0=(al+l*t0)/4,u1=(al+l*t1)/4,ly=bw?L.kerb:L.concrete,tn=bw?0:30,H=.125,nx=na[0]*g,nz=na[1]*g;
+              up4(B,a,b,ya-.12,yb-.12,ya+H,yb+H,u0,u1,0,.45,ly,tn,-nx,-nz);up4(B,d,c,ya-.12,yb-.12,ya+H,yb+H,u0,u1,0,.45,ly,tn,nx,nz);up(B,[[a[0],ya+H,a[1]],[b[0],yb+H,b[1]],[c[0],yb+H,c[1]],[d[0],ya+H,d[1]]],[[u0,.5],[u1,.5],[u1,.95],[u0,.95]],ly,tn,3,[0,1,0],1);from=ok?m:-1}}}
+        al+=l}}}}
+const up4=(B,a,b,ya,yb,Ya,Yb,u0,u1,v0,v1,l,t,nx,nz)=>up(B,[[a[0],ya,a[1]],[b[0],yb,b[1]],[b[0],Yb,b[1]],[a[0],Ya,a[1]]],[[u0,v0],[u1,v0],[u1,v1],[u0,v1]],l,t,3,[nx,0,nz],.85);
 // ------------------------------------------------------------------ products
 /** everything that is visible from far away */
 export function base(i,j){
@@ -257,13 +295,14 @@ export function base(i,j){
   return[o,tr]}
 /** full detail, collision shapes and everything a player on foot can touch */
 export function near(i,j,hi){
-  const c=cell(i,j),ox=i*CELL,oz=j*CELL,o={},tr=[],O=occupancy(i,j,c),q=[new Buf(8192),new Buf(8192),new Buf(8192),new Buf(8192)],R=roadHash(i,j),ctx={R,hi},W=[],ao=[];
+  const c=cell(i,j),ox=i*CELL,oz=j*CELL,o={},tr=[],O=occupancy(i,j,c),q=[new Buf(8192),new Buf(8192),new Buf(8192),new Buf(8192)],R=roadHash(i,j),ctx={R,hi,shops:[]},W=[],ao=[];
   if(c){for(const b of c.bld)building(q[(b.x>CELL/2?1:0)+(b.z>CELL/2?2:0)],b,ox,oz,0,ctx);
     yards(q[0],c,O,ox,oz,R,W);
     const ring=[],off=[0],info=[];for(const b of c.bld){if(b.t===12||b.t===13&&false)continue;const y=T.h(ox+b.x,oz+b.z);let rr=0;for(let k=0;k<b.p.length;k+=2){ring.push(b.p[k],b.p[k+1]);rr=Math.max(rr,Math.hypot(b.p[k]-b.x,b.p[k+1]-b.z))}off.push(ring.length/2);info.push(b.x,b.z,rr,y,y+Math.max(2.4,b.h),b.t);
       if(b.h>2)for(let k=0;k<b.p.length;k+=2){const m=(k+2)%b.p.length;ao.push(b.p[k],b.p[k+1],b.p[m],b.p[m+1])}}
     if(info.length){o.ring=new Float32Array(ring);o.off=new Uint32Array(off);o.info=new Float32Array(info);tr.push(o.ring.buffer,o.off.buffer,o.info.buffer)}
     const s=shore(c);if(s){o.shore=s;tr.push(s.buffer)}o.surf=surface(c);tr.push(o.surf.buffer)}
+  kerbs(q,i,j,R);if(ctx.shops.length){o.shops=new Float32Array(ctx.shops);tr.push(o.shops.buffer)}
   q.forEach((b,k)=>{const g=b.out();if(g){o['b'+k]=g;tr.push(g.P.buffer,g.N.buffer,g.U.buffer,g.I.buffer,g.X.buffer)}});
   o.cars=parked(i,j,c,O);tr.push(o.cars.buffer);
   if(ao.length){o.ao=new Float32Array(ao);tr.push(o.ao.buffer)}if(W.length){o.walls=new Float32Array(W);tr.push(o.walls.buffer)}
