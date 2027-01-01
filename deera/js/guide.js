@@ -16,9 +16,9 @@ export function guide(g){const P=()=>g.world.P,what=i=>{const k=P().k[i];return 
   const old=g.find;g.find=t=>{const L=old(t),A=P();if(!A)return L;const p=g.player,S=A.find(t,p.x,p.z,14).map(q=>({t:A.bare(q.i),s:`${what(q.i)} — ${zoneAt(A.x[q.i],A.z[q.i]).n} — ${km(q.d)}`,x:A.x[q.i],z:A.z[q.i],k:.55,i:q.i}));return[...L.slice(0,S.length?6:14),...S]};
   g.add({app(id,list,close){return id==='dir'?open(list,close):null}});g.guide={GROUPS,go}}
 /** the places on the big map, as marks and, close up, with their names; hits: what can be touched */
-export function drawPlaces(q,m,A,w,h,badge,hits){if(!A||m.s>5.2)return;const k=m.k,x0=m.x-w/k*m.s/2,x1=m.x+w/k*m.s/2,z0=m.z-h/k*m.s/2,z1=m.z+h/k*m.s/2,max=m.s>2.6?0:m.s>1.5?2:m.s>.85?3:4,L=[];
+export function drawPlaces(q,m,A,w,h,badge,hits,B=[]){if(!A||m.s>5.2)return;const k=m.k,x0=m.x-w/k*m.s/2,x1=m.x+w/k*m.s/2,z0=m.z-h/k*m.s/2,z1=m.z+h/k*m.s/2,max=m.s>2.6?0:m.s>1.5?2:m.s>.85?3:4,L=[];
   for(let i=Math.floor(x0/512);i<=Math.floor(x1/512);i++)for(let j=Math.floor(z0/512);j<=Math.floor(z1/512);j++){const c=A.cell.get(i+','+j);if(!c)continue;for(let n=c[0];n<c[1];n++){const r=RANK(A.k[n]);if(r>max||A.ty[n]===2&&m.s>.32)continue;const x=A.x[n],z=A.z[n];if(x>x0&&x<x1&&z>z0&&z<z1)L.push([r,n])}}
-  L.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const G=new Set(),B=[],T=[],txt=m.s<1.25,cell=17*k;q.textBaseline='middle';q.lineJoin='round';let t=0;
+  L.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const G=new Set(),T=[],txt=m.s<1.25,cell=17*k;q.textBaseline='middle';q.lineJoin='round';let t=0;
   for(const[r,n]of L){const[X,Y]=m.P(A.x[n],A.z[n]),key=Math.round(X/cell)+','+Math.round(Y/cell);if(G.has(key))continue;G.add(key);const R=(r<2?9.5:7.5)*k,kd=A.k[n];T.push([X,Y,R,n,r]);badge(q,X,Y,R,ICON[kd]||'pin',COL[kd]||'#4a5a66');hits.push([X/k,Y/k,{x:A.x[n],z:A.z[n],t:A.name(n),d:word(kd)[0]}])}
   // names after all the marks, so that no mark covers a name
   for(const[X,Y,R]of T)B.push([X-R*.8,Y-R*.8,X+R*.8,Y+R*.8]);

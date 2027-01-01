@@ -165,6 +165,7 @@ for b,a in BG.items():
     if 'ci' in o:pc_[ce(o)][1]+=[(o['ci'],a)]+[(o['ci'],m) for m in MO.get(b,[])]
 for a in FR:
     o=poi[a]
+    if o['src']=='ov' and o['k'] in(108,110,111,114,120,131):continue   # no building there and no second source: the position cannot be trusted
     if shapely.contains_xy(land,o['x'],o['z']):pc_[ce(o)][2].append(a)
 nm=lambda p:(p['ar']+'|'+p['en']) if p['en'] else p['ar'];PC={};NM=[];cn=collections.Counter()
 for k in sorted(pc_):

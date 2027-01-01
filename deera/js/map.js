@@ -1,6 +1,6 @@
 // The map on the phone and in the corner: tiles painted from the same road graph and cell text the world uses.
 import{Reader}from'./codec.js';
-import{ZONES,SIGHTS,SERVICES}from'./places.js';
+import{SIGHTS,SERVICES}from'./places.js';
 import{path}from'./icons.js';
 const T=512,LV=[1,4,16];
 export const PAL={sea:'#0e3340',land:'#3b4442',bld:'#525c58',park:'#3f5a45',farm:'#435a41',sand:'#5c5747',plaza:'#4b524d',road:'#8b9591',main:'#d9d2b4',big:'#f0b84a',foot:'#66706c',track:'#6b6350',case:'#262d2c'};
@@ -32,4 +32,4 @@ function houses(B,OX,OZ,g){const r=new Reader(B);let x=Math.trunc((OX/512+.5)*20
 /** a round badge with a line icon */
 export function badge(g,x,y,r,ic,bg,fg='#fff'){g.save();g.translate(x,y);g.beginPath();g.arc(0,0,r,0,6.3);g.fillStyle=bg;g.fill();g.lineWidth=Math.max(1,r*.14);g.strokeStyle='rgba(0,0,0,.55)';g.stroke();const k=r*1.22/24;g.scale(k,k);g.translate(-12,-12);g.lineWidth=2.4;g.lineCap=g.lineJoin='round';g.strokeStyle=fg;g.stroke(path(ic));g.restore()}
 export const SVC={fine:['shield','#2a5fa8'],hosp:['plus','#c8102e'],garage:['wrench','#8a6b2e'],police:['shield','#2a5fa8'],race:['flag','#111'],cars:['tag','#7b1021'],fish:['fish','#1f8a8a'],farm:['bag','#4f7a3a'],port:['anchor','#1f8a8a'],heli:['heli','#555f66'],camp:['tent','#a8642a'],home:['home','#7b1021'],shop:['cup','#b2792b'],taxi:['taxi','#b2921b'],bag:['bag','#b2521b'],camel:['camel','#a8642a'],pearl:['pearl','#1f8a8a'],tv:['medal','#7b1021']};
-export{ZONES,SIGHTS,SERVICES,LV};
+export{SIGHTS,SERVICES,LV};

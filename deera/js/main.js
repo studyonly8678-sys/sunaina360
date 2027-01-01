@@ -3,11 +3,11 @@ import*as THREE from'../vendor/three.module.min.js';
 import{loadData}from'./world.js';
 import{Game}from'./game.js';
 import{Input}from'./input.js';
-import{UI,$,esc,nameAt}from'./ui.js';
+import{UI,$,esc,km,nameAt}from'./ui.js';
 import{Audio,STATIONS}from'./audio.js';
 import{Gps}from'./gps.js';
 import{Police}from'./police.js';
-import{ZONES,SIGHTS,SERVICES,zoneAt}from'./places.js';
+import{SIGHTS,SERVICES,zoneAt}from'./places.js';
 import{extend}from'./desk.js';
 import{Rooms}from'./rooms.js';
 import{Things}from'./things.js';
@@ -25,6 +25,7 @@ import{jobs}from'./jobs.js';
 import{pearls}from'./pearls.js';
 import{side}from'./side.js';
 import{guide}from'./guide.js';
+import{book}from'./areas.js';
 
 const LS={get(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 const SAVE='deera-save',SET='deera-set';
@@ -60,7 +61,7 @@ async function main(state){
   let ti=0;tip.textContent=TIPS[Math.floor(Math.random()*TIPS.length)];const tt=setInterval(()=>{tip.textContent=TIPS[(ti+=1+Math.floor(Math.random()*3))%TIPS.length]},4200);
   await Promise.race([Promise.all(fonts),new Promise(r=>setTimeout(r,3500))]);
   const data=await loadData(Q,p=>step(p*.5));const g=window.g=new Game(R,Q,new Input(cv));g.set=set;g.audio=new Audio(set);g.ui=new UI(g,document.getElementById('ui'));g.gps=new Gps(g);g.world.fail=e=>console.error(e);
-  await g.load(data,p=>step(.5+p*.42));const pace=g.pc=new Pace(g,Q.px);pace.size();g.add(new Police(g));extend(g,{LS,SAVE,SET,save,TIPS});new Things(g);new Games(g);g.add(new Deep(g));g.world.deep=g.deep;const rm=new Rooms(g);/* at a door the story comes first */const tale=()=>{const s=g.story&&g.story.s;return s&&!rm.cur?s:null};g.add({update:dt=>rm.update(dt),prompt:()=>{const s=tale(),q=s&&s.pr&&s.pr();return q&&q.length||s&&s.noRoom?null:rm.prompt()},use:()=>{const s=tale();if(s&&s.onUse&&s.onUse())return true;if(s&&s.noRoom&&rm.near&&!g.player.car&&g.player.state==='foot'){g.ui.toast(s.noRoom,'people');return true}return rm.use()}});g.add(new Life(g));trade(g);g.add(new Story(g));spots(g);family(g);wife(g);missions(g);fishing(g);jobs(g);pearls(g);side(g);guide(g);rm.ready();g.ui.ready();
+  await g.load(data,p=>step(.5+p*.42));const pace=g.pc=new Pace(g,Q.px);pace.size();g.add(new Police(g));extend(g,{LS,SAVE,SET,save,TIPS});new Things(g);new Games(g);g.add(new Deep(g));g.world.deep=g.deep;const rm=new Rooms(g);/* at a door the story comes first */const tale=()=>{const s=g.story&&g.story.s;return s&&!rm.cur?s:null};g.add({update:dt=>rm.update(dt),prompt:()=>{const s=tale(),q=s&&s.pr&&s.pr();return q&&q.length||s&&s.noRoom?null:rm.prompt()},use:()=>{const s=tale();if(s&&s.onUse&&s.onUse())return true;if(s&&s.noRoom&&rm.near&&!g.player.car&&g.player.state==='foot'){g.ui.toast(s.noRoom,'people');return true}return rm.use()}});g.add(new Life(g));trade(g);g.add(new Story(g));spots(g);family(g);wife(g);missions(g);fishing(g);jobs(g);pearls(g);side(g);guide(g);book(g,{km,esc});rm.ready();g.ui.ready();
   for(const k of['sens','inv','dens','day'])g.setq(k,set[k],1);
   // ---------------------------------------------------------------- saving
   function save(why){if(!g.started||g.story?.busy&&!g.story.now.job)return false;const p=g.player,o={v:1,S:g.S,x:p.room?p.room.sx:p.x,z:p.room?p.room.sz:p.z,h:p.h,at:Date.now()};if(g.life)g.life.save(o);LS.set(SAVE,o);if(why)g.ui.toast('انحفظ لعبك','check');return true}
@@ -69,7 +70,7 @@ async function main(state){
   // ---------------------------------------------------------------- title
   g.toTitle=async()=>{save();await g.ui.fade(1,.4);g.started=false;g.leaveAll&&g.leaveAll();await title();g.ui.fade(0,.8)};
   async function title(){g.started=false;g.paused=true;g.input.release();g.ui.close(true);g.ui.goal('');g.gps.clear();document.getElementById('ui').classList.add('cine0');const A=[6060,-10330];g.player.place(...A,2.6);g.player.hide=true;g.S.hour=g.S.hour;g.world.setHour(17.25);g.lastH=undefined;g.cam.cut({x:6240,y:86,z:-10260,tx:4300,ty:18,tz:-9500,fov:38,move:[-2.2,-.25,-1.1]});await g.settle(A[0],A[1],lastP<1?p=>step(.92+p*.08):null);
-    const S=LS.get(SAVE),ui=document.getElementById('ui');ui.querySelector('.title')?.remove();const el=$(`<div class="title"><h1>ولد الديرة</h1><div class="tag">حياة كاملة في البحرين</div><nav></nav><div class="foot">الشوارع والمباني والمحلات من خرايط البحرين الحقيقية، والقصة والشخصيات من الخيال. أصحاب المحلات ما لهم علاقة باللعبة.<br>© مساهمو OpenStreetMap · Overture · GlobalBuildingAtlas · Copernicus Sentinel-2 — التفاصيل في «المصادر والحقوق»</div></div>`),nav=el.querySelector('nav');
+    const S=LS.get(SAVE),ui=document.getElementById('ui');ui.querySelector('.title')?.remove();const el=$(`<div class="title"><h1 class="gb" lang="en" dir="ltr"><span>GTA</span><span>BAHRAIN</span></h1><div class="wd">ولد الديرة</div><div class="tag">حياة كاملة في البحرين</div><nav></nav><div class="foot">الشوارع والمباني والمحلات من خرايط البحرين الحقيقية، والقصة والشخصيات من الخيال. أصحاب المحلات ما لهم علاقة باللعبة.<br>© مساهمو OpenStreetMap · Overture · GlobalBuildingAtlas · Copernicus Sentinel-2 — التفاصيل في «المصادر والحقوق»</div></div>`),nav=el.querySelector('nav');
     const go=(t,f,s)=>{const b=$(`<button type="button">${t}${s?`<small style="display:block;font:500 .95rem Tajawal">${s}</small>`:''}</button>`);b.onclick=()=>{g.audio.start();g.sfx('click',.6);f()};nav.append(b)};
     if(S&&S.S)go('كمّل يومك',()=>start(S),`يوم ${S.S.day} — ${esc(zoneAt(S.x,S.z).n)} — ${Math.floor(S.S.money)} د.ب`);go(S?'ابدأ من يديد':'ابدأ اللعب',async()=>{if(S&&!await g.ui.ask('تبدأ من يديد؟','بينمسح حفظك القديم كله'))return;start(null)});go('الإعدادات',()=>g.ui.settings());go('مفاتيح اللعب',()=>g.ui.help());go('المصادر والحقوق',()=>g.ui.credits());
     ui.append(el);g.titleEl=el}

@@ -130,4 +130,19 @@ for i,p in enumerate(P):
 Q=[p for p,k in zip(P,keep) if k]
 print('duplicates',dup,'left',len(Q),collections.Counter(p['src'] for p in Q),'arabic names',sum(bool(p['ar']) for p in Q))
 c=collections.Counter(p['k'] for p in Q);print({(K.NAMES[k] if k<100 else k):v for k,v in c.most_common()});print(stat.most_common(60))
+# ---------------------------------------------------------------- entries that are not places for a game: private homes that somebody listed as a "hotel",
+# scribbles, places of other countries, and a few entries filed under the wrong kind
+DROP={K.HOTEL:{"hani almandeel villa","بيت بشار-سار","jassim hameed","house","hani royal","grnata 22","pool side","sun homes","chevy's place","home.anisa cousin","khamiry","esmael rasheed","atif swati house","get wafooi","fhjjkk","بيت احمد رشيد","my room","manama","al hoora","omar home","altayeb","game 55 home","b","bondok","مونيكا","faisal ahmed home","arif home","our habitas ras abrouq","ground zero","match point lounge","ruchikoottu family restaurant","ruby star restaurant","best at bahrain","k&t al alawi building","qurtoba building","burj omran","diva","concord bah","dilmunia island","teatro downtown"},
+ K.SCHOOL:{"datu arnel datukon nhs","salmabad, bahrain","enmaabh","bridge highway","بوهيميان فاطمة"},K.MALL:{"east riffa, bahrain","dukakeen online shopping","البحرين سيتي سنتر"},K.MOSQUE:{"shikh salman fort","sahat alma'3tem","pcc"},
+ K.CLUB:{"3lwan room","alriffa employment","extension of the courtyard","siafa","al matrook"},K.MARKET:{"guardian systems"},K.HOUSE:{"villa"},K.FURN:{"my room"}}
+MOVE={"st.paul's marthoma parish":(K.CHURCH,),"bethel christian brethren assembly":(K.CHURCH,),"gravity indoor skydiving":(K.CLUB,),"al saada plastic & detergents":(K.HOUSE,),"ramez discount store":(K.SUPER,),"taylos discount":(K.HOUSE,),
+ "halat bu maher health center":(K.CLINIC,"مركز حالة بوماهر الصحي"),"ikns":(K.SCHOOL,"مدرسة ابن خلدون الوطنية","Ibn Khuldoon National School"),"صفحة مدارس الفلاح الخاصة - مملكة البحرين":(K.SCHOOL,"مدارس الفلاح الخاصة")}
+n0=len(Q);key=lambda p:(p['en'] or p['ar']).strip().lower();Q=[p for p in Q if key(p) not in DROP.get(p['k'],()) and (p['ar'] or '').strip() not in DROP.get(p['k'],())]
+for p in Q:
+    m=MOVE.get(key(p)) or MOVE.get((p['ar'] or '').strip())
+    if m:
+        p['k']=m[0]
+        if len(m)>1:p['ar']=m[1]
+        if len(m)>2:p['en']=m[2]
+print('dropped as homes or scribbles',n0-len(Q))
 pickle.dump(Q,open('../data/poi.pkl','wb'));print(time.time()-t0)
