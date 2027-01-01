@@ -5,7 +5,7 @@ import{mat,common as C}from'./shaders.js';
 import{along}from'./roads.js';
 
 function adsTexture(){const c=document.createElement('canvas');c.width=768;c.height=6*340;const g=c.getContext('2d');g.textAlign='center';g.direction='rtl';g.textBaseline='middle';
-  const A=[['#f4b41a','#5a1e0c','كرك بو محمد','الطعم اللي يردّك كل يوم'],['#0d3b66','#fff','كامرونا ٢٠٢٧','خذها الحين والباقي على الراتب'],['#b5121b','#fff','برّادة الفريج','نوصّل لك لين باب البيت'],['#5a0f1c','#f3cf73','حلوى الديرة','من أيام يدّك… وعلى نفس الجدر'],['#f5f5f0','#c0151d','خلّ التلفون عنك','أهلك ينطرونك — سوق بهداوة'],['#1f6f5c','#ffe9b0','موسم البر بدا!','خيام وجلسات وحطب في الصخير']];
+  const A=[['#f4b41a','#5a1e0c','لا تسوق وانت تعبان','وقّف، اشرب كرك، وكمّل دربك'],['#0d3b66','#fff','قلعة البحرين','تراث عالمي… زورها وقت الغروب'],['#b5121b','#fff','اربط الحزام','قبل لا تشغّل السيارة'],['#5a0f1c','#f3cf73','مسار اللؤلؤ','من قلعة بوماهر لين بيت سيادي'],['#f5f5f0','#c0151d','خلّ التلفون عنك','أهلك ينطرونك — سوق بهداوة'],['#1f6f5c','#ffe9b0','موسم البر بدا!','خيام وجلسات وحطب في الصخير']];
   A.forEach(([b,f,t,s],i)=>{const y=i*340;g.fillStyle=b;g.fillRect(0,y,768,340);const q=g.createLinearGradient(0,y,768,y+340);q.addColorStop(0,'rgba(255,255,255,.16)');q.addColorStop(1,'rgba(0,0,0,.22)');g.fillStyle=q;g.fillRect(0,y,768,340);
     g.save();g.beginPath();g.rect(0,y,768,340);g.clip();g.globalAlpha=.16;g.fillStyle=f;for(let k=0;k<5;k++){g.beginPath();for(let n=0;n<=10;n++)g.lineTo(n%2?70+k*4:0,y+n*34);g.lineTo(0,y+340);g.fill()}g.restore();
     g.fillStyle=f;g.font='118px Lalezar, sans-serif';g.fillText(t,400,y+140,640);g.font='500 46px Tajawal, sans-serif';g.fillText(s,400,y+250,640);g.strokeStyle=f;g.lineWidth=5;g.strokeRect(12,y+12,744,316)});

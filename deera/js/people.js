@@ -155,6 +155,8 @@ export class Crowd{
   palm(r,p,side,out,lift=0){const b=side?6:4,k=(r*NB+b)*12,D=this.data,q=side?.215-lift:lift-.215,f=p.look.scale,v=i=>(D[k+i]*.03+D[k+i+1]*.83+D[k+i+2]*q+D[k+i+3])*f,x=v(0),y=v(4),z=v(8),c=Cs(p.h),s=S(p.h);out.set(p.x+x*c-z*s,p.y+y,p.z+x*s+z*c);return out}
   /** a place in front of the chest, where something hangs from the neck */
   chest(r,p,out){const k=(r*NB+B.chest)*12,D=this.data,f=p.look.scale,v=i=>(D[k+i]*.155+D[k+i+1]*1.08+D[k+i+3])*f,x=v(0),y=v(4),z=v(8),c=Cs(p.h),s=S(p.h);out.set(p.x+x*c-z*s,p.y+y,p.z+x*s+z*c);return out}
+  /** the bridge of the nose, and where the face is turned (out.w) */
+  brow(r,p,out){const k=(r*NB+B.head)*12,D=this.data,f=p.look.scale,v=(i,X,Y)=>D[k+i]*X+D[k+i+1]*Y,X=.118,Y=1.632,x=(v(0,X,Y)+D[k+3])*f,y=(v(4,X,Y)+D[k+7])*f,z=(v(8,X,Y)+D[k+11])*f,c=Cs(p.h),s=S(p.h);out.set(p.x+x*c-z*s,p.y+y,p.z+x*s+z*c);out.w=p.h+Math.atan2(D[k+8],D[k]);return out}
   /** world position and direction of the right hand of the row returned by add */
   hand(r,p,out){const k=r*NB*12+13*12,D=this.data,x=(D[k]*.02+D[k+1]*.80+D[k+2]*.215+D[k+3])*p.look.scale,y=(D[k+4]*.02+D[k+5]*.80+D[k+6]*.215+D[k+7])*p.look.scale,z=(D[k+8]*.02+D[k+9]*.80+D[k+10]*.215+D[k+11])*p.look.scale,c=Cs(p.h),s=S(p.h);out.set(p.x+x*c-z*s,p.y+y,p.z+x*s+z*c);return out}
   end(){for(const k in this.P){const p=this.P[k];p.g.instanceCount=p.n;p.q.visible=p.n>0;if(p.n){p.b.clearUpdateRanges();p.b.addUpdateRange(0,p.n*16);p.b.needsUpdate=true}}this.tex.needsUpdate=true}

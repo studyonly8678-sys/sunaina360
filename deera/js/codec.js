@@ -112,3 +112,14 @@ export function decodeCell(s){
   return c;
 }
 export const cellId=s=>{const k=s.indexOf(','),m=s.indexOf('|');return[+s.slice(0,k),+s.slice(k+1,m)]};
+
+/** The real places of data/places.json: shops with a door on their building, shops inside a mall, bigger places (kind 100 and up). The index in these lists is the number of the place.
+ *  ty: 0 street door, 1 sign upstairs, 2 inside a building, 3 the building itself, 4 a place without a building on the map */
+export function decodePlaces(P){
+  const T=P.names.split('\n'),n=T.length,o={n,t:T,x:new Float32Array(n),z:new Float32Array(n),k:new Uint8Array(n),ty:new Uint8Array(n),row:new Uint8Array(n),w:new Float32Array(n),b:new Int32Array(n).fill(-1),cell:new Map()};let m=0;
+  for(const key in P.cells){const[i,j]=key.split(',').map(Number),[S,B,F]=P.cells[key].split('|'),from=m,X0=Math.trunc((i+.5)*CELL*4),Z0=Math.trunc((j+.5)*CELL*4);let r=new Reader(S),x=X0,z=Z0,b=0;
+    while(r.more){b+=r.uv();o.b[m]=b;o.k[m]=r.raw();const t=r.raw();o.ty[m]=t&3;o.row[m]=t>>2;x+=r.sv();z+=r.sv();o.x[m]=x/4;o.z[m]=z/4;if((t&3)<2)o.w[m]=r.raw()/4;m++}
+    r=new Reader(B);x=X0;z=Z0;b=0;while(r.more){b+=r.uv();o.b[m]=b;o.k[m]=100+r.raw();o.ty[m]=3;x+=r.sv();z+=r.sv();o.x[m]=x/4;o.z[m]=z/4;m++}
+    r=new Reader(F);x=X0;z=Z0;while(r.more){o.k[m]=100+r.raw();o.ty[m]=4;x+=r.sv();z+=r.sv();o.x[m]=x/4;o.z[m]=z/4;m++}
+    o.cell.set(key,[from,m])}
+  return o}

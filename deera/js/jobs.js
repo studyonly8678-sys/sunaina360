@@ -8,6 +8,8 @@ import{paper}from'./tackle.js';
 import{clamp,wrap}from'./camera.js';
 import{bd,km}from'./ui.js';
 import{ar}from'./games.js';
+import{MENU}from'./trade.js';
+import{ITEMS}from'./life.js';
 const R=Math.random,PI=Math.PI,hy=Math.hypot,cos=Math.cos,sin=Math.sin,pick=L=>L[Math.floor(R()*L.length)],P1={},gr={};
 /** cars that people like to sit in */
 const FIT=new Set(['taxi','sedan','hatch','suv','shas','pickup','sport']);
@@ -137,19 +139,21 @@ export function jobs(g){
   const rate=n=>{const w=W();w.rn=Math.min(40,w.rn+1);w.rate+=(n-w.rate)/w.rn};
   const milestone=n=>{if(n===5){ui.banner('سايق معروف','خمس مشاوير، والمكتب صار يطلبك بالاسم','gold',3.4);g.rep(3)}
     if(n===20&&!S().flags.mytaxi){S().flags.mytaxi=1;const c=g.story.s&&g.story.s.d.car;ui.banner('التاكسي صار لك!','عشرين مشوار… والمكتب كتبه باسمك','gold',4.4);g.audio.jingle(true);if(c&&c.type==='taxi'&&!c.owned){g.own(c,'تاكسيّي',900);g.story.s.C=g.story.s.C.filter(q=>q!==c)}else{const p=g.player,[x,z,h]=g.park(p.x,p.z);g.S.cars.push({type:'taxi',rgb:undefined,seed:.4,nick:'تاكسيّي',price:900,fuel:1,hp:100,x,z,yaw:h});}}};
-  const taxi=async(c,office)=>{if(g.story.busy)return;if(g.police.stars){ui.toast('خلّص مشكلتك ويا الشرطة أول','lock');return}const r=await g.story.start({id:'taxi',name:'تاكسي الديرة',job:1,soft:1,quiet:1,steps:[shift],end:s=>report(s.d,'مشاوير','مشوار')},{car:c,office});return r};
+  const taxi=async(c,office)=>{if(g.story.busy)return;if(g.police.stars){ui.toast('خلّص مشكلتك ويا الشرطة أول','lock');return}const r=await g.story.start({id:'taxi',name:'التاكسي',job:1,soft:1,quiet:1,steps:[shift],end:s=>report(s.d,'مشاوير','مشوار')},{car:c,office});return r};
   const report=(D,many,one)=>{if(!D.n)return;ui.banner('خلّص الدوام',`${D.n===1?one+' واحد':D.n===2?'اثنين '+many:ar(D.n)+' '+many} — ${F2(D.sum)} د.ب`,'gold',3.6);if(D.sum>W().best)W().best=D.sum};
   // ================================================================ carrying orders
   let book=[],bt=-99;
+  /** something this very place cooks */
+  const dish=sh=>{const c=g.cook&&g.cook(sh.pid,sh.id),L=c&&MENU[c];return L&&sh.id!==19?ITEMS[pick(L.slice(0,4))].n:pick(ORD[sh.id])};
   /** three orders from open shops around, each to a house */
   const orders=()=>{const p=g.player;if(g.time-bt<90&&book.length&&book.every(o=>near(o.sh.x,o.sh.z,900)))return book;bt=g.time;book=[];const L=[];for(const id in ORD){const d=g.shopDefs[id];if(d.shut&&d.shut())continue;const sh=T.shop(+id,p.x,p.z,760);if(sh)L.push({...sh,id:+id})}L.sort((a,b)=>a.d-b.d);const car=!!(p.car||g.last&&g.traffic.cars.includes(g.last)&&near(g.last.x,g.last.z,160)),RR=[[110,330],car?[420,1300]:[200,520],car?[1300,2800]:[380,900]];
-    for(const[a,b]of RR){for(let i=0;i<14;i++){const sh=L.length?L[Math.floor(R()*R()*L.length)]:null;if(!sh||book.some(o=>o.sh.id===sh.id&&L.length>3))continue;const m=street(sh.x,sh.z,a,b,[5,8]);if(!m)continue;const to=arrive(sh.x,sh.z,m.x,m.z,{foot:1});if(!to||to.len>b*2.6)continue;const cu=pick(CUS);book.push({sh,to,cu,what:pick(ORD[sh.id]),pay:Math.round((.7+to.len/1000*.42)*10)/10,len:to.len});break}}return book};
+    for(const[a,b]of RR){for(let i=0;i<14;i++){const sh=L.length?L[Math.floor(R()*R()*L.length)]:null;if(!sh||book.some(o=>o.sh.id===sh.id&&L.length>3))continue;const m=street(sh.x,sh.z,a,b,[5,8]);if(!m)continue;const to=arrive(sh.x,sh.z,m.x,m.z,{foot:1});if(!to||to.len>b*2.6)continue;const cu=pick(CUS);book.push({sh,to,cu,what:dish(sh),pay:Math.round((.7+to.len/1000*.42)*10)/10,len:to.len});break}}return book};
   const place=o=>{const r=road(o.to.e),z=zoneAt(o.to.x,o.to.z).n;return r?r+'، '+z:z};
   /** back behind his counter */
   const home=(s,q,sh)=>{q.act='idle';const x=sh.x+sh.nx*.35,z=sh.z+sh.nz*.35;q.ctl=(m,dt)=>{if(walk(g,m,x,z,1.5,dt,.3)<.5||(m.wt2=(m.wt2||0)+dt)>6)s.remove(m)}};
   const run=async s=>{const D=s.d,p=s.p;Object.assign(D,{n:0,sum:0});let hot=1,bag=0,C=['#c8a06a','#b5121b'],idle=0;const arm=()=>g.things.hold(paper(...C),{side:1,up:.02});
     s.each(()=>{if(bag&&!p.car&&!p.room&&!g.things.h&&p.state==='foot')arm()});s.onBump=(c,f)=>{if(bag&&f>4){hot=Math.max(0,hot-f*.012);if(f>7)ui.toast('حاسب على الطلب!','bag')}};
-    for(let o=D.o;;){D.o=o;D.skip=0;const d=g.shopDefs[o.sh.id],nm=d.name,X=o.sh.x+o.sh.nx*1.25-o.sh.nz*.95,Z=o.sh.z+o.sh.nz*1.25+o.sh.nx*.95;
+    for(let o=D.o;;){D.o=o;D.skip=0;const nm=o.sh.name||g.shopDefs[o.sh.id].name,X=o.sh.x+o.sh.nx*1.25-o.sh.nz*.95,Z=o.sh.z+o.sh.nz*1.25+o.sh.nx*.95;
       const cl=s.npc(o.sh.id===12||o.sh.id===3||o.sh.id===23?'cook':'clerk',X,Z,Math.atan2(o.sh.nz,o.sh.nx),{name:nm,act:'idle'}),pb=s.thing(paper(...C),X,-50,Z,0,{shadow:0});g.things.tie(pb,cl,1,{up:.02});
       const got=await visit(s,cl,{t:'خذ الطلب: '+o.what,s:'من «'+nm+'»',label:nm,skip:()=>D.skip});if(!got){s.remove(pb);home(s,cl,o.sh);o=await next(s,o);if(!o)return;continue}
       s.face(p,cl);s.face(cl,p);cl.act='offer';ui.bubble(cl,pick(['تفضّل! حق '+o.cu[1]+'، الله يعطيك العافية','هاك، ولا تتأخّر… '+(HOT.has(o.sh.id)?'حار من النار!':'ينطرونه'),'سلّم على '+o.cu[1]]),3);p.emote='offer';await s.wait(.8);s.remove(pb);bag=1;arm();g.sfx('cloth',.7);p.emote=null;hot=1;await s.wait(.4);home(s,cl,o.sh);
@@ -171,7 +175,7 @@ export function jobs(g){
     entered(c){if(c.type==='taxi'&&!g.story.busy&&g.time>(this.ht||0)){this.ht=g.time+240;ui.hint('تبي تشتغل سايق تاكسي؟ دق الهرن {horn} والزباين ييونك',7)}},
     horn(){const c=g.player.car;if(c&&c.type==='taxi'&&!g.story.busy&&!g.police.stars&&!g.cut)setTimeout(()=>{if(g.player.car===c&&g.hornT!==g.time&&!(g.time-(g.hornT??-9)<.2))taxi(c)},30)}};
   g.add(M);
-  const taxiMenu=async()=>{const p=g.player,c=p.car,ok=c&&FIT.has(c.type)&&!c.t.sea,own=!!S().lic;const w=W(),i=await ui.menu({title:'تاكسي الديرة',sub:w.taxi?`${ar(w.taxi)} مشوار — تقييمك ${ar(w.rate.toFixed(1)).replace('.','٫')} من ٥`:'وصّل الناس، واسمع سوالفهم، وخذ الأجرة',items:[{t:c&&c.type==='taxi'?'ابدأ بهالتاكسي':'اشتغل بهالسيارة',s:ok?(c.nick||c.t.name):'اركب سيارة أول',i:'car',off:!ok},{t:'تاكسي من المكتب',s:own?'يوقّفونه لك يم الرصيف':'يبي رخصة سياقة — من إدارة المرور',i:'key',off:!!p.car||!!p.room||!own},{note:'أو اركب أي تاكسي في الشارع ودق الهرن. السواقة الهادية إكراميتها أكثر، والمستعيل يبيك تدوس.'}]});if(i===0)taxi(c);else if(i===1)taxi(null,1)};
+  const taxiMenu=async()=>{const p=g.player,c=p.car,ok=c&&FIT.has(c.type)&&!c.t.sea,own=!!S().lic;const w=W(),i=await ui.menu({title:'التاكسي',sub:w.taxi?`${ar(w.taxi)} مشوار — تقييمك ${ar(w.rate.toFixed(1)).replace('.','٫')} من ٥`:'وصّل الناس، واسمع سوالفهم، وخذ الأجرة',items:[{t:c&&c.type==='taxi'?'ابدأ بهالتاكسي':'اشتغل بهالسيارة',s:ok?(c.nick||c.t.name):'اركب سيارة أول',i:'car',off:!ok},{t:'تاكسي من المكتب',s:own?'يوقّفونه لك يم الرصيف':'يبي رخصة سياقة — من إدارة المرور',i:'key',off:!!p.car||!!p.room||!own},{note:'أو اركب أي تاكسي في الشارع ودق الهرن. السواقة الهادية إكراميتها أكثر، والمستعيل يبيك تدوس.'}]});if(i===0)taxi(c);else if(i===1)taxi(null,1)};
   g.jobs={W,taxi,deliver,orders,taxiMenu,M,street,arrive,stand,letGo,visit,place,F2,PL,
     /** rows for the phone page */
     rows(list,close){const j=J(),w=W(),D=g.story.s&&g.story.s.d,out=[];if(j){out.push({t:'خلّص الدوام',s:j.name+(D.n?` — ${ar(D.n)} لين الحين، ${F2(D.sum)} د.ب`:''),i:'x',f:()=>{close();g.story.quit()}});if(j.id==='dlv')out.push({t:'بدّل الطلب',s:D.o?D.o.what+' — ما أبيه':'',i:'redo',f:()=>{close();D.skip=1}});return out}

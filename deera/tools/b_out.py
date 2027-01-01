@@ -6,7 +6,7 @@ import pickle,json,collections,math,time,os,re
 from shapely.strtree import STRtree
 OUT='/home/user/sunaina360/deera/data/';os.makedirs(OUT,exist_ok=True)
 t0=time.time()
-edges,_=pickle.load(open('../data/edges2.pkl','rb'));bl=pickle.load(open('../data/bld.pkl','rb'));cells,flags=pickle.load(open('../data/cells.pkl','rb'));trees,kind=pickle.load(open('../data/trees.pkl','rb'));land=pickle.load(open('../data/land.pkl','rb'))
+edges,_=pickle.load(open('../data/edges2.pkl','rb'));bl=pickle.load(open('../data/bld4.pkl','rb'));cells,flags=pickle.load(open('../data/cells.pkl','rb'));trees,kind=pickle.load(open('../data/trees.pkl','rb'));land=pickle.load(open('../data/land.pkl','rb'))
 def hil(x,z,n=1<<16):
     d=0;s=n//2;x=int((x+30000));y=int((z+30000))
     while s>0:
@@ -88,6 +88,8 @@ json.dump(dict(names=names,nodes=nstr,edges=[''.join(recs[i:i+400]) for i in ran
 LM=[(2615,-8669,16),(3194,-9293,75),(2463,-9119,45),(2333,-9053,45),(3234,-10124,40),(2759,-10083,36),(4937,-6941,60),(4886,-9435,70),(4922,-9623,60),(968,-8252,90),(-93,-5832,40),(-3869,13297,30),(1307,4208,45)]
 by=collections.defaultdict(list)
 for o in bl:by[(math.floor(o['x']/CELL),math.floor(o['z']/CELL))].append(o)
+# no tree grows out of a roof
+_t=STRtree(np.array([shapely.Polygon(o['p']) for o in bl],object));_k=np.ones(len(trees),bool);_k[np.unique(_t.query(shapely.points(np.array(trees,float)[:,:2]),predicate='dwithin',distance=.9)[0])]=False;print('trees',len(trees),'inside houses',int((~_k).sum()));trees=[p for p,k in zip(trees,_k) if k];kind=[p for p,k in zip(kind,_k) if k]
 tr=collections.defaultdict(list)
 for p,k in zip(trees,kind):
     if k==0:tr[(math.floor(p[0]/CELL),math.floor(p[1]/CELL))].append(p)
@@ -114,6 +116,7 @@ def poly(p,i,j,fl=None):
         r.append(s)
     return '.'.join(r)
 def bld(L,i,j):
+    nb=0
     L=sorted(L,key=lambda o:hil(o['x'],o['z']));x=int((i+.5)*CELL*4);z=int((j+.5)*CELL*4);s=''
     for o in L:
         t=o['t'];h=max(1,int(round(o['h']*2)))
@@ -123,11 +126,11 @@ def bld(L,i,j):
             if an>=90:an-=90;w,d=d,w
             k=int(round(an/90*64))
             if k==64:k=0;w,d=d,w
-            X,Y=q(c[0]),q(c[1]);s+=raw(t)+sv(X-x)+sv(Y-z)+uv(max(2,round(w*2)))+uv(max(2,round(d*2)))+raw(k)+uv(h);x,z=X,Y
+            o['ci']=nb;nb+=1;X,Y=q(c[0]),q(c[1]);s+=raw(t)+sv(X-x)+sv(Y-z)+uv(max(2,round(w*2)))+uv(max(2,round(d*2)))+raw(k)+uv(h);x,z=X,Y
         else:
             P=o['p'];Q=[(q(a),q(b)) for a,b in P];Q=[p for n,p in enumerate(Q) if p!=Q[n-1]]
             if len(Q)<3:continue
-            s+=raw(t+32)+sv(Q[0][0]-x)+sv(Q[0][1]-z)+uv(len(Q))
+            o['ci']=nb;nb+=1;s+=raw(t+32)+sv(Q[0][0]-x)+sv(Q[0][1]-z)+uv(len(Q))
             for a,b in zip(Q[:-1],Q[1:]):s+=sv(b[0]-a[0])+sv(b[1]-a[1])
             s+=uv(h);x,z=Q[0]
     return s
@@ -149,6 +152,33 @@ for k in sorted(set(cells)|set(by)):
     for n,w in zip('lbutp',(l,b,u,t,pr)):tot[n]+=len(w)
 print('cells',len(rows),tot,time.time()-t0)
 with open(OUT+'cells.json','w') as f:f.write('[\n'+',\n'.join(json.dumps(r) for r in rows)+'\n]\n')
+# ---------------- the real places: cell -> streets shops | bigger places | places without a building; names in the same order
+R_,IN,BG,MO,FR=pickle.load(open('../data/fit.pkl','rb'));poi=pickle.load(open('../data/poi.pkl','rb'));pc_=collections.defaultdict(lambda:[[],[],[]]);ce=lambda o:(math.floor(o['x']/CELL),math.floor(o['z']/CELL))
+for r in R_:
+    o=bl[r['b']]
+    if 'ci' in o:pc_[ce(o)][0].append((o['ci'],r['ty'],r['row'],r['x'],r['z'],r['w'],r['a']))
+for b,l in IN.items():
+    o=bl[b]
+    if 'ci' in o:pc_[ce(o)][0]+=[(o['ci'],2,0,poi[a]['x'],poi[a]['z'],0,a) for a in l]
+for b,a in BG.items():
+    o=bl[b]
+    if 'ci' in o:pc_[ce(o)][1]+=[(o['ci'],a)]+[(o['ci'],m) for m in MO.get(b,[])]
+for a in FR:
+    o=poi[a]
+    if shapely.contains_xy(land,o['x'],o['z']):pc_[ce(o)][2].append(a)
+nm=lambda p:(p['ar']+'|'+p['en']) if p['en'] else p['ar'];PC={};NM=[];cn=collections.Counter()
+for k in sorted(pc_):
+    S,B,F=pc_[k];i,j=k;X0=int((i+.5)*CELL*4);Z0_=int((j+.5)*CELL*4);x,z=X0,Z0_;s=b='';f='';pb=0
+    for bi,ty,row,px,pz,w,a in sorted(S,key=lambda r:(r[0],r[1],r[2],r[3],r[4])):
+        p=poi[a];X,Y=q(px),q(pz);s+=uv(bi-pb)+raw(p['k'])+raw(ty+row*4)+sv(X-x)+sv(Y-z)+(raw(int(min(63,round(w*4)))) if ty<2 else '');x,z,pb=X,Y,bi;NM.append(nm(p));cn[ty]+=1
+    pb=0;x,z=X0,Z0_
+    for bi,a in sorted(B,key=lambda r:r[0]):p=poi[a];X,Y=q(p['x']),q(p['z']);b+=uv(bi-pb)+raw(p['k']-100)+sv(X-x)+sv(Y-z);x,z=X,Y;pb=bi;NM.append(nm(p));cn['big']+=1
+    x,z=X0,Z0_
+    for a in F:p=poi[a];X,Y=q(p['x']),q(p['z']);f+=raw(p['k']-100)+sv(X-x)+sv(Y-z);x,z=X,Y;NM.append(nm(p));cn['free']+=1
+    PC[f'{i},{j}']=s+'|'+b+'|'+f
+assert not any('\n' in n for n in NM)
+json.dump(dict(cells=PC,names='\n'.join(NM)),open(OUT+'places.json','w'),ensure_ascii=False,separators=(',',':'));print('places',cn,len(NM),round(os.path.getsize(OUT+'places.json')/1e6,2),'MB')
+print('buildings real',sum('est' not in o for o in bl),'estimated',sum('est' in o for o in bl))
 # ---------------- terrain + track
 g=np.round(np.load('../data/h100.npy')*10).astype(int);s=[]
 for row in g:

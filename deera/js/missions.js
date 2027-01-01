@@ -6,6 +6,7 @@ import{A2}from'./story2.js';
 import{A3}from'./story3.js';
 import{walk,follow,carRay}from'./script.js';
 import{ar}from'./games.js';
+import{DS}from'./kinds.js';
 const R=Math.random,hy=Math.hypot,cos=Math.cos,sin=Math.sin;
 /** everybody who plays a part, always dressed the same */
 export const CAST={yadti:['abaya',{name:'يدّتي',look:{face:10,a:'#1d1a20',b:'#2a2530'}}],ham:['thobe',{name:'حمّود',look:{face:1}}],rashid:['thobe',{name:'النوخذة بو راشد',look:{face:3,a:'#d8ccb2'}}],khalid:['police',{name:'النقيب خالد',look:{face:0}}],
@@ -17,7 +18,7 @@ const SK={yadti:[0,.31,.93],ham:[1,.27,1.0],rashid:[3,.62],khalid:[0,.45,1.03],t
 export const kit=g=>{const T={
   cast:(s,k,x,z,h,o={})=>{const[a,b]=CAST[k],{kind,...r}=o;return s.npc(kind||a,x,z,h,{seed:SK[k][1],...b,...r,look:{skin:SK[k][0],scale:SK[k][2]||1.01,...b.look,...(r.look||{})}})},
   /** the nearest shop of a kind among the loaded streets: {x,z,nx,nz} */
-  shop(id,x,z,R0=700){let b=null,bd=R0;for(const c of g.world.cells.values()){const L=c.near&&c.near!==1&&c.near.o.shops;if(!L)continue;for(let k=0;k<L.length;k+=8){if(L[k+4]!==id)continue;const X=c.i*512+L[k],Z=c.j*512+L[k+1],d=Math.hypot(X-x,Z-z);if(d<bd){bd=d;b={x:X,z:Z,nx:L[k+2],nz:L[k+3],d}}}}return b},
+  shop(id,x,z,R0=700){let b=null,bd=R0;for(const c of g.world.cells.values()){const L=c.near&&c.near!==1&&c.near.o.shops;if(!L)continue;for(let k=0;k<L.length;k+=DS){if(L[k+4]!==id)continue;const X=c.i*512+L[k],Z=c.j*512+L[k+1],d=Math.hypot(X-x,Z-z);if(d<bd){bd=d;b={x:X,z:Z,nx:L[k+2],nz:L[k+3],pid:L[k+8],name:L[k+8]>=0?g.world.P.name(L[k+8]):g.shopDefs[id].name,d}}}}return b},
   inShop:id=>!!(g.rooms.cur&&g.rooms.cur.def===g.shopDefs[id]),inRoom:k=>!!(g.rooms.cur&&g.rooms.cur.def.key===k),
   /** a car length after car length on the same side of a street: gives (metres back)→[x,z,yaw] */
   queue(x,z,room=0){const G=g.world.G,q={},[X,Z,Y,e,s0,sd]=g.park(x,z);if(e===undefined)return b=>[X-Math.cos(Y)*b,Z-Math.sin(Y)*b,Y];let sp=s0;const back=sd>0?s0:G.len[e]-s0;if(back<room)sp=clamp(s0+sd*(room-back),2,G.len[e]-2);return b=>{along(G,e,clamp(sp-sd*b,1,G.len[e]-1),q);const u=sd*Math.max(.9,G.hw[e]-1.2);return[q.x-q.dz*u,q.z+q.dx*u,Math.atan2(q.dz*sd,q.dx*sd)]}},

@@ -11,6 +11,8 @@ import{buildFacades,facadeMaterial,facadeGeometry}from'./facade.js';
 import{Plants,Scrub}from'./plants.js';
 import{Props}from'./props.js';
 import{Scenery}from'./scenery.js';
+import{Atlas}from'./atlas.js';
+import{Signs}from'./signs.js';
 import{skyMesh,waterMesh,Shadows,Probe,setTime}from'./sky.js';
 
 const boxDist=(x,z,i,j)=>Math.hypot(Math.max(i*CELL-x,0,x-(i+1)*CELL),Math.max(j*CELL-z,0,z-(j+1)*CELL));
@@ -24,14 +26,14 @@ export class World{
     const green=[];for(const[im,x,z,w]of[[data.images.satN,-20480,-22528,40960],[data.images.satA,-27000,-23000,58000]]){const W=Math.min(im.width,2048),H=Math.round(im.height*W/im.width),c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0,W,H);const d=g.getImageData(0,0,W,H).data,v=new Uint8Array(W*H);
       for(let k=0;k<v.length;k++){const r=d[k*4],a=d[k*4+1],b=d[k*4+2],s=(2*a-r-b)/(r+a+b+1);v[k]=b>r+6?0:Math.max(0,Math.min(255,(s-.05)*1500))}green.push({v,w:W,h:H,x,z,s:w/W})}
     step(.1);await tick();
-    const wi=this.call('init',{roads:data.roads,cells:data.cells,world:data.world,green,hi:Q.hi},green.map(g=>g.v.buffer));
+    const wi=this.call('init',{roads:data.roads,cells:data.cells,world:data.world,places:data.places,green,hi:Q.hi},green.map(g=>g.v.buffer));
     this.meta=JSON.parse(data.world);this.T=new Terrain(decodeDem(this.meta.dem));const cells=new Map();for(const s of JSON.parse(data.cells))cells.set(cellId(s).join(','),s);this.cellText=cells;step(.2);await tick();
     this.G=indexRoads(decodeRoads(JSON.parse(data.roads)));prepRoads(this.G,cells);step(.35);await tick();
     const tex=(im,srgb)=>{const t=new THREE.Texture(im);t.flipY=false;t.colorSpace=THREE.NoColorSpace;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.anisotropy=Q.aniso;t.needsUpdate=true;return t};
     const sat={uSatN:{value:tex(data.images.satN)},uSatA:{value:tex(data.images.satA)},uLand:{value:tex(data.images.land)}};
     const dem=new THREE.DataTexture(this.T.v,this.T.w,this.T.rows,THREE.RedFormat,THREE.FloatType);dem.minFilter=dem.magFilter=THREE.NearestFilter;dem.needsUpdate=true;C.uNoise.value=noiseTexture();C.uDet.value=buildDetail(this.R,Q.det||512,Q.aniso);this.probe=new Probe(this.R,this.post.on?Q.env||0:0);
     this.ground=new Ground(this.R,sat,{tex:Q.tex,aniso:Q.aniso,dem,demR:new THREE.Vector3(this.T.x0,this.T.z0,1/this.T.step)});this.scene.add(this.ground.mesh);step(.45);await tick();
-    this.fx=buildFacades(Q.fac,Q.aniso,Q.hi);this.wall=facadeMaterial(this.fx);this.deck=deckMaterial();step(.7);await tick();
+    this.fx=buildFacades(Q.fac,Q.aniso,Q.hi);this.wall=facadeMaterial(this.fx);this.deck=deckMaterial();this.P=new Atlas(data.places);this.signs=new Signs(this.R,this.scene,this.P,Q);step(.7);await tick();
     this.sky=skyMesh();this.water=waterMesh(this.ground);this.scene.add(this.sky,this.water);this.shadows=new Shadows(this.R,Q);this.plants=new Plants(this.scene,Q);this.scrub=new Scrub(this.scene,this.plants,Q);this.bare=[];this.props=new Props(this.R,this.scene,Q);
     this.setHour(this.hour);await wi;step(.8);
     const S=await this.call('skyline',{min:Q.tall});this.skyl=new Map();for(const s of S){const m=this.wallMesh(s.g,s.i,s.j,10);this.skyl.set(s.i+','+s.j,m)}step(.88);const lm=await this.call('landmarks');this.landmarks=lm.list;this.lmSolid=lm.solid;this.scenery=new Scenery(this,lm.list);step(.94)}
@@ -66,11 +68,11 @@ export class World{
   dropNear(c){for(const f of this.listeners)f('drop',c);for(const m of c.near.m)this.drop(m);c.near=null;this.ground.dropAO(c.i,c.j);this.showLod(c);this.shadows.dirty=true}
   dropBase(c){this.drop(c.base.far);this.drop(c.base.st);this.drop(c.base.deck);c.base=null;this.showLod(c);this.propsDirty=true}
   /** everything that has to be ready before the street can be drawn */
-  prep(cam,focus,vel){const c=cam.position,e=cam.matrixWorld.elements,l=Math.hypot(e[8],e[10])||1,dx=-e[8]/l,dz=-e[10]/l;C.uCam.value.copy(c);this.ground.update(c.x,c.z,vel?vel.vx||0:0,vel?vel.vz||0:0,this.snap>0,dx,dz);this.plants.update(this,c.x,c.z,C.uTime.value);if(this.phys)this.scrub.update(this,c.x,c.z);this.props.update(this,c.x,c.z);this.propsDirty=false;this.scenery.update(cam,C.uTime.value);this.shadows.render(this.scene,focus.x,focus.y,focus.z,c.x,c.z,dx,dz,this.snap>0)}
+  prep(cam,focus,vel){const c=cam.position,e=cam.matrixWorld.elements,l=Math.hypot(e[8],e[10])||1,dx=-e[8]/l,dz=-e[10]/l;C.uCam.value.copy(c);this.ground.update(c.x,c.z,vel?vel.vx||0:0,vel?vel.vz||0:0,this.snap>0,dx,dz);this.plants.update(this,c.x,c.z,C.uTime.value);if(this.phys)this.scrub.update(this,c.x,c.z);this.props.update(this,c.x,c.z);this.signs.update(this,c.x,c.z,dx,dz);this.propsDirty=false;this.scenery.update(cam,C.uTime.value);this.shadows.render(this.scene,focus.x,focus.y,focus.z,c.x,c.z,dx,dz,this.snap>0)}
   render(cam,focus,vel,dt=1/60){const D=this.deep;this.prep(cam,focus,vel);const u=D&&D.frame(cam);if(!u)this.probe.update(this.scene,focus.x,focus.y+1.6,focus.z,this.snap>0?6:1);if(this.snap>0)this.snap--;this.post.render(this.scene,cam,dt);if(u)D.shown()}
 }
 export async function loadData(Q,step=()=>{}){
-  const base=new URL('../data/',import.meta.url),list=[['roads','roads.json',2.07],['cells','cells.json',3.78],['world','world.json',.11],['satN',Q.fac>256?'sat_n.webp':'sat_n_s.webp',Q.fac>256?1.1:.43],['satA',Q.fac>256?'sat_all.webp':'sat_all_s.webp',Q.fac>256?.68:.25],['land','land.png',.04]],tot=list.reduce((a,b)=>a+b[2],0);let done=0;const o={images:{}};
+  const base=new URL('../data/',import.meta.url),list=[['roads','roads.json',2.07],['cells','cells.json',3.95],['places','places.json',.41],['world','world.json',.11],['satN',Q.fac>256?'sat_n.webp':'sat_n_s.webp',Q.fac>256?1.1:.43],['satA',Q.fac>256?'sat_all.webp':'sat_all_s.webp',Q.fac>256?.68:.25],['land','land.png',.04]],tot=list.reduce((a,b)=>a+b[2],0);let done=0;const o={images:{}};
   await Promise.all(list.map(async([k,f,mb])=>{const u=new URL(f,base).href;if(/webp|png/.test(f)){const im=new Image();im.decoding='async';await new Promise((ok,no)=>{im.onload=ok;im.onerror=()=>no(new Error('image '+f));im.src=u});o.images[k]=im;done+=mb;step(done/tot)}
     else{const r=await fetch(u);if(!r.ok)throw new Error(f+' '+r.status);if(r.body&&r.body.getReader){const rd=r.body.getReader(),dec=new TextDecoder();let s='',got=0;for(;;){const{done:e,value}=await rd.read();if(e)break;s+=dec.decode(value,{stream:true});const m=Math.min(mb,(got+=value.length/1e6));o['_'+k]=m;step(Math.min(1,(done+m)/tot))}s+=dec.decode();o[k]=s}else o[k]=await r.text();done+=mb;step(done/tot)}}));
   return o}
