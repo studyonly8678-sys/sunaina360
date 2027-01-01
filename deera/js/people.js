@@ -72,6 +72,12 @@ export const ANIM={
   tread(o,t,q){const s=S(t*2.2);o[43]=-.62+.04*S(t*1.5);o[45]=.18;set(o,3,.9,.8+.3*s);set(o,5,.9,-.8-.3*s);set(o,4,.7);set(o,6,.7);set(o,7,.45+.3*s);set(o,10,.45-.3*s);set(o,8,-.8-.3*s);set(o,11,-.8+.3*s)},
   dive(o,t,q,p){const s=S(t*3);o[45]=1.55;o[43]=-.5;set(o,2,.35);set(o,3,2.7,.2+.15*s);set(o,5,2.7,-.2-.15*s);set(o,7,s*.3);set(o,10,-s*.3);set(o,8,-.25);set(o,11,-.25)},
   punch(o,t,q,p){ANIM.idle(o,0,q);const k=S(Math.min(1,p)*PI),L=q>.5;set(o,0,-.10*k,0,(L?-1:1)*.35*k);set(o,1,-.06,0,(L?-1:1)*.55*k);set(o,L?3:5,.6+1.0*k,(L?.12:-.12)*(1-k));set(o,L?4:6,2.1-1.95*k);set(o,L?5:3,.7,L?-.1:.1);set(o,L?6:4,2.1);set(o,7,.32);set(o,8,-.25);set(o,10,-.28);set(o,11,-.2)},
+  /** struck: the head goes back, one hand up to the face */
+  flinch(o,t,q){ANIM.idle(o,0,q);set(o,0,.10,0,.12);set(o,1,.20,0,.30);set(o,2,.26,0,.50);set(o,3,1.05,.05,-.45);set(o,4,2.05);set(o,5,.35,-.55,.2);set(o,6,.95);set(o,7,-.22);set(o,8,-.30);set(o,10,.34);set(o,11,-.42)},
+  /** fists up, ready */
+  guard(o,t,q){const b=S(t*6+q*9);ANIM.idle(o,0,q);set(o,0,-.06,0,.18);set(o,1,-.08+b*.02,0,.14);set(o,2,-.04,0,-.25);set(o,3,.85+b*.05,-.06,-.1);set(o,4,1.95);set(o,5,.62-b*.05,.08,.1);set(o,6,2.15);set(o,7,.34);set(o,8,-.30);set(o,10,-.26);set(o,11,-.24);o[43]=-.02+Math.abs(b)*.012},
+  /** sits on the ground after an accident and holds his leg */
+  hurt(o,t,q){const b=S(t*1.5+q*5);set(o,0,.20+.03*b);set(o,1,-.16);set(o,2,-.20+.05*b,0,S(t*.7+q)*.28);set(o,7,1.30,-.12);set(o,8,-.28);set(o,10,1.52,.20);set(o,11,-1.35);set(o,5,.92+.03*b,.02,.25);set(o,6,.52);set(o,3,-.62,.34);set(o,4,.14);o[43]=-.80},
   toss(o,t,q,p){ANIM.idle(o,0,q);const k=Math.min(1,p),w=k<.4?k/.4:1-(k-.4)/.6,f=k<.4?0:Math.min(1,(k-.4)/.22);set(o,1,.12*w-.22*f,0,.5*w-.35*f);set(o,5,-.7*w*(1-f)+2.2*Math.max(0,.9-f*.9)*w+1.3*f,-.4);set(o,6,1.9*(1-f)+.2);set(o,3,.8*w,.3);set(o,4,.6);set(o,7,.3);set(o,10,-.3);set(o,11,-.3)},
   aim(o,t,q){ANIM.idle(o,0,q);set(o,3,1.5,-.10);set(o,4,.05);set(o,5,1.35,-.5,.5);set(o,6,1.9);set(o,1,0,0,.45);set(o,2,0,0,-.4);set(o,7,.2);set(o,10,-.25)},
   fall(o,t,q){ // lying on the back
