@@ -4,10 +4,10 @@ import{looks}from'./people.js';
 import{Body}from'./player.js';
 import{wrap,clamp}from'./camera.js';
 import{pick}from'./traffic.js';
-import{SAY,say}from'./talk.js';
+import{SAY,say,listFor,PAIRS}from'./talk.js';
 const MIX=[['thobe',24],['shmagh',7],['plain',9],['casual',22],['worker',14],['abaya',11],['abaya2',8],['lady',2],['boy',5],['girl',3]],p1={},gr={};
 const grp=k=>k==='boy'||k==='girl'?'K':k==='abaya'||k==='abaya2'||k==='lady'?'F':k==='worker'||k==='cook'||k==='mech'?'W':'';
-export class Ped extends Body{constructor(x,z,h,kind,seed=Math.random(),o){super(x,z,h,looks(kind,seed,o));this.kind=kind;this.grp=grp(kind);this.st='walk';this.tm=0;this.v0=1.15+seed*.5;if(this.grp==='K')this.v0+=.5;this.seed=seed;this.mood=0;this.cd=0;this.role=null}}
+export class Ped extends Body{constructor(x,z,h,kind,seed=Math.random(),o){super(x,z,h,looks(kind,seed,o));this.kind=kind;this.grp=grp(kind);this.st='walk';this.tm=0;this.v0=1.15+seed*.5;if(this.grp==='K')this.v0+=.5;this.seed=seed;this.mood=0;this.cd=0;this.role=null;const f=this.look.face;this.old=f===3||f===10}}
 export class Peds{
   constructor(g){this.g=g;this.G=g.world.G;this.l=[];this.max=g.Q.peds;this.R=g.Q.hi?125:85;this.dens=1;this.fill=true;this.shots=[]}
   make(kind,x,z,h,o={}){const p=new Ped(x,z,h,kind,o.seed,o.look);const q=this.g.phys.ground(x,z,(o.y??this.g.world.T.h(x,z))+.6,gr);p.y=p.gy=q.h;const{look,...e}=o;Object.assign(p,e);this.l.push(p);return p}
@@ -22,8 +22,8 @@ export class Peds{
   onRoad(O){for(const p of this.l){if(p.shadowOnly||p.st==='seat')continue;if(p.st==='fall'||p.st==='hurt'||p.st==='watch'||p.st==='fight'||p.crossing||p.vx*p.vx+p.vz*p.vz>.1||p.st==='scold')O.push({x:p.x,y:p.y,z:p.z,r:.45,vx:p.vx,vz:p.vz,o:0})}}
   // ---------------------------------------------------------- reactions
   react(p,st,t){if(p.fixed&&st==='flee')return;p.st=st;p.tm=t;p.pal=null}
-  speak(p,key,t=2.6){if(this.g.time<(p.quiet||0))return;p.quiet=this.g.time+1.2;this.g.ui.bubble(p,SAY[key]?say(key):key,t)}
-  greetAll(){const g=this.g,pl=g.player;let n=0,first=0;for(const p of this.l){const d=Math.hypot(p.x-pl.x,p.z-pl.z);if(d>8.5||p.st==='fall'||p.st==='flee'||p.st==='fight'||p.st==='stun'||p.st==='hurt'||p.hide)continue;if(p.st!=='seat'&&p.st!=='watch'&&!p.fixed){p.st='greet';p.tm=2.4}p.look=p.look;p.face=1;if(g.time>(p.hello||-1)){p.hello=g.time+180;first++;setTimeout(()=>{if(!p.dead)this.speak(p,'salam'+p.grp)},350+n*420+Math.random()*250)}n++}return[n,first]}
+  speak(p,key,t=2.6){if(this.g.time<(p.quiet||0))return;p.quiet=this.g.time+1.2;const k=listFor(key,p);this.g.ui.bubble(p,SAY[k]?say(k,p):key,t)}
+  greetAll(){const g=this.g,pl=g.player;let n=0,first=0;for(const p of this.l){const d=Math.hypot(p.x-pl.x,p.z-pl.z);if(d>8.5||p.st==='fall'||p.st==='flee'||p.st==='fight'||p.st==='stun'||p.st==='hurt'||p.hide)continue;if(p.st!=='seat'&&p.st!=='watch'&&!p.fixed){p.st='greet';p.tm=2.4}p.look=p.look;p.face=1;if(g.time>(p.hello||-1)){p.hello=g.time+180;first++;setTimeout(()=>{if(!p.dead)this.speak(p,'salam')},350+n*420+Math.random()*250)}n++}return[n,first]}
   hit(p,vx,vz,f,who){if(p.st==='fall')return;const g=this.g;p.st='fall';p.tm=1.4+Math.min(2.6,f*.16);p.vx=vx;p.vz=vz;p.vy=Math.min(5,f*.33);p.on=false;p.ph=0;p.play('tumble',.08);p.by=who;g.sfx('thud',.8,0,p.x,p.z);p.up=0}
   scare(x,z,r,src){for(const p of this.l){if(p.fixed||p.st==='fall'||p.st==='seat'||p.st==='hurt'||p.st==='fight')continue;const d=Math.hypot(p.x-x,p.z-z);if(d<r&&p.st!=='flee'){p.st='flee';p.tm=4+Math.random()*4;p.fx=x;p.fz=z;p.pal=null;if(Math.random()<.35)this.speak(p,'flee')}}}
   update(dt){const g=this.g,P=g.phys,x=g.fx0,z=g.fz0,pl=g.player,car=pl.car;
@@ -54,6 +54,6 @@ export class Peds{
   toss(x,y,z,vx,vy,vz,kind,by=null){this.shots.push({x,y,z,vx,vy,vz,k:kind,t:0,a:0,by})}
   fly(dt){const g=this.g;for(let i=this.shots.length-1;i>=0;i--){const s=this.shots[i];s.t+=dt;s.a+=dt*14;s.vy-=9.8*dt*(s.k===2?.45:1);const n=Math.max(1,Math.ceil(Math.hypot(s.vx,s.vz)*dt/.35));let end=s.t>3;for(let q=0;q<n&&!end;q++){const h=dt/n;s.x+=s.vx*h;s.y+=s.vy*h;s.z+=s.vz*h;if(s.by){const p=g.player;if(!p.car&&p.state!=='fall'&&Math.hypot(p.x-s.x,p.z-s.z)<.42&&s.y>p.y&&s.y<p.y+1.8){end=true;g.slapped(s.by,s);break}}else for(const p of this.l){if(p.st==='fall'||p.hide||p.st==='ride')continue;if(Math.hypot(p.x-s.x,p.z-s.z)<.42&&s.y>p.y&&s.y<p.y+1.85){end=true;g.struck(p,s);break}}if(!end){g.phys.touch(s.x,s.z,.08,s.y-.05,s.y+.05,()=>{end=true});for(const c of g.traffic.cars){if(c===g.player.car)continue;const[u,w]=c.local(s.x,s.z);if(Math.abs(u)<c.t.L/2&&Math.abs(w)<c.t.W/2&&s.y<c.y+c.t.H&&s.y>c.y){end=true;g.pinged(c,s)}}if(s.y<g.phys.ground(s.x,s.z,s.y+.5,gr).h)end=true}}if(end){g.sfx('slap',.5,0,s.x,s.z);this.shots.splice(i,1)}}}
   nearest(x,z,r,f=()=>true){let b=null,bd=r;for(const p of this.l){if(p.st==='fall'||!f(p))continue;const d=Math.hypot(p.x-x,p.z-z);if(d<bd){bd=d;b=p}}return b}
-  draw(K){for(const p of this.l)p.row=-1;const g=this.g,x=g.cam.c.position.x,z=g.cam.c.position.z,fw=g.cam.c.matrixWorld.elements,fl=Math.hypot(fw[8],fw[10])||1,cy=-fw[8]/fl,sy=-fw[10]/fl,t=g.time,L=this.l.filter(p=>{const dx=p.x-x,dz=p.z-z;p.dc=Math.hypot(dx,dz);return p.dc<this.R+30&&(p.dc<6||dx*cy+dz*sy>-3)}).sort((a,b)=>a.dc-b.dc);for(const p of L){if(p.hide){p.row=-1;continue}p.row=K.add({look:p.look,x:p.x,y:p.y,z:p.z,h:p.h,anim:p.anim,from:p.from,w:p.w,ph:p.ph,k:p.k,gy:p.gy,look2:p.look2,shadow:p.st==='seat'?0:1},p.still?p.seed*20:t+p.seed*20)}}
+  draw(K){for(const p of this.l)p.row=-1;const g=this.g,x=g.cam.c.position.x,z=g.cam.c.position.z,fw=g.cam.c.matrixWorld.elements,fl=Math.hypot(fw[8],fw[10])||1,cy=-fw[8]/fl,sy=-fw[10]/fl,t=g.time,L=this.l.filter(p=>{const dx=p.x-x,dz=p.z-z;p.dc=Math.hypot(dx,dz);return p.dc<this.R+30&&(p.dc<6||dx*cy+dz*sy>-3)}).sort((a,b)=>a.dc-b.dc);for(const p of L){if(p.hide){p.row=-1;continue}p.row=K.add({look:p.look,x:p.x,y:p.y,z:p.z,h:p.h,anim:p.anim,from:p.from,w:p.w,ph:p.ph,k:p.k,gy:p.gy,look2:p.look2,mo:p.mo,shadow:p.st==='seat'?0:1},p.still?p.seed*20:t+p.seed*20)}}
 }
 export{lanesOf,leave};

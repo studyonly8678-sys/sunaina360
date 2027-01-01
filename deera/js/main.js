@@ -27,6 +27,7 @@ import{side}from'./side.js';
 import{guide}from'./guide.js';
 import{book}from'./areas.js';
 import{Fight}from'./fight.js';
+import{Voice}from'./voice.js';
 
 const LS={get(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 const SAVE='deera-save',SET='deera-set';
@@ -61,7 +62,7 @@ async function main(state){
   cv.addEventListener('webglcontextlost',e=>{e.preventDefault();fail('توقّف كرت الشاشة. أعد تحميل الصفحة ونكمّل من آخر حفظ.')});
   let ti=0;tip.textContent=TIPS[Math.floor(Math.random()*TIPS.length)];const tt=setInterval(()=>{tip.textContent=TIPS[(ti+=1+Math.floor(Math.random()*3))%TIPS.length]},4200);
   await Promise.race([Promise.all(fonts),new Promise(r=>setTimeout(r,3500))]);
-  const data=await loadData(Q,p=>step(p*.5));const g=window.g=new Game(R,Q,new Input(cv));g.set=set;g.audio=new Audio(set);g.ui=new UI(g,document.getElementById('ui'));g.gps=new Gps(g);g.world.fail=e=>console.error(e);
+  const data=await loadData(Q,p=>step(p*.5));const g=window.g=new Game(R,Q,new Input(cv));g.set=set;g.audio=new Audio(set);g.voice=new Voice(g,set);g.ui=new UI(g,document.getElementById('ui'));g.gps=new Gps(g);g.world.fail=e=>console.error(e);
   await g.load(data,p=>step(.5+p*.42));const pace=g.pc=new Pace(g,Q.px);pace.size();g.add(new Police(g));g.add(new Fight(g));extend(g,{LS,SAVE,SET,save,TIPS});new Things(g);new Games(g);g.add(new Deep(g));g.world.deep=g.deep;const rm=new Rooms(g);/* at a door the story comes first */const tale=()=>{const s=g.story&&g.story.s;return s&&!rm.cur?s:null};g.add({update:dt=>rm.update(dt),prompt:()=>{const s=tale(),q=s&&s.pr&&s.pr();return q&&q.length||s&&s.noRoom?null:rm.prompt()},use:()=>{const s=tale();if(s&&s.onUse&&s.onUse())return true;if(s&&s.noRoom&&rm.near&&!g.player.car&&g.player.state==='foot'){g.ui.toast(s.noRoom,'people');return true}return rm.use()}});g.add(new Life(g));trade(g);g.add(new Story(g));spots(g);family(g);wife(g);missions(g);fishing(g);jobs(g);pearls(g);side(g);guide(g);book(g,{km,esc});rm.ready();g.ui.ready();
   for(const k of['sens','inv','dens','day'])g.setq(k,set[k],1);
   // ---------------------------------------------------------------- saving
@@ -75,11 +76,11 @@ async function main(state){
     const go=(t,f,s)=>{const b=$(`<button type="button">${t}${s?`<small style="display:block;font:500 .95rem Tajawal">${s}</small>`:''}</button>`);b.onclick=()=>{g.audio.start();g.sfx('click',.6);f()};nav.append(b)};
     if(S&&S.S)go('كمّل يومك',()=>start(S),`يوم ${S.S.day} — ${esc(zoneAt(S.x,S.z).n)} — ${Math.floor(S.S.money)} د.ب`);go(S?'ابدأ من يديد':'ابدأ اللعب',async()=>{if(S&&!await g.ui.ask('تبدأ من يديد؟','بينمسح حفظك القديم كله'))return;start(null)});go('الإعدادات',()=>g.ui.settings());go('مفاتيح اللعب',()=>g.ui.help());go('المصادر والحقوق',()=>g.ui.credits());
     ui.append(el);g.titleEl=el}
-  async function start(S){if(g.starting)return;g.starting=true;g.audio.start();if(g.input.touch&&q.get('full')!=='0')g.full(1);await g.ui.fade(1,.5);g.titleEl?.remove();document.getElementById('ui').classList.remove('cine0');g.cam.cut(null);g.player.hide=false;g.lastH=undefined;await g.begin(S);g.started=true;g.starting=false;g.hold(false);g.ui.resize();g.ui.touchState();g.ui.fade(0,.9)}
+  async function start(S){if(g.starting)return;g.starting=true;g.audio.start();if(g.input.touch&&q.get('full')!=='0')g.full(1);await g.ui.fade(1,.5);g.titleEl?.remove();document.getElementById('ui').classList.remove('cine0');g.cam.cut(null);g.player.hide=false;g.lastH=undefined;await g.begin(S);g.started=true;g.voice.warm();g.starting=false;g.hold(false);g.ui.resize();g.ui.touchState();g.ui.fade(0,.9)}
   g.start=start;
   // ---------------------------------------------------------------- the frame
   let last=0,auto=0;const loop=t=>{requestAnimationFrame(loop);const ms=t-last;last=t;if(document.hidden||g.lost)return;const dt=Math.min(.05,Math.max(.001,ms/1000));try{g.ui.frame(dt);g.frame(dt)}catch(e){if(!g.erred||performance.now()-g.erred>4000){g.erred=performance.now();console.error(e)}g.input.end()}if(!g.busy&&(g.started||g.titleEl))pace.tick(ms);if(g.started&&!g.paused&&(auto+=dt)>25){auto=0;save()}};
-  await title();clearInterval(tt);step(1);requestAnimationFrame(loop);boot.style.opacity=0;setTimeout(()=>boot.remove(),900);window.READY=1;if(state&&state.S)start(state);
+  await title();clearInterval(tt);step(1);requestAnimationFrame(loop);g.audio.bank.load('./').catch(e=>console.warn('sound',e.message||e)).then(()=>g.voice.load('./')).then(()=>{if(g.started)g.voice.warm()}).catch(e=>console.warn('voice',e.message||e));boot.style.opacity=0;setTimeout(()=>boot.remove(),900);window.READY=1;if(state&&state.S)start(state);
   window.claude?.hot?.snapshot?.(()=>{if(!g.started)return null;save();return LS.get(SAVE)})
 }
 function fail(t){boot.style.opacity=1;if(!boot.isConnected)document.body.append(boot);boot.querySelector('.load').innerHTML=`<div class="err">${t}</div>`;window.g&&(window.g.lost=true)}

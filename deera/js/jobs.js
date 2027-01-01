@@ -93,7 +93,7 @@ export function jobs(g){
   /** he goes his own way from now on */
   const letGo=(s,q)=>{s.P=s.P.filter(o=>o!==q);if(q.dead)return;ui.tag(q);q.ctl=null;q.keep=false;q.fixed=null;q.talk=null;q.act='idle';q.st='idle';q.tm=.3+R();q.tx=q.x;q.tz=q.z;q.way=null;const n=g.phys.nearest(q.x,q.z,90,e=>g.world.G.cls[e]>=2&&g.world.G.cls[e]<=8);if(n)q.way={e:n.e,dir:R()<.5?1:-1,side:n.u>0?1:-1,s:n.s}};
   /** gets out of the car on the side of the pavement */
-  const out=(q,k)=>{const w=k.t.W/2+.65,b=q.kid?-.8:.1,x=k.x-sin(k.yaw)*w+cos(k.yaw)*b,z=k.z+cos(k.yaw)*w+sin(k.yaw)*b;q.inCar=null;q.ctl=null;q.hide=false;q.x=x;q.z=z;q.y=g.phys.ground(x,z,k.y+.8,gr).h;q.h=k.yaw+PI/2;q.vx=q.vz=0;q.act='idle';q.play('idle',.1);g.sfx('door',.6,0,k.x,k.z)};
+  const out=(q,k)=>{const w=k.t.W/2+.65,b=q.kid?-.8:.1,x=k.x-sin(k.yaw)*w+cos(k.yaw)*b,z=k.z+cos(k.yaw)*w+sin(k.yaw)*b;q.inCar=null;q.ctl=null;q.hide=false;q.x=x;q.z=z;q.y=g.phys.ground(x,z,k.y+.8,gr).h;q.h=k.yaw+PI/2;q.vx=q.vz=0;q.act='idle';q.play('idle',.1);g.sfx('cardoor',.6,0,k.x,k.z)};
   /** a small talk while driving. Gives a function that ends it; `free()` says when somebody may speak */
   const chat=(s,L,sp)=>{let i=0,t=-4.5,on=1;const off=s.each(dt=>{if(!on||i>=L.length||sp.busy||!sp.free())return;t+=dt;if(t<L[i][0])return;const[,w,x]=L[i++];t=0;sp.say(w,x)});return()=>{on=0;off()}};
   const lines=(q,w,L)=>{const O=[];L.forEach((c,k)=>c.forEach((x,i)=>{const me=x[0]==='>';let who=me?g.player:q,t=me?x.slice(1):x;if(t.startsWith('نور: ')){who='نور';t=t.slice(5)}O.push([i?.7:k?8+R()*5:2.5,who,t])}));return O};
