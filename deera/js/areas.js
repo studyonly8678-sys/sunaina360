@@ -2,6 +2,7 @@
 // Which area a place belongs to comes from a picture of 100 m squares made from governorate borders, area centres and real addresses (tools/b_area.py).
 import D from'./areadata.js';
 import{Reader}from'./codec.js';
+import{SEA}from'./border.js';
 const{x0,z0,step,w:W,h:H}=D.grid,L=new Uint8Array(W*H);
 {const r=new Reader(D.runs);let i=0;while(r.more){const v=r.uv(),n=r.uv();if(v)L.fill(v,i,i+n);i+=n}}
 export const GOV=D.gov,AREAS=D.areas,BLOCKS=D.blocks,MISSING=D.missing;AREAS.forEach((a,i)=>{a.i=i;a.shut=a.en==='Isa Air Base'});
@@ -31,6 +32,7 @@ const RANK={c:0,t:1,i:2,p:2,v:2,n:3,d:3,b:4,f:4},SIZE=[17,15,13.5,12.5,12.5],MIN
 const box=(B,b)=>{for(const o of B)if(o[0]<b[2]&&o[2]>b[0]&&o[1]<b[3]&&o[3]>b[1])return false;B.push(b);return true};
 /** borders and names of governorates and areas. B: boxes already taken on the canvas; hits: what can be touched */
 export function drawAreas(q,m,w,h,B,hits,en){const k=m.k,s=m.s;
+  q.save();q.setLineDash([3*k,7*k]);q.lineWidth=2.2*k;q.strokeStyle='#9fd0e099';q.beginPath();SEA.forEach(([x,z],i)=>{const[X,Y]=m.P(x,z);i?q.lineTo(X,Y):q.moveTo(X,Y)});q.closePath();q.stroke();q.restore();
   q.save();q.setLineDash([9*k,6*k]);q.lineWidth=(s>20?2:2.6)*k;q.strokeStyle='#ffd98a88';for(const l of D.borders){q.beginPath();for(let i=0;i<l.length;i+=2){const[X,Y]=m.P(l[i],l[i+1]);i?q.lineTo(X,Y):q.moveTo(X,Y)}q.stroke()}q.restore();
   q.textAlign='center';q.textBaseline='middle';q.lineJoin='round';const put=(t,X,Y,f,c,lw,t2)=>{q.font=f;q.lineWidth=lw*k;q.strokeStyle='#0c1519dd';q.strokeText(t,X,Y);q.fillStyle=c;q.fillText(t,X,Y)};
   if(s>24)for(const[i,x,z]of[[0,-15500,-9500],[1,600,20500],[2,1400,-13600],[3,16500,-11500],['ساحل قطر',26600,60200],['الساحل السعودي',-26200,-20500]]){const[X,Y]=m.P(x,z);q.font=`700 ${13*k}px Tajawal`;const t=GOV[i]?.ar||i,tw=q.measureText(t).width;if(X>-tw/2&&X<w+tw/2&&box(B,[X-tw/2,Y-9*k,X+tw/2,Y+9*k]))put(t,X,Y,q.font,GOV[i]?'#ffc95c':'#b9b2a4',3.6)}

@@ -1,6 +1,7 @@
 // Streams the map around the camera: asks the worker for cells, turns answers into meshes, throws distant ones away.
 import*as THREE from'../vendor/three.module.min.js';
 import{decodeRoads,indexRoads,decodeDem,cellId,CELL}from'./codec.js';
+import{shutRoads}from'./border.js';
 import{Terrain}from'./terrain.js';
 import{prepRoads}from'./roads.js';import{Under}from'./under.js';
 import{common as C,noiseTexture,opt}from'./shaders.js';
@@ -28,7 +29,7 @@ export class World{
     step(.1);await tick();
     const wi=this.call('init',{roads:data.roads,cells:data.cells,world:data.world,places:data.places,green,hi:Q.hi},green.map(g=>g.v.buffer));
     this.meta=JSON.parse(data.world);this.T=new Terrain(decodeDem(this.meta.dem));const cells=new Map();for(const s of JSON.parse(data.cells))cells.set(cellId(s).join(','),s);this.cellText=cells;step(.2);await tick();
-    this.G=indexRoads(decodeRoads(JSON.parse(data.roads)));prepRoads(this.G,cells);step(.35);await tick();
+    this.G=indexRoads(decodeRoads(JSON.parse(data.roads)));shutRoads(this.G);prepRoads(this.G,cells);step(.35);await tick();
     const tex=(im,srgb)=>{const t=new THREE.Texture(im);t.flipY=false;t.colorSpace=THREE.NoColorSpace;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.anisotropy=Q.aniso;t.needsUpdate=true;return t};
     const sat={uSatN:{value:tex(data.images.satN)},uSatA:{value:tex(data.images.satA)},uLand:{value:tex(data.images.land)}};
     const dem=new THREE.DataTexture(this.T.v,this.T.w,this.T.rows,THREE.RedFormat,THREE.FloatType);dem.minFilter=dem.magFilter=THREE.NearestFilter;dem.needsUpdate=true;C.uNoise.value=noiseTexture();C.uDet.value=buildDetail(this.R,Q.det||512,Q.aniso);this.probe=new Probe(this.R,this.post.on?Q.env||0:0);

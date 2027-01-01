@@ -65,5 +65,5 @@ export class Phys{
   shore(c,x,z){return!c.shore?(c.land?-60:60):(128-c.shore[Math.floor((z-c.oz)/2)*256+Math.floor((x-c.ox)/2)])/4}
   sea(x,z){if(this.room)return-60;const c=this.at(x,z);return c?this.shore(c,x,z):this.W.cellText.has(Math.floor(x/CELL)+','+Math.floor(z/CELL))?-1:60}
   /** nearest drivable edge */
-  nearest(x,z,r=160,ok=e=>this.G.cls[e]<=8){let best=-1,bd=1e9;for(const e of this.G.near(x,z,r)){if(!ok(e))continue;project(this.G,e,x,z,pr);if(pr.d<bd){bd=pr.d;best=e}}return best<0?null:{e:best,...project(this.G,best,x,z,{})}}
+  nearest(x,z,r=160,ok=e=>this.G.cls[e]<=8,all=0){let best=-1,bd=1e9;for(const e of this.G.near(x,z,r)){if(!ok(e)||!all&&this.G.shut[e])continue;project(this.G,e,x,z,pr);if(pr.d<bd){bd=pr.d;best=e}}return best<0?null:{e:best,...project(this.G,best,x,z,{})}}
 }
