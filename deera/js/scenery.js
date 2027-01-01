@@ -5,7 +5,7 @@ import{Shape,objMaterial}from'./objects.js';
 import{leafTexture,lifeTree,ghafLeaves}from'./plants.js';
 import{floods}from'./facade.js';
 
-export const FLAG=`vec3 flagCol(vec2 u){float t=1.-abs(fract(u.y*5.)*2.-1.);float w=max(fwidth(u.x),.002);return mix(vec3(.80,.80,.78),vec3(.43,.007,.018),smoothstep(-w,w,u.x-.25-.155*t));}`;
+export const FLAG=`vec3 flagCol(vec2 u){float t=1.-abs(fract(u.y*5.)*2.-1.);float w=max(fwidth(u.x),.002);return mix(vec3(.82,.82,.80),vec3(.58,.008,.026),smoothstep(-w,w,u.x-.25-.155*t));}`;
 /** flags of Bahrain: a list of [x, y, z, pole height, cloth length] */
 export class Flags{
   constructor(scene){const P=[],K=[],X=[];const nx=18,ny=6;for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){P.push(i/nx,j/ny,0);K.push(0)}for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const a=j*(nx+1)+i,b=a+nx+1;X.push(a,a+1,b,a+1,b+1,b)}

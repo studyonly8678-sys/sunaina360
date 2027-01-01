@@ -7,7 +7,7 @@ export class Camera{
   /** cinematic shot {x,y,z,tx,ty,tz,fov,move:[dx,dy,dz]} or null */
   cut(s){this.shot=s;if(s)s.t=0;else this.first=true}
   resize(w,h){this.c.aspect=w/h;this.port=h>w;this.c.updateProjectionMatrix()}
-  update(dt,g){const P=g.phys,inp=g.input,c=this.c,pl=g.player;this.t+=dt;let fov,X,Y,Z;
+  update(dt,g){const P=g.phys,inp=g.input,c=this.c,pl=g.player;this.t+=dt;this.list=pl.room?null:g.traffic.cars;this.own=pl.car;let fov,X,Y,Z;
     this.sub=null;if(this.shot){const s=this.shot;s.t+=dt;const m=s.move||[0,0,0];c.position.set(s.x+m[0]*s.t,s.y+m[1]*s.t,s.z+m[2]*s.t);c.lookAt(s.tx,s.ty,s.tz);this.setFov(s.fov||42);c.updateMatrixWorld();return}
     const v=pl.car;this.pitch=clamp(this.pitch-inp.dy,-1.25,.62);this.yaw=wrap(this.yaw+inp.dx);this.zoom=clamp((this.zoom??0)+inp.dz*.12,-.35,1.2);
     if(inp.idle<.05)this.free=v?1.6:.6;else this.free=Math.max(0,this.free-dt);
@@ -24,8 +24,10 @@ export class Camera{
     this.setFov(fov);c.updateMatrixWorld()}
   /** following the diver: between the bottom and the surface */
   below(dist,dt){const D=this.sub,cp=Math.cos(this.pitch),dx=-Math.cos(this.yaw)*cp,dy=-Math.sin(this.pitch),dz=-Math.sin(this.yaw)*cp,x=this.px,z=this.pz,y=Math.min(this.py,-.55),c=this.c;this.d=this.first?dist:ease(this.d,dist,Math.min(1,dt*4));let X=x+dx*this.d,Z=z+dz*this.d,Y=clamp(y+dy*this.d,D.bed(X,Z)+.38,-.42);c.position.set(X,Y,Z);c.lookAt(x,y,z);this.first=false}
+  /** boats and buses stop the camera like walls do; gives the free length of the ray */
+  hull(x,y,z,dx,dy,dz,L){let best=1e9;for(const c of this.list){const t=c.t;if(c===this.own||!(t.sea||t.big))continue;const X=x-c.x,Z=z-c.z,R=(c.rad||t.L*.6)+L;if(X*X+Z*Z>R*R)continue;const co=Math.cos(c.yaw),si=Math.sin(c.yaw),o=[X*co+Z*si,y-c.y,-X*si+Z*co],d=[dx*co+dz*si,dy,-dx*si+dz*co],h=[t.L/2+.1,0,t.W/2+.1],lo=-1,hi=t.sea?t.L>9?2.5:1.05:t.H;if(Math.abs(o[0])<h[0]&&Math.abs(o[2])<h[2]&&o[1]<hi+1.5)continue;let a=0,b=L;for(let k=0;k<3;k++){const m=k===1?lo:-h[k],M=k===1?hi:h[k];if(Math.abs(d[k])<1e-5){if(o[k]<m||o[k]>M){b=-1;break}continue}let p=(m-o[k])/d[k],q=(M-o[k])/d[k];if(p>q)[p,q]=[q,p];a=Math.max(a,p);b=Math.min(b,q)}if(a<b&&a<best)best=a}return best}
   aim(dt,tx,ty,tz,dist,P,rate){const k=this.first?1:1-Math.exp(-rate*dt);this.px=ease(this.px,tx,this.first?1:Math.min(1,dt*60)*.92+.08);this.pz=ease(this.pz,tz,this.first?1:Math.min(1,dt*60)*.92+.08);this.py=ease(this.py,ty,this.first?1:1-Math.exp(-9*dt));if(this.sub)return this.below(dist,dt);
-    const cp=Math.cos(this.pitch),dx=-Math.cos(this.yaw)*cp,dy=-Math.sin(this.pitch),dz=-Math.sin(this.yaw)*cp,x=this.px,y=this.py,z=this.pz;let f=P.ray(x,y,z,x+dx*(dist+.35),y+dy*(dist+.35),z+dz*(dist+.35));let want=Math.max(.7,f<1?f*(dist+.35)-.35:dist);
+    const cp=Math.cos(this.pitch),dx=-Math.cos(this.yaw)*cp,dy=-Math.sin(this.pitch),dz=-Math.sin(this.yaw)*cp,x=this.px,y=this.py,z=this.pz;let f=P.ray(x,y,z,x+dx*(dist+.35),y+dy*(dist+.35),z+dz*(dist+.35));let want=Math.max(.7,f<1?f*(dist+.35)-.35:dist);if(this.list){const q=this.hull(x,y,z,dx,dy,dz,dist+.3);if(q<want+.3)want=Math.max(.9,q-.3)}
     // stay above ground and water
     for(let q=0;q<4;q++){const h=P.ground(x+dx*want,z+dz*want,y+.6,this.g||(this.g={})).h,yy=y+dy*want,fl=Math.max(h+.32,.35);if(yy>=fl)break;if(dy<0&&q<3){want=Math.max(.8,want*clamp((y-fl)/(y-yy),.2,.97))}}
     this.d=this.first?want:want<this.d?ease(this.d,want,Math.min(1,dt*22)):ease(this.d,want,Math.min(1,dt*4));const c=this.c;c.position.set(x+dx*this.d,y+dy*this.d,z+dz*this.d);const h=P.ground(c.position.x,c.position.z,y+.6,this.g).h;c.position.y=Math.max(c.position.y,h+.30,.32);c.lookAt(x,y,z);this.first=false}

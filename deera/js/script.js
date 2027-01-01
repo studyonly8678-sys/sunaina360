@@ -11,10 +11,14 @@ export function carRay(g,x0,y0,z0,x1,y1,z1){let b=1;const l=Math.hypot(x1-x0,z1-
 export function walk(g,q,tx,tz,s,dt,stop=.4){const P=g.phys,dx=tx-q.x,dz=tz-q.z,d=Math.hypot(dx,dz),v=d>stop?s:0,a=1-Math.exp(-7*dt);q.vx+=(dx/(d||1)*v-q.vx)*a;q.vz+=(dz/(d||1)*v-q.vz)*a;q.x+=q.vx*dt;q.z+=q.vz*dt;const w=q.walls(P);if(w&&v){q.x+=-w.nz*dt*2.2*(q.wd0||1);q.z+=w.nx*dt*2.2*(q.wd0||1);q.st0=(q.st0||0)+dt;if(q.st0>1.6){q.st0=0;q.wd0=-(q.wd0||1)}}if(!q.room&&g.traffic&&!P.room)g.traffic.block(q,false);
   const o=P.ground(q.x,q.z,q.y+.6,gr);q.y+=clamp(o.h-q.y,-dt*7,dt*6);if(Math.abs(o.h-q.y)>2)q.y=o.h;q.gy=o.h;const k=q.speed;if(k>.3){q.h=wrap(q.h+wrap(Math.atan2(q.vz,q.vx)-q.h)*Math.min(1,dt*8));if(q.anim!=='gait')q.play('gait',.18);q.gait(dt,k)}return d}
 const turn=(q,x,z,dt,k=7)=>{q.h=wrap(q.h+wrap(Math.atan2(z-q.z,x-q.x)-q.h)*Math.min(1,dt*k))};
+/** the next point of the way from (x,z) to (tx,tz) round a standing car */
+export function round(c,x,z,tx,tz){const co=Math.cos(c.yaw),si=Math.sin(c.yaw),A=c.t.L/2+.34,B=c.t.W/2+.34,L=(a,b)=>[(a-c.x)*co+(b-c.z)*si,-(a-c.x)*si+(b-c.z)*co],p=L(x,z),t=L(tx,tz),cut=(u,v,e=0)=>{let a=0,b=1;for(const[i,m]of[[0,A-e],[1,B-e]]){const d=v[i]-u[i];if(Math.abs(d)<1e-6){if(Math.abs(u[i])>=m)return false;continue}let k=(-m-u[i])/d,l=(m-u[i])/d;if(k>l)[k,l]=[l,k];a=Math.max(a,k);b=Math.min(b,l);if(a>=b)return false}return b-a>.02};
+  if(!cut(p,t,.14))return[tx,tz];const d=(u,v)=>Math.hypot(u[0]-v[0],u[1]-v[1]),K=[[1,1],[1,-1],[-1,-1],[-1,1]].map(q=>[q[0]*(A+.16),q[1]*(B+.16)]);let b=null,bd=1e9;for(const u of K){if(cut(p,u,.14))continue;const s=d(p,u);if(!cut(u,t)){if(s+d(u,t)<bd){bd=s+d(u,t);b=u}}else for(const v of K)if(v!==u&&!cut(u,v)&&!cut(v,t)){const l=s+d(u,v)+d(v,t);if(l<bd){bd=l;b=u}}}
+  return b?[c.x+b[0]*co-b[1]*si,c.z+b[0]*si+b[1]*co]:[tx,tz]}
 /** stays beside the player, gets into the car with him and out of it again */
 export function follow(g,o={}){return(q,dt)=>{const p=g.player,c=p.car,gap=o.d||1.55;
   if(q.inCar){if(c===q.inCar){q.x=c.x;q.z=c.z;q.y=c.y;q.vx=q.vz=0;q.hide=true;return}const k=q.inCar,s=(k.t.W/2+.6),x=k.x-Math.sin(k.yaw)*s,z=k.z+Math.cos(k.yaw)*s;q.inCar=null;q.hide=false;q.x=x;q.z=z;q.y=g.phys.ground(x,z,k.y+.8,gr).h;q.h=k.yaw;return}
-  if(c&&!c.t.sea&&!c.t.air){const s=c.t.W/2+.5,co=Math.cos(c.yaw),si=Math.sin(c.yaw),x=c.x+co*.2-si*s,z=c.z+si*.2+co*s,d=Math.hypot(q.x-x,q.z-z);q.wt=(q.wt||0)+dt;if(c.speed<2.5&&(d<1.1||d<5.5&&q.wt>3.2)||d>30&&!g.seen(q.x,q.z)){q.inCar=c;q.wt=0;q.hide=true;g.sfx('door',.6,0,c.x,c.z);return}walk(g,q,x,z,d>5?5.6:3.4,dt,.2);return}
+  if(c&&!c.t.sea&&!c.t.air){const s=c.t.W/2+.5,co=Math.cos(c.yaw),si=Math.sin(c.yaw),x=c.x+co*.2-si*s,z=c.z+si*.2+co*s,d=Math.hypot(q.x-x,q.z-z);q.wt=(q.wt||0)+dt;if(c.speed<2.5&&(d<1.1||d<5.5&&q.wt>3.2)||d>30&&!g.seen(q.x,q.z)){q.inCar=c;q.wt=0;q.hide=true;g.sfx('door',.6,0,c.x,c.z);return}{const[a,b]=round(c,q.x,q.z,x,z);walk(g,q,a,b,d>5?5.6:3.4,dt,.2)}return}
   const d=Math.hypot(p.x-q.x,p.z-q.z);if(d>26&&!g.seen(q.x,q.z)){const a=p.h+Math.PI+(R()-.5);q.x=p.x+Math.cos(a)*6;q.z=p.z+Math.sin(a)*6;q.y=p.y}
   const a=p.h+(o.side||1)*1.9,tx=p.x+Math.cos(a)*gap*.75,tz=p.z+Math.sin(a)*gap*.75,e=Math.hypot(tx-q.x,tz-q.z);if(d<gap&&p.speed<.6||e<.35&&p.speed<.3){q.vx*=.7;q.vz*=.7;turn(q,p.x,p.z,dt,3);q.play(o.idle||'idle',.25);const h=g.phys.ground(q.x,q.z,q.y+.6,gr).h;q.y+=clamp(h-q.y,-dt*7,dt*6);q.gy=q.y;return}walk(g,q,tx,tz,d>7?6.2:Math.max(1.5,Math.min(6,p.speed*1.06+e*.8)),dt,.25)}}
 // =================================================================================================
@@ -134,7 +138,7 @@ export class Story{
   retry(){this.halt('retry')}
   quit(){this.halt('quit')}
   /** the game says that the player fainted or was caught; true when the story takes care of it */
-  fail(why){const M=this.now;if(!M||!this.s||M.soft)return false;this.halt('fail',why==='faint'?M.faint||'طحت من التعب…':why==='busted'?M.busted||'مسكتك الشرطة':why);return true}
+  fail(why){const M=this.now;if(!M||!this.s)return false;if(M.job){this.halt('quit');return false}if(M.soft)return false;this.halt('fail',why==='faint'?M.faint||'طحت من التعب…':why==='busted'?M.busted||'مسكتك الشرطة':why);return true}
   // ------------------------------------------------------------------ hooks of the game
   update(dt){const s=this.s;if(s&&!s.dead)s.tick(dt)}
   step(h){const s=this.s;if(s)for(const d of s.D)d.step(h)}

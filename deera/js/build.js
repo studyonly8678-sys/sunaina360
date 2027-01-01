@@ -197,9 +197,10 @@ function coast(B,c,ox,oz){
   for(const l of c.land)l.forEach((R,ri)=>{const p=R.p,n=p.length/2,g=(ri?-1:1)*(area(p)>0?1:-1),P=k=>[p[(k+n)%n*2],p[(k+n)%n*2+1]],N=[];
     for(let k=0;k<n;k++){const a=P(k),b=P(k+1),q=Math.hypot(b[0]-a[0],b[1]-a[1])||1;N.push(edge(a,b)?null:[(b[1]-a[1])/q*g,-(b[0]-a[0])/q*g])}
     const V=k=>{k=(k+n)%n;const a=N[(k+n-1)%n],b=N[k];if(!a)return b;if(!b)return a;let x=a[0]+b[0],z=a[1]+b[1];const q=Math.hypot(x,z);if(q<.35)return b;x/=q;z/=q;const m=Math.min(1.7,1/Math.max(.3,x*b[0]+z*b[1]));return[x*m,z*m]};
+    const dk=c.piers.filter(q=>q.t!=='b'&&q.p.length>=6),under=(a,v)=>{for(const q of dk)if(inside(q.p,a[0]+v[0]*.5,a[1]+v[1]*.5)||inside(q.p,a[0]+v[0]*1.3,a[1]+v[1]*1.3))return-.42;return 0};
     let w=0;for(let k=0;k<n;k++){const nn=N[k],a=P(k),b=P(k+1),len=Math.hypot(b[0]-a[0],b[1]-a[1]);if(!nn||len<.05)continue;const va=V(k),vb=V(k+1)||nn,ya=T.h(ox+a[0],oz+a[1]),yb=T.h(ox+b[0],oz+b[1]),beach=R.f[k];
       const prof=beach?[[-.5,0,1],[5,.42,0],[12,-.4,0],[24,-1.6,0]]:[[-.15,0,1],[.5,.12,1],[1.6,-.75,1],[3.6,-1.5,0]],lay=beach?L.sand:L.rock;
-      const pa=prof.map(([d,y,r],q)=>{const j=beach||!q||q>2?0:(hash(a[0]*8+ox,a[1]*8+oz,q)%100/100-.5)*.5;return[a[0]+va[0]*(d+j),(r?ya+y:y)+j*.5,a[1]+va[1]*(d+j)]}),pb=prof.map(([d,y,r],q)=>{const j=beach||!q||q>2?0:(hash(b[0]*8+ox,b[1]*8+oz,q)%100/100-.5)*.5;return[b[0]+vb[0]*(d+j),(r?yb+y:y)+j*.5,b[1]+vb[1]*(d+j)]});
+      const ua=dk.length?under(a,va):0,ub=dk.length?under(b,vb):0,pa=prof.map(([d,y,r],q)=>{const j=beach||!q||q>2||ua?0:(hash(a[0]*8+ox,a[1]*8+oz,q)%100/100-.5)*.5;return[a[0]+va[0]*(d+j),(r?ya+y+(q===1?ua:q?0:ua*.4):y)+j*.5,a[1]+va[1]*(d+j)]}),pb=prof.map(([d,y,r],q)=>{const j=beach||!q||q>2||ub?0:(hash(b[0]*8+ox,b[1]*8+oz,q)%100/100-.5)*.5;return[b[0]+vb[0]*(d+j),(r?yb+y+(q===1?ub:q?0:ub*.4):y)+j*.5,b[1]+vb[1]*(d+j)]});
       for(let q=0;q<3;q++){const s0=prof[q][0]/4,s1=prof[q+1][0]/4;up(B,[pa[q],pb[q],pb[q+1],pa[q+1]],[[w/4,s0],[(w+len)/4,s0],[(w+len)/4,s1],[w/4,s1]],lay,0,hash(k,n)&255,[nn[0],beach?3:.8,nn[1]],beach?1:q===0?1:.8)}
       w+=len}})}
 function piers(B,c,ox,oz){if(!c)return;for(const q of c.piers){let p=q.p;if(p.length<6)continue;if(area(p)<0)p=rev(p);const y=T.h(ox+p[0],oz+p[1]);if(q.t==='b')prism(B,p,-1.6,y,L.rock,L.rock,0,7,1);else prism(B,p,-1.2,y+.02,L.concrete,L.wood,0,7,1)}}

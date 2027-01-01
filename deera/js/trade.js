@@ -9,7 +9,7 @@ import{ar}from'./games.js';
 import{barbell,handBell}from'./machines.js';
 const PI=Math.PI,R=Math.random,pick=a=>a[Math.floor(R()*a.length)],P$=v=>bd(v)+' د.ب';
 /** what can be ordered at a counter */
-const MENU={karak:['karak','karakz','chapati','chapegg','nekhi','balaleet','sambosa','water'],bakery:['tannoor','bread','mahyawa','cheeseb','sambosa','laban'],rest:['majd','majl','majr','safi','salad','fruit','laim','laban','water'],coffee:['latte','cortado','gahwa','teamilk','cake','cookie','water'],shawarma:['shawd','shawl','falafel','laim','laban','cola','water']};
+export const MENU={karak:['karak','karakz','chapati','chapegg','nekhi','balaleet','sambosa','water'],bakery:['tannoor','bread','mahyawa','cheeseb','sambosa','laban'],rest:['majd','majl','majr','safi','salad','fruit','laim','laban','water'],coffee:['latte','cortado','gahwa','teamilk','cake','cookie','water'],shawarma:['shawd','shawl','falafel','laim','laban','cola','water']};
 /** what stands on the shelves, and what is sold over the counter */
 const SHELF={cold:['water','cola','juice','laban','milk'],food:['dates','bread','rice','eggs','tuna','tea','spice','nuts'],snack:['chips','biscuit','choc','nuts','cola','water'],care:['soap','paste','tissue','vit','plaster'],books:['novel','cookbook','card','colors']};
 const SELL={pharmacy:['panadol','plaster','vit','paste','soap'],halwa:['halwa','halwag','rahash','dates','nuts'],phones:['ear','cover','charger','phone2'],books:['notebook','novel','cookbook','colors','card'],spice:['bukhoor','oud','perfume','mabkhar','saffron','spice'],gold:['ringg','chain','goldset'],abaya:['abaya','abayag','shaila','perfume'],toys:['toycar','doll','ball']};

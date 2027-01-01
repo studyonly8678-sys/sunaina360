@@ -115,6 +115,15 @@ kbd{display:inline-block;min-width:1.7em;text-align:center;font:700 .86em Tajawa
 .touch button span{position:absolute;top:100%;font-size:.78rem;white-space:nowrap;text-shadow:0 1px 3px #000}
 .touch .main{background:#f0b84ae0;color:#20160a;border-color:#fff8}
 .touch .top{border-radius:.8rem}
+.pair{position:absolute;bottom:calc(1.1rem + var(--sab));display:flex;gap:.55rem;align-items:flex-end;pointer-events:auto;touch-action:none;direction:ltr;padding:.7rem .5rem .2rem}
+.pair.lr{left:calc(.5rem + var(--sal))}.pair.ud{right:calc(.5rem + var(--sar))}
+.pair .ar{position:relative;width:6.2rem;height:6.2rem;border-radius:1.5rem;background:#0e171b8c;border:.14rem solid #ffffff59;display:grid;place-items:center;font-style:normal;transition:transform .06s,background .06s}
+.pair .ar .i{width:60%;height:60%;stroke-width:2.6}
+.pair .ar span{position:absolute;bottom:.32rem;font-size:.74rem;line-height:1;text-shadow:0 1px 3px #000}
+.pair .ar.gas{width:6.6rem;height:7.2rem;background:#1f7a46d9;border-color:#ffffff80}.pair .ar.brake{width:5.6rem;height:5.9rem;background:#9d1b2dcc;border-color:#ffffff66}
+.pair .ar.p{transform:scale(.94);background:#ffffff73}.pair .ar.gas.p{background:#34b56cf2}.pair .ar.brake.p{background:#e02a44f2}
+.port .pair .ar{width:5.4rem;height:5.8rem}.port .pair .ar.gas{width:5.7rem;height:6.8rem}.port .pair .ar.brake{width:5rem;height:5.6rem}
+.t.drv.port .br{bottom:calc(9.6rem + var(--sab))}
 .stick{position:absolute;width:8.2rem;height:8.2rem;margin:-4.1rem;border-radius:50%;border:.14rem solid #ffffff55;background:#0e171b45}
 .stick b{position:absolute;left:50%;top:50%;width:3.4rem;height:3.4rem;margin:-1.7rem;border-radius:50%;background:#ffffffa6}
 .ghost{position:absolute;left:calc(2.2rem + var(--sal));bottom:calc(2rem + var(--sab));width:8.2rem;height:8.2rem;border-radius:50%;border:.14rem dashed #ffffff40}
@@ -266,6 +275,7 @@ kbd{display:inline-block;min-width:1.7em;text-align:center;font:700 .86em Tajawa
 .steady .zone{position:absolute;top:.15rem;bottom:.15rem;border-radius:.45rem;background:#a8e6a155;border:.13rem solid #a8e6a1}.steady.on .zone{background:#a8e6a1aa}
 .steady .gauge b{position:absolute;top:0;bottom:0;width:.34rem;margin-left:-.17rem;background:#fff;box-shadow:0 0 .4rem #000;border-radius:.2rem}.steady.much .gauge b{background:#ff8a78}
 .steady .prog{height:.6rem;direction:ltr;margin-bottom:.35rem}.steady .prog i{top:0;right:auto;background:linear-gradient(90deg,#f0b84a,#a8e6a1)}
+.haraj{bottom:calc(1.2rem + var(--sab));width:min(25rem,88vw);padding:.3rem 1.2rem .5rem}.haraj .gt{display:none}.haraj .bid{font-family:Rakkas;font-size:3rem;line-height:1.1;color:#a8e6a1;font-variant-numeric:tabular-nums}.haraj .bid span{font:700 1.1rem Tajawal;color:#cfdad6;margin-inline-start:.5rem}.haraj.fall .bid{color:#ff9d8f}.haraj.sold{background:#1f5a3cf2}.haraj.sold .bid{color:var(--gold)}
 .oys{width:min(38rem,100%)}.oys .sg{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem;padding:.9rem 1rem .3rem}
 .oys .sg button{position:relative;padding:.4rem .3rem .2rem;border-radius:.8rem;background:#132026;border:.13rem solid transparent}.oys .sg button:not(:disabled):hover,.oys .sg button.sel,.oys .sg button:focus-visible{border-color:var(--gold);outline:0}
 .oys .sg svg{display:block;width:100%;height:auto;filter:drop-shadow(0 .25rem .3rem #0009)}.oys .sg span{display:block;font-weight:700;font-size:.95rem;color:#cfdad6}
