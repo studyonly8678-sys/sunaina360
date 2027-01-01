@@ -32,9 +32,10 @@ def dp(P,tol):
 shapely.prepare(land)
 E=[]
 for e in edges:
-    P=e['p'];H=e.get('h');up=H is not None and (H>.25).any()
+    P=e['p'];H=e.get('h');cut=bool(e.get('cut')) and (H<-.25).any();up=H is not None and (cut or (H>.25).any());e['cut']=cut
     if up:
         k=dp(np.column_stack([P,H*3.0]),.45);dk=e['dk'];ch=np.nonzero(dk[1:]!=dk[:-1])[0];k[ch]=True;k[np.minimum(ch+1,len(k)-1)]=True
+        if cut:z=H>-.02;ch=np.nonzero(z[1:]!=z[:-1])[0];k[ch]=True;k[ch+1]=True   # a ramp starts and ends exactly where it does
     else:k=dp(P,.35 if e['c']<=4 else .5)
     e['P']=P[k];e['H']=H[k] if up else None;e['D']=e['dk'][k] if up else None
     if not up and e['L']<.8:continue
@@ -49,12 +50,12 @@ for v in order:
 nstr=''.join(s)
 E.sort(key=lambda e:(rk[e['a']],rk[e['b']]))
 nc=collections.Counter(e['n'] for e in E if e['n']);names=[n for n,_ in nc.most_common()];ni_={n:i for i,n in enumerate(names)}
-recs=[];pa=0
+recs=[];pa=0;cuts='';pc=0          # cuts: roads that go below the ground
 for e in E:
-    a,b=rk[e['a']],rk[e['b']];f=0;up=e['H'] is not None
+    a,b=rk[e['a']],rk[e['b']];f=0;up=e['H'] is not None and not e['cut']
     med=e['med']>=.6 and e['ow'] and e['c']<=5
     f=(1 if up else 0)|(2 if e['un'] or e['c']==10 else 0)|(4 if e['n'] else 0)|(8 if e['sp'] else 0)|(16 if med else 0)|(32 if e['sub']=='parking_aisle' else 0)
-    r=sv(a-pa)+sv(b-a)+raw(e['c']+(16 if e['ow'] else 0)+(32 if e['link'] else 0))+raw(f)+raw(int(round(min(12.6,e['hw'])*5)))
+    r=sv(a-pa)+sv(b-a)+raw(e['c']+(16 if e['ow'] else 0)+(32 if e['link'] else 0))+raw(f)+raw(int(min(12.6,e['hw'])*5) if e['cut'] else int(round(min(12.6,e['hw'])*5)))
     if med:r+=raw(int(min(63,round(e['med']*4))))
     if e['n']:r+=uv(ni_[e['n']])
     if e['sp']:r+=raw(int(e['sp']//10))
@@ -63,6 +64,7 @@ for e in E:
         X,Y=q(p[0]),q(p[1]);r+=sv(X-x)+sv(Y-z);x,z=X,Y
     if up:
         for h,d in zip(e['H'],e['D']):r+=uv(int(round(h*10))*2+(1 if d else 0))
+    if e['cut']:cuts+=uv(len(recs)-pc)+''.join(uv(int(round(max(0,-h)*10))*2+(1 if d else 0)) for h,d in zip(e['H'],e['D']));pc=len(recs)
     recs.append(r);pa=a
 print('edges',len(E),'nodes',len(order),'names',len(names),'chars',sum(map(len,recs)),len(nstr),time.time()-t0)
 # signals
@@ -83,7 +85,7 @@ for k in np.unique(lab):
 print('signals',len(sig))
 lamps=[(round(ig[i].x),round(ig[i].y)) for i in range(len(ic)) if ic[i]=='street_lamp']
 cw=[(round(float(ig[i].x),1),round(float(ig[i].y),1)) for i in range(len(ic)) if ic[i]=='crossing' and ig[i].geom_type=='Point']
-json.dump(dict(names=names,nodes=nstr,edges=[''.join(recs[i:i+400]) for i in range(0,len(recs),400)],count=len(recs),nodeCount=len(order),signals=sig),open(OUT+'roads.json','w'),ensure_ascii=False,separators=(',',':'),indent=None)
+json.dump(dict(names=names,nodes=nstr,edges=[''.join(recs[i:i+400]) for i in range(0,len(recs),400)],count=len(recs),nodeCount=len(order),signals=sig,cuts=cuts),open(OUT+'roads.json','w'),ensure_ascii=False,separators=(',',':'),indent=None)
 # ---------------- cells
 LM=[(2615,-8669,16),(3194,-9293,75),(2463,-9119,45),(2333,-9053,45),(3234,-10124,40),(2759,-10083,36),(4937,-6941,60),(4886,-9435,70),(4922,-9623,60),(968,-8252,90),(-93,-5832,40),(-3869,13297,30),(1307,4208,45)]
 by=collections.defaultdict(list)

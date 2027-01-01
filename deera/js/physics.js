@@ -49,9 +49,10 @@ export class Phys{
   nearRoad(x,z,m){for(const e of this.roads(x,z)){project(this.G,e,x,z,pr);if(pr.d<this.G.hw[e]+m)return true}return false}
   onTrack(x,z){const l=this.trk.get(Math.floor(x/64)+','+Math.floor(z/64));if(!l)return 0;let b=1e9;for(const[ax,az,bx,bz]of l){const dx=bx-ax,dz=bz-az,t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz||1)));b=Math.min(b,Math.hypot(ax+dx*t-x,az+dz*t-z))}return b<8.2?1:b<14?2:0}
   /** height of what is under (x,z) for something whose feet are at y */
-  ground(x,z,y,o=g0){if(this.room)return this.room.ground(x,z,y,o);const G=this.G;let h=this.T.h(x,z),kind=-1,edge=-1,u=0;o.hump=0;
+  ground(x,z,y,o=g0){if(this.room)return this.room.ground(x,z,y,o);const G=this.G;let h=this.T.h(x,z),kind=-1,edge=-1,u=0,le=-1,low=0,lu=0;o.hump=0;o.low=0;
     const L=this.roads(x,z);for(const e of L){const cl=G.cls[e],hw=G.hw[e];if(G.hot[e]<0){if(kind>=6||cl>8&&cl!==9)continue;project(G,e,x,z,pr);if(pr.d<hw+.4){kind=G.flags[e]&2?0:cl===9?1:6;edge=e;u=pr.u;if(cl===5||cl===6){for(const q of humps(G,e)){const w=Math.abs(pr.s-q);if(w<1.9){const b=.5+.5*Math.cos(w/1.9*3.1416);o.hump=.10*b}}}}}
-      else{project(G,e,x,z,pr);if(pr.d>hw+.75)continue;const d=this.T.h(pr.x,pr.z)+pr.h+.03;if(pr.h<=.05){if(kind<6){kind=6;edge=e;u=pr.u}continue}if(d<=y+1.1&&(d>h||kind<6)){h=Math.max(h,d);kind=7;edge=e;u=pr.u}}}
+      else{project(G,e,x,z,pr);if(G.cut[e]&&pr.h<-.02){if(pr.d<hw+.56){const t=this.T.h(pr.x,pr.z);if(!pr.open||y<t-1.2){low=t+pr.h;le=e;lu=pr.u}}continue}if(pr.d>hw+.75)continue;const d=this.T.h(pr.x,pr.z)+pr.h+.03;if(pr.h<=.05){if(kind<6){kind=6;edge=e;u=pr.u}continue}if(d<=y+1.1&&(d>h||kind<6)){h=Math.max(h,d);kind=7;edge=e;u=pr.u}}}
+    if(le>=0&&kind!==7){h=low;kind=7;edge=le;u=lu;o.low=1}   // on the floor of an underpass
     const c=this.at(x,z);o.wet=0;
     if(kind<7){const d=c?this.shore(c,x,z):this.sea(x,z);if(d>0){h=this.floor(c,x,z,d,h);kind=3;edge=-1;if(h<0)o.wet=-h}}
     if(y>h+1.5)this.bins(x,z,x,z,(c,b)=>{const lx=x-c.ox,lz=z-c.oz;for(let q=c.roof.s[b];q<c.roof.s[b+1];q++){const B=c.B[c.roof.it[q]];if(B[3]>y+.7||B[3]<=h)continue;const p=B[4];let inn=false;for(let a=B[6]-1,k=B[5];k<B[6];a=k++){const zi=p[k*2+1],zj=p[a*2+1];if((zi>lz)!==(zj>lz)&&lx<(p[a*2]-p[k*2])*(lz-zi)/(zj-zi)+p[k*2])inn=!inn}if(inn){h=B[3];kind=8;edge=-1;o.wet=0}}});

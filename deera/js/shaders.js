@@ -9,12 +9,15 @@ export const common={
   uHdr:U(0),uEnv:U(null),uEnvK:U(0),uDet:U(null),uRoom:U(0),uRA:U(new THREE.Color(.3,.3,.3)),uRL:U(Array.from({length:6},()=>new THREE.Vector4(0,-999,0,1))),uRC:U(Array.from({length:6},()=>new THREE.Color(0,0,0))),
   uLamp:U(null),uLampR:U(new THREE.Vector4(0,0,512,0)),
   uHL:U([new THREE.Vector4(),new THREE.Vector4()]),uHLd:U([new THREE.Vector4(),new THREE.Vector4()]),
-  uNoise:U(null),uDepth:U(0),uRes:U(new THREE.Vector2(1,1)),uSea:U(new THREE.Vector4(0,1,0,0)),
+  uNoise:U(null),uDepth:U(0),uTA:U([new THREE.Vector4(),new THREE.Vector4()]),uTB:U([new THREE.Vector4(),new THREE.Vector4()]),uCO:U(new THREE.Vector4()),uCQ:U(Array.from({length:80},()=>new THREE.Vector4())),
+  uRes:U(new THREE.Vector2(1,1)),uSea:U(new THREE.Vector4(0,1,0,0)),
 };
 export const LIGHT=`
 uniform vec3 uSunDir,uSun,uZen,uHor,uGnd,uGlow,uFlash,uCam;uniform vec2 uFog;uniform float uNight,uTime,uExp,uShOn;
 uniform mat4 uSM0,uSM1,uSM2;uniform highp sampler2DShadow uSh0,uSh1,uSh2;uniform vec3 uShR;uniform sampler2D uLamp;uniform vec4 uLampR;uniform vec4 uHL[2],uHLd[2];uniform sampler2D uNoise;uniform float uDepth;
-uniform vec4 uSea;uniform vec2 uRes;uniform float uHdr,uEnvK,uRoom;uniform samplerCube uEnv;uniform highp sampler2DArray uDet;uniform vec3 uRA,uRC[6];uniform vec4 uRL[6];
+uniform vec4 uSea;uniform vec2 uRes;uniform float uHdr,uEnvK,uRoom;uniform samplerCube uEnv;uniform highp sampler2DArray uDet;uniform vec3 uRA,uRC[6];uniform vec4 uRL[6];uniform vec4 uTA[2],uTB[2];
+/** how deep inside a road tunnel a point is: metres from the nearest mouth, 0 outside */
+float tun(vec3 p){if(uTB[0].w<.5)return 0.;for(int i=0;i<2;i++){vec4 b=uTB[i];if(p.y>b.z)continue;vec2 q=p.xz-uTA[i].xy;if(abs(q.x*uTA[i].w-q.y*uTA[i].z)<b.y){float s=b.x-abs(dot(q,uTA[i].zw));if(s>0.)return s;}}return 0.;}
 float hash1(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
 float hash3(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
 vec3 skyBase(vec3 d){float h=max(d.y,0.);float k=pow(1.-h,4.2);vec3 c=mix(uZen,uHor,k);float s=max(dot(d,uSunDir),0.);
@@ -44,11 +47,11 @@ vec3 lampLight(vec3 wp,vec3 n){if(uNight<.02)return vec3(0.);vec2 q=(wp.xz+n.xz*
  return L*uNight;}
 vec3 ambient(vec3 n){float h=n.y*.5+.5;vec3 a=mix(uGnd,mix(uHor,uZen,.45),h);return a+uGlow*max(dot(n.xz,uSunDir.xz),0.)*.09+uFlash*(.25+.75*h);}
 vec3 roomLight(vec3 wp,vec3 n){vec3 L=uRA*(.80+.20*n.y);for(int i=0;i<6;i++){vec3 v=uRL[i].xyz-wp;float d=dot(v,v);if(uRL[i].y<-900.)continue;L+=uRC[i]*max(dot(n,v)/sqrt(d+.01)*.78+.22,0.)/(1.+d*uRL[i].w);}return L;}
-vec3 lit(vec3 alb,vec3 wp,vec3 n,float ao,float sh){if(uRoom>.5)return alb*roomLight(wp,n)*(.35+.65*ao);vec3 S=uSun,D=uSunDir;if(uSea.x>.5&&wp.y<0.){sh*=caus(wp);D=vec3(D.x*.75,sqrt(max(1.-(1.-D.y*D.y)*.565,0.)),D.z*.75);S=mix(S,vec3(dot(S,vec3(.36,.44,.20)))*vec3(.92,1.,1.10),.72);}return alb*(S*max(dot(n,D),0.)*sh+ambient(n)*ao+lampLight(wp,n));}
+vec3 lit(vec3 alb,vec3 wp,vec3 n,float ao,float sh){if(uRoom>.5)return alb*roomLight(wp,n)*(.35+.65*ao);vec3 S=uSun,D=uSunDir;if(uSea.x>.5&&wp.y<0.){sh*=caus(wp);D=vec3(D.x*.75,sqrt(max(1.-(1.-D.y*D.y)*.565,0.)),D.z*.75);S=mix(S,vec3(dot(S,vec3(.36,.44,.20)))*vec3(.92,1.,1.10),.72);}vec3 A=ambient(n)*ao,P=lampLight(wp,n);S*=max(dot(n,D),0.)*sh;float tu=tun(wp);if(tu>0.){float k=1.-exp(-tu*.13);A*=1.-.94*k;S*=1.-smoothstep(0.,6.,tu);P=mix(P,vec3(1.,.93,.80)*(.46+.38*max(n.y,0.)+.13*abs(n.y-1.))*ao,k);}return alb*(S+A+P);}
 /** what a mirror would see in direction r */
 vec3 envAt(vec3 r,float rough){if(uEnvK>.5)return textureLod(uEnv,r,rough*5.5).rgb/max(uExp,.01);if(uRoom>.5)return uRA*(1.+r.y*.7);vec3 s=skyBase(normalize(vec3(r.x,abs(r.y)+.03,r.z)));return r.y<0.?mix(s*.5,uGnd*.8,min(1.,-r.y*4.)):s;}
 /** light that bounces off the surface itself: sun highlight, lamps and mirror image */
-vec3 gloss(vec3 f0,float rough,vec3 wp,vec3 n,vec3 v,float ao,float sh){float nv=max(dot(n,v),.02);vec3 o=vec3(0.);float a=max(rough*rough,.0025),a2=a*a;
+vec3 gloss(vec3 f0,float rough,vec3 wp,vec3 n,vec3 v,float ao,float sh){float tu=tun(wp);if(tu>0.){sh*=1.-smoothstep(0.,6.,tu);ao*=uEnvK>.5?1.:.25+.75*exp(-tu*.13);}float nv=max(dot(n,v),.02);vec3 o=vec3(0.);float a=max(rough*rough,.0025),a2=a*a;
  if(uRoom<.5){vec3 h=normalize(v+uSunDir);float nl=max(dot(n,uSunDir),0.),nh=max(dot(n,h),0.),vh=max(dot(v,h),0.),d=nh*nh*(a2-1.)+1.,k=(rough+1.)*(rough+1.)*.125,g=1./((nl*(1.-k)+k)*(nv*(1.-k)+k));vec3 F=f0+(1.-f0)*pow(1.-vh,5.);o+=uSun*min(a2/(d*d)*g*.25*nl,24.)*F*sh;}
  else for(int i=0;i<4;i++){if(uRL[i].y<-900.)continue;vec3 l=uRL[i].xyz-wp;float q=dot(l,l);l/=sqrt(q);vec3 h=normalize(v+l);float nh=max(dot(n,h),0.),d=nh*nh*(a2-1.)+1.;o+=uRC[i]/(1.+q*uRL[i].w)*min(a2/(d*d)*.25,9.)*max(dot(n,l),0.)*f0;}
  vec4 c0=vec4(-1.,-.0275,-.572,.022),c1=vec4(1.,.0425,1.04,-.04),r=rough*c0+c1;float a4=min(r.x*r.x,exp2(-9.28*nv))*r.x+r.y;vec2 AB=vec2(-1.04,1.04)*a4+r.zw;o+=envAt(reflect(-v,n),rough)*(f0*AB.x+AB.y)*ao;return o;}

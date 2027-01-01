@@ -42,6 +42,8 @@ export function decodeRoads(R){
     }
   }
   G.p0[E]=PX.length;
+  // roads below ground: for each one the step to its number, then depth and roof at every point
+  G.cut=new Uint8Array(E);G.cuts=[];if(R.cuts){r=new Reader(R.cuts);let c=0;while(r.more){c+=r.uv();G.cut[c]=1;G.cuts.push(c);G.hot[c]=PH.length;for(let k=G.p0[c];k<G.p0[c+1];k++){const v=r.uv();PH.push(-(v>>1)/10);PD.push(v&1)}}}
   G.px=new Float32Array(PX);G.pz=new Float32Array(PZ);G.ph=new Float32Array(PH);G.pd=new Uint8Array(PD);
   G.count=e;
   // adjacency (compressed rows): value = edge*2 + (1 when the node is the b end)

@@ -1,7 +1,7 @@
 // What the phone, the map and the menus ask the game for: search, taxi, messages, own cars, photos, settings, saved games.
 import{Lens}from'./lens.js';
 import{SIGHTS,SERVICES,zoneAt}from'./places.js';
-import{AREAS,GOV,KIND,under}from'./areas.js';
+import{OPEN,GOV,KIND,under}from'./areas.js';
 import{Car}from'./vehicle.js';
 import{STATIONS}from'./audio.js';
 import{$,esc,bd,km}from'./ui.js';
@@ -26,7 +26,7 @@ export function extend(g,{LS,SAVE,SET}){
   g.canTaxi=()=>!g.player.car&&g.player.state==='foot'&&!g.police.stars&&!g.story?.now?.noTaxi&&!g.player.room;
   g.taxiTo=async(x,z,fare)=>{if(!g.canTaxi())return;if(g.S.money<fare){g.ui.toast('ما عندك فلوس تكفي التاكسي','bank');return}const d=g.dist(x,z);g.money(-fare,'أجرة التاكسي');g.cut=true;g.input.on=false;g.paused=true;await g.ui.fade(1,.6);g.S.hour+=d/1000/46;if(g.S.hour>=24){g.S.hour-=24;g.S.day++;g.newDay()}const[a,b,h]=g.kerb(x,z);await g.tele(a,b,h);g.cut=false;g.paused=false;g.input.on=true;g.life&&g.life.pass(d/1000/46);await g.ui.fade(0,.6);g.ui.toast('وصلت! الحساب '+bd(fare)+' د.ب','car')};
   // ------------------------------------------------------------------ search
-  let idx=null;const index=()=>{if(idx)return idx;const G=g.world.G,L=new Map();for(let e=0;e<G.count;e++){const n=G.name[e];if(n<0)continue;const o=L.get(n);if(!o||G.len[e]>o[1])L.set(n,[e,G.len[e]])}idx=[];for(const a of AREAS)idx.push({n:norm(a.ar+' '+a.en),t:a.ar,s:KIND[a.t][0]+' — '+GOV[a.g].ar,x:a.x,z:a.z,k:Math.max(2,a.r/260),w:a.t==='c'?5:3.4});for(const s of SIGHTS)idx.push({n:norm(s[1]),t:s[1],s:'معلم',x:s[2],z:s[3],w:4});for(const s of SERVICES)idx.push({n:norm(s[1]),t:s[1],s:'خدمة',x:s[2],z:s[3],w:3.5});for(const[n,[e]]of L){along(G,e,G.len[e]/2,p1);idx.push({n:norm(G.names[n]),t:G.names[n],s:zoneAt(p1.x,p1.z).n,x:p1.x,z:p1.z,w:G.cls[e]<4?2:1})}return idx};
+  let idx=null;const index=()=>{if(idx)return idx;const G=g.world.G,L=new Map();for(let e=0;e<G.count;e++){const n=G.name[e];if(n<0)continue;const o=L.get(n);if(!o||G.len[e]>o[1])L.set(n,[e,G.len[e]])}idx=[];for(const a of OPEN)idx.push({n:norm(a.ar+' '+a.en),t:a.ar,s:KIND[a.t][0]+' — '+GOV[a.g].ar,x:a.x,z:a.z,k:Math.max(2,a.r/260),w:a.t==='c'?5:3.4});for(const s of SIGHTS)idx.push({n:norm(s[1]),t:s[1],s:'معلم',x:s[2],z:s[3],w:4});for(const s of SERVICES)idx.push({n:norm(s[1]),t:s[1],s:'خدمة',x:s[2],z:s[3],w:3.5});for(const[n,[e]]of L){along(G,e,G.len[e]/2,p1);idx.push({n:norm(G.names[n]),t:G.names[n],s:zoneAt(p1.x,p1.z).n,x:p1.x,z:p1.z,w:G.cls[e]<4?2:1})}return idx};
   g.find=t=>{const q=norm(t);if(q.length<2)return[];const L=[];for(const o of index()){const i=o.n.indexOf(q);if(i<0)continue;const full=o.n===q||o.n.startsWith(q+' ')&&o.w>=3.4||o.n.replace(/^(شارع|طريق|ممر|مجمع) /,'')===q;L.push([(full?100:i===0?30:/ $/.test(o.n.slice(0,i))?20:6)+o.w*3-o.n.length*.2,o])}return L.sort((a,b)=>b[0]-a[0]).slice(0,14).map(l=>l[1])};
   // ------------------------------------------------------------------ messages of the neighbourhood group
   g.msg=(n,t,quiet)=>{const M=g.S.msgs;M.push({n,msg:t,r:quiet?1:0});if(M.length>40)M.shift();if(!quiet){g.sfx('ping',.5);g.ui.toast(`<b>${esc(n)}</b> كتب في قروب الفريج`,'chat')}};

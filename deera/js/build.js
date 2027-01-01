@@ -3,6 +3,7 @@ import{CELL,decodeCell}from'./codec.js';
 import{L,SIZE,TV}from'./layers.js';
 import{Buf,rng,hash,area,rev,wall,flat,rect,prism,box,cyl,lathe,dome,inset,inside,frame}from'./geom.js';
 import{prepRoads,paintFlags,along,project,humps}from'./roads.js';
+import{trench,overTrench,ROOF,RAIL,CAP}from'./cuts.js';
 import earcut from'../vendor/earcut.js';
 import{REPLACED}from'./landmarks.js';
 import{KINDS,BOARD,BIG,boardOf,PORCH,porch}from'./kinds.js';
@@ -40,7 +41,7 @@ export function paint(i,j){
   const S=[];for(const e of G.near(ox+CELL/2,oz+CELL/2,CELL/2)){
     let s=0;const h0=G.hot[e],fl=paintFlags(G,e),kc=G.cls[e]*10+Math.round(G.side[e]*2)/2;
     for(let k=G.p0[e];k<G.p0[e+1]-1;k++){const ax=G.px[k],az=G.pz[k],dx=G.px[k+1]-ax,dz=G.pz[k+1]-az,l=Math.hypot(dx,dz),n=Math.ceil(l/90);
-      if(!(h0>=0&&G.ph[h0+k-G.p0[e]]>.35&&G.ph[h0+k+1-G.p0[e]]>.35))for(let m=0;m<n;m++){const t0=m/n,t1=(m+1)/n,mx=ax+dx*(t0+t1)/2-ox,mz=az+dz*(t0+t1)/2-oz;
+      if(!(h0>=0&&(G.ph[h0+k-G.p0[e]]>.35&&G.ph[h0+k+1-G.p0[e]]>.35||Math.min(G.ph[h0+k-G.p0[e]],G.ph[h0+k+1-G.p0[e]])<-.02)))for(let m=0;m<n;m++){const t0=m/n,t1=(m+1)/n,mx=ax+dx*(t0+t1)/2-ox,mz=az+dz*(t0+t1)/2-oz;
         if(mx>=0&&mx<CELL&&mz>=0&&mz<CELL)S.push(ax+dx*t0-ox,az+dz*t0-oz,ax+dx*t1-ox,az+dz*t1-oz,G.hw[e],G.med[e],s+l*t0,G.len[e],G.trimA[e],G.trimB[e],kc,fl)}
       s+=l}}
   if(race(ox,oz,40))for(let k=0;k<TRK.length;k+=2){const m=(k+2)%TRK.length,ax=TRK[k],az=TRK[k+1],bx=TRK[m],bz=TRK[m+1],mx=(ax+bx)/2-ox,mz=(az+bz)/2-oz;if(mx>=0&&mx<CELL&&mz>=0&&mz<CELL)S.push(ax-ox,az-oz,bx-ox,bz-oz,7,0,TS[k/2],TS[TRK.length/2],0,0,84.5,256+128)}
@@ -243,13 +244,13 @@ export function deckLine(e){
 const pr={};
 function overlaps(e,x,z,y,list){for(const f of list){if(f===e)continue;project(G,f,x,z,pr);if(pr.d<G.hw[f]-.25&&Math.abs(T.h(x,z)+pr.h-y)<1.3)return true}return false}
 function decks(B,D,i,j,W){
-  const ox=i*CELL,oz=j*CELL,near=G.near(ox+CELL/2,oz+CELL/2,CELL/2+30).filter(e=>G.hot[e]>=0);if(!near.length)return;
+  const ox=i*CELL,oz=j*CELL,near=G.near(ox+CELL/2,oz+CELL/2,CELL/2+30).filter(e=>G.hot[e]>=0&&!G.cut[e]);if(!near.length)return;
   const ground=[];for(const e of near){const P=deckLine(e),hw=G.hw[e],fl=paintFlags(G,e),kc=G.cls[e]*10;let nextPier=16;
     for(let k=0;k<P.length-1;k++){const a=P[k],b=P[k+1],mx=(a.x+b.x)/2-ox,mz=(a.z+b.z)/2-oz;const own=mx>=0&&mx<CELL&&mz>=0&&mz<CELL,open=a.op;
       if(own&&Math.max(a.h,b.h)>.05){
         const lift=.03,A=[a.x-ox,a.y+lift,a.z-oz],C=[b.x-ox,b.y+lift,b.z-oz],off=(p,q,d,y=0)=>[q[0]+p.rx*d,q[1]+y,q[2]+p.rz*d];
         // carriageway
-        const v=D.n;for(const[p,q,u]of[[a,A,-1],[a,A,1],[b,C,1],[b,C,-1]]){const g=off(p,q,u*(hw+.35));D.v.push(g[0],g[1],g[2],u*(hw+.35),p.s,hw,G.len[e],G.trimA[e],G.trimB[e],kc,fl,G.med[e]);D.n++}D.x.push(v,v+2,v+3,v,v+1,v+2);
+        const v=D.n;for(const[p,q,u]of[[a,A,-1],[a,A,1],[b,C,1],[b,C,-1]]){const g=off(p,q,u*(hw+.35));D.v.push(g[0],g[1],g[2],u*(hw+.35),p.s,hw,G.len[e],G.trimA[e],G.trimB[e],kc,fl,1);D.n++}D.x.push(v,v+2,v+3,v,v+1,v+2);
         for(const g of[-1,1]){ // sides: parapet outside, inside and top
           const o=g*(hw+.65),q=g*(hw+.32),pa=off(a,A,o),pb=off(b,C,o),ia=off(a,A,q),ib=off(b,C,q),dep=open?1.35:0,l=b.s-a.s;
           const bar=Math.min(a.h,b.h)>.3&&!overlaps(e,(ia[0]+ib[0])/2+ox,(ia[2]+ib[2])/2+oz,(a.y+b.y)/2,near),t=bar?.92:0,ya=open?pa[1]-dep:T.h(pa[0]+ox,pa[2]+oz)-.6,yb=open?pb[1]-dep:T.h(pb[0]+ox,pb[2]+oz)-.6,rn=[a.rx*g,0,a.rz*g];
@@ -265,16 +266,42 @@ function decks(B,D,i,j,W){
         nextPier+=32}
     }}}
 
+// ------------------------------------------------------------------ roads below ground
+/** trench, walls, roof and lamps of the underpasses. Kinds: 0 wall, 1 parapet, 2 roof, 3 lamp, 4 beam over the mouth, 5 height limit */
+function sunken(D,U,i,j,W){
+  const ox=i*CELL,oz=j*CELL,inn=(x,z)=>x>=ox&&x<ox+CELL&&z>=oz&&z<oz+CELL,at=(p,u,y)=>[p.x+p.rx*u,y,p.z+p.rz*u];
+  const quad=(P,n,R,k,H,A)=>{const e=[P[1][0]-P[0][0],P[1][1]-P[0][1],P[1][2]-P[0][2]],g=[P[2][0]-P[0][0],P[2][1]-P[0][1],P[2][2]-P[0][2]],d=(e[1]*g[2]-e[2]*g[1])*n[0]+(e[2]*g[0]-e[0]*g[2])*n[1]+(e[0]*g[1]-e[1]*g[0])*n[2],v=U.n;
+    for(let m=0;m<4;m++){U.v.push(P[m][0]-ox,P[m][1],P[m][2]-oz,n[0],n[1],n[2],R[m][0],R[m][1],k,H[m]??H,A[m]??A);U.n++}if(d>0)U.x.push(v,v+1,v+2,v,v+2,v+3);else U.x.push(v,v+2,v+1,v,v+3,v+2)};
+  for(const e of G.cuts){const P=trench(G,T,e);if(!P.some(p=>inn(p.x,p.z)))continue;const hw=G.hw[e],fl=paintFlags(G,e),kc=G.cls[e]*10;
+    const mouth=(p,f)=>{ // f -1: looking back along the road, 1: looking forward
+      const a=-(p.w[0]+(p.o[0]?p.c[0]/2:p.c[0])),b=p.w[1]+(p.o[1]?p.c[1]/2:p.c[1]),y0=p.ty-ROOF,y1=p.ty+RAIL,n=[p.dx*f,0,p.dz*f],q={...p,x:p.x-p.dx*f*CAP,z:p.z-p.dz*f*CAP};
+      quad([at(p,a,y0),at(p,b,y0),at(p,b,y1),at(p,a,y1)],n,[[a,0],[b,0],[b,y1-y0],[a,y1-y0]],4,y1-y0,1);quad([at(p,a,y1),at(p,b,y1),at(q,b,y1),at(q,a,y1)],[0,1,0],[[a,0],[b,0],[b,.3],[a,.3]],1,1,1);
+      quad([at(q,a,p.ty-.3),at(q,b,p.ty-.3),at(q,b,y1),at(q,a,y1)],[-n[0],0,-n[2]],[[a,-.3],[b,-.3],[b,RAIL],[a,RAIL]],1,1,1);for(const[u,g]of[[a,-1],[b,1]])quad([at(p,u,p.ty-.3),at(q,u,p.ty-.3),at(q,u,y1),at(p,u,y1)],[p.rx*g,0,p.rz*g],[[0,-.3],[.3,-.3],[.3,RAIL],[0,RAIL]],1,1,1);
+      if(f<0){const s=.52,y=p.ty-.02,o={...p,x:p.x-p.dx*.04,z:p.z-p.dz*.04};quad([at(o,-s,y-s),at(o,s,y-s),at(o,s,y+s),at(o,-s,y+s)],n,[[-1,-1],[1,-1],[1,1],[-1,1]],5,1,1)}
+      const A=at(p,a,0),B=at(p,b,0);W.push(A[0]-ox,A[2]-oz,B[0]-ox,B[2]-oz,y0,y1+.15)};
+    for(let k=0;k<P.length-1;k++){const a=P[k],b=P[k+1];if(!inn((a.x+b.x)/2,(a.z+b.z)/2))continue;const cov=a.cov,deep=p=>Math.min(1,-p.h/6),w=D.n;
+      for(const[p,u]of[[a,-a.w[0]],[a,a.w[1]],[b,b.w[1]],[b,-b.w[0]]]){const g=at(p,u,p.y);D.v.push(g[0]-ox,g[1],g[2]-oz,u,p.s,hw,G.len[e],G.trimA[e],G.trimB[e],kc,fl,cov?.7:.999-.28*deep(p));D.n++}D.x.push(w,w+2,w+3,w,w+1,w+2);
+      const ta=cov?a.ty-ROOF:a.ty+a.rail,tb=cov?b.ty-ROOF:b.ty+b.rail,ha=ta-a.y,hb=tb-b.y,c=cov?100:0;
+      for(const g of[-1,1]){const i=g<0?0:1,ua=g*a.w[i],ub=g*b.w[i],va=g*(a.w[i]+a.c[i]),vb=g*(b.w[i]+b.c[i]),n=[-g*a.rx,0,-g*a.rz],A=at(a,ua,0),B=at(b,ub,0);
+        quad([at(a,ua,a.y-.15),at(b,ub,b.y-.15),at(b,ub,tb),at(a,ua,ta)],n,[[a.s,-.15],[b.s,-.15],[b.s,hb],[a.s,ha]],0,[ha+c,hb+c,hb+c,ha+c],cov?.72:[1-.5*deep(a),1-.5*deep(b),1,1]);
+        if(Math.min(a.h,b.h)<-.25)W.push(A[0]-ox,A[2]-oz,B[0]-ox,B[2]-oz,Math.min(a.y,b.y)-1,cov?Math.min(ta,tb)-.1:Math.max(ta,tb)+.15);
+        if(!cov&&a.o[i]!==2&&b.o[i]!==2){quad([at(a,ua,ta),at(b,ub,tb),at(b,vb,tb),at(a,va,ta)],[0,1,0],[[a.s,0],[b.s,0],[b.s,.3],[a.s,.3]],1,1,1);
+          if(!a.o[i])quad([at(a,va,a.y-.15),at(b,vb,b.y-.15),at(b,vb,tb),at(a,va,ta)],[g*a.rx,0,g*a.rz],[[a.s,a.y-.15-a.ty],[b.s,b.y-.15-b.ty],[b.s,tb-b.ty],[a.s,ta-a.ty]],1,1,1)}}
+      if(cov){const l=p=>-p.w[0],r=p=>p.w[1],L=Math.min(a.w[0],a.w[1])-.95;quad([at(a,l(a),a.ty-ROOF),at(a,r(a),a.ty-ROOF),at(b,r(b),b.ty-ROOF),at(b,l(b),b.ty-ROOF)],[0,-1,0],[[a.s,l(a)],[a.s,r(a)],[b.s,r(b)],[b.s,l(b)]],2,1,.6);
+        quad([at(a,l(a)-CAP,a.ty-.45),at(a,r(a)+CAP,a.ty-.45),at(b,r(b)+CAP,b.ty-.45),at(b,l(b)-CAP,b.ty-.45)],[0,1,0],[[a.s,0],[a.s,0],[b.s,0],[b.s,0]],2,1,1);
+        for(let m=Math.ceil(a.s/6)*6;m<b.s;m+=6)for(const g of[-1,1]){const t=(m-a.s)/(b.s-a.s),p={...a,x:a.x+(b.x-a.x)*t,z:a.z+(b.z-a.z)*t},q={...p,x:p.x+a.dx*1.7,z:p.z+a.dz*1.7},y=a.ty+(b.ty-a.ty)*t-ROOF-.05;quad([at(p,g*L-.14,y),at(p,g*L+.14,y),at(q,g*L+.14,y),at(q,g*L-.14,y)],[0,-1,0],[[0,-1],[0,1],[1,1],[1,-1]],3,1,1)}
+        if(!k||!P[k-1].cov)mouth(a,-1);if(!b.cov)mouth(b,1)}}}}
+
 // ------------------------------------------------------------------ plants and street furniture
 function furnish(i,j,c,O){ // returns {trees:[x,y,z,scale,type], props:[x,y,z,heading,type]} in cell coordinates
-  const ox=i*CELL,oz=j*CELL,TR=[],PR=[],r=rng(hash(i,j,3)),y=(x,z)=>T.h(ox+x,oz+z),tk=TRK.length>0&&race(ox,oz,30),ponds=c?c.use.filter(u=>MADE[u.t]===5):[],pool=(x,z)=>{for(const u of ponds)if(inPoly(u.r,x,z))return true;return false},tree=(x,z,s,t)=>{if(tk&&trackDist(ox+x,oz+z)<14||ponds.length&&pool(x,z))return;TR.push(x,y(x,z),z,s,t)},inn=(x,z)=>x>=0&&z>=0&&x<CELL&&z<CELL;
+  const ox=i*CELL,oz=j*CELL,TR=[],PR=[],r=rng(hash(i,j,3)),y=(x,z)=>T.h(ox+x,oz+z),tk=TRK.length>0&&race(ox,oz,30),cu=G.cuts.length>0&&G.near(ox+CELL/2,oz+CELL/2,CELL/2+20).some(e=>G.cut[e]),low=(x,z)=>cu&&overTrench(G,ox+x,oz+z),ponds=c?c.use.filter(u=>MADE[u.t]===5):[],pool=(x,z)=>{for(const u of ponds)if(inPoly(u.r,x,z))return true;return false},tree=(x,z,s,t)=>{if(tk&&trackDist(ox+x,oz+z)<14||ponds.length&&pool(x,z)||low(x,z))return;TR.push(x,y(x,z),z,s,t)},inn=(x,z)=>x>=0&&z>=0&&x<CELL&&z<CELL;
   if(c&&c.trees)for(let k=0;k<c.trees.length;k+=2){const x=c.trees[k],z=c.trees[k+1];if(!(O.get(x,z)&3))tree(x,z,.8+r()*.45,r()<.72?0:2)}
   const farms=c?c.use.filter(u=>u.t===3):[],parks=c?c.use.filter(u=>u.t===1||u.t===11):[],at=(l,x,z)=>{for(const u of l)if(inPoly(u.r,x,z))return true;return false};
   if(c)for(let a=0;a<51;a++)for(let b=0;b<51;b++){const x=a*10+2+r()*8,z=b*10+2+r()*8,g=green(ox+x,oz+z);if(g<.1)continue;if(r()>g*2.1)continue;if(O.get(x,z)&7||!isLand(c,x,z))continue;
       const f=at(farms,x,z),q=r();if(f){tree(x,z,.75+r()*.5,q<.85?0:2);if(g>.3&&r()<.6)tree(x+3+r()*3,z+3+r()*3,.7+r()*.4,q<.5?0:3)}else if(at(parks,x,z)){if(q<.45)tree(x,z,.8+r()*.4,q<.2?0:q<.32?1:2)}else tree(x,z,.65+r()*.5,q<.42?0:q<.8?2:3)}
   // rows along the roads
-  const p={};for(const e of G.near(ox+CELL/2,oz+CELL/2,CELL/2)){const cl=G.cls[e],len=G.len[e];if(cl>6||len<25)continue;const raised=G.hot[e]>=0,urban=G.side[e]>0,dirOK=!G.oneway[e]||(G.dir[e*4]>0||(G.dir[e*4]===0&&G.dir[e*4+1]>0)),med=G.med[e]>=.9&&cl<=4;
-    const put=(s,u,t,h=0)=>{along(G,e,s,p);const x=p.x-p.dz*u-ox,z=p.z+p.dx*u-oz;if(!inn(x,z))return;if(t<0){if(p.h<.3&&!(O.get(x,z)&3))tree(x,z,.85+r()*.3,-1-t)}else PR.push(x,y(x,z)+p.h,z,Math.atan2(p.dz,p.dx)+h,t)};
+  const p={};for(const e of G.near(ox+CELL/2,oz+CELL/2,CELL/2)){const cl=G.cls[e],len=G.len[e];if(cl>6||len<25)continue;const raised=G.hot[e]>=0&&!G.cut[e],urban=G.side[e]>0,dirOK=!G.oneway[e]||(G.dir[e*4]>0||(G.dir[e*4]===0&&G.dir[e*4+1]>0)),med=G.med[e]>=.9&&cl<=4;
+    const put=(s,u,t,h=0)=>{along(G,e,s,p);if(p.h<-.05)return;const x=p.x-p.dz*u-ox,z=p.z+p.dx*u-oz;if(!inn(x,z)||p.h<.3&&low(x,z))return;if(t<0){if(p.h<.3&&!(O.get(x,z)&3))tree(x,z,.85+r()*.3,-1-t)}else PR.push(x,y(x,z)+p.h,z,Math.atan2(p.dz,p.dx)+h,t)};
     const s0=G.trimA[e]+9,s1=len-G.trimB[e]-9;
     if(med&&dirOK){for(let s=s0+hash(e,1)%11;s<s1;s+=40)put(s,-(G.hw[e]+G.med[e]),11);if(G.med[e]>=1.4&&!raised&&hash(G.name[e]+5,2)%4)for(let s=s0+6;s<s1;s+=13)put(s,-(G.hw[e]+G.med[e]),hash(G.name[e],1)%3===0?-2:-1)}
     else if(!med&&(urban||cl<=3||raised)&&cl<=6&&(!G.link[e]||raised))for(let s=s0+hash(e,1)%15;s<s1;s+=cl<=4?34:42)put(s,G.hw[e]+(raised?.45:.8),10);
@@ -323,7 +350,7 @@ function surface(c){const N=128,m=new Uint8Array(N*N).fill(c.bld.length<12?3:0),
 function kerbs(Q,i,j,R){const ox=i*CELL,oz=j*CELL;for(const e of G.near(ox+CELL/2,oz+CELL/2,CELL/2)){const cl=G.cls[e],sd=G.side[e],md=G.med[e],hw=G.hw[e];if(cl>8||G.flags[e]&34||(sd<.05&&md<.1))continue;const h0=G.hot[e],k0=G.p0[e],k1=G.p0[e+1]-1,bw=cl>0&&cl<5;
     const N=[];for(let k=k0;k<=k1;k++){const a=Math.max(k0,k-1),b=Math.min(k1,k+1);let dx=G.px[b]-G.px[a],dz=G.pz[b]-G.pz[a];const q=Math.hypot(dx,dz)||1;N.push([-dz/q,dx/q])}
     for(const g of[-1,1]){if(g>0?sd<.05:Math.max(md>.1?1:0,sd)<.05)continue;let al=0;
-      for(let k=k0;k<k1;k++){const ax=G.px[k]-ox,az=G.pz[k]-oz,bx=G.px[k+1]-ox,bz=G.pz[k+1]-oz,l=Math.hypot(bx-ax,bz-az);if(l<.05)continue;const mx=(ax+bx)/2,mz=(az+bz)/2,hiR=h0>=0&&Math.max(G.ph[h0+k-k0],G.ph[h0+k+1-k0])>.05;
+      for(let k=k0;k<k1;k++){const ax=G.px[k]-ox,az=G.pz[k]-oz,bx=G.px[k+1]-ox,bz=G.pz[k+1]-oz,l=Math.hypot(bx-ax,bz-az);if(l<.05)continue;const mx=(ax+bx)/2,mz=(az+bz)/2,hiR=h0>=0&&(Math.max(G.ph[h0+k-k0],G.ph[h0+k+1-k0])>.05||Math.min(G.ph[h0+k-k0],G.ph[h0+k+1-k0])<-.02);
         if(mx>=0&&mz>=0&&mx<CELL&&mz<CELL&&!hiR){const n=Math.max(1,Math.round(l/1.4)),na=N[k-k0],nb=N[k+1-k0],P=(t,o)=>{const x=na[0]+(nb[0]-na[0])*t,z=na[1]+(nb[1]-na[1])*t;return[ax+(bx-ax)*t+x*g*o,az+(bz-az)*t+z*g*o]};let from=-1;const fr=[];for(let m=0;m<=n;m++){const c=P(m/n,hw+.1);let q=true;R.near(c[0],c[1],9,(d,qx,qz,w,c2,f)=>{if(f!==e&&c2<9&&d<w+.12)q=false});fr.push(q)}
           for(let m=0;m<=n;m++){const ok=m<n&&fr[m]&&fr[m+1];
             if(ok&&from<0)from=m;if(from>=0&&(!ok||m-from>=12)){const t0=from/n,t1=m/n,B=Q[(mx>CELL/2?1:0)+(mz>CELL/2?2:0)],a=P(t0,hw+.01),b=P(t1,hw+.01),c=P(t1,hw+.17),d=P(t0,hw+.17),ya=T.h(a[0]+ox,a[1]+oz),yb=T.h(b[0]+ox,b[1]+oz),u0=(al+l*t0)/4,u1=(al+l*t1)/4,ly=bw?L.kerb:L.concrete,tn=bw?0:30,H=.125,nx=na[0]*g,nz=na[1]*g;
@@ -333,12 +360,13 @@ const up4=(B,a,b,ya,yb,Ya,Yb,u0,u1,v0,v1,l,t,nx,nz)=>up(B,[[a[0],ya,a[1]],[b[0],
 // ------------------------------------------------------------------ products
 /** everything that is visible from far away */
 export function base(i,j){
-  const c=cell(i,j),ox=i*CELL,oz=j*CELL,far=new Buf(4096),st=new Buf(1024),D={v:[],x:[],n:0},o={},tr=[];
+  const c=cell(i,j),ox=i*CELL,oz=j*CELL,far=new Buf(4096),st=new Buf(1024),D={v:[],x:[],n:0},U={v:[],x:[],n:0},o={},tr=[];
   if(c)for(const b of c.bld){const A=b.rect?b.rect[0]*b.rect[1]:Math.abs(area(b.p));if(A<26||(b.t===7&&A<60))continue;building(far,b,ox,oz,1,null)}
-  coast(st,c,ox,oz);piers(st,c,ox,oz);const W=[];decks(st,D,i,j,W);
+  coast(st,c,ox,oz);piers(st,c,ox,oz);const W=[];decks(st,D,i,j,W);sunken(D,U,i,j,W);
   const O=occupancy(i,j,c),f=furnish(i,j,c,O);
   const put=(k,b)=>{const q=b.out();if(q){o[k]=q;tr.push(q.P.buffer,q.N.buffer,q.U.buffer,q.I.buffer,q.X.buffer)}};put('far',far);put('st',st);
   if(D.n){o.deck={v:new Float32Array(D.v),x:new Uint32Array(D.x)};tr.push(o.deck.v.buffer,o.deck.x.buffer)}
+  if(U.n){o.cut={v:new Float32Array(U.v),x:new Uint32Array(U.x)};tr.push(o.cut.v.buffer,o.cut.x.buffer)}
   for(const[k,a]of[['trees',f.TR],['props',f.PR],['rails',W]])if(a.length){o[k]=new Float32Array(a);tr.push(o[k].buffer)}
   return[o,tr]}
 /** full detail, collision shapes and everything a player on foot can touch */

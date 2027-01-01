@@ -118,7 +118,7 @@ export class Ground{
     const vs=TERRAIN_GLSL+`in vec3 aG;uniform vec3 uRing;out vec3 wp;out vec3 vn;void main(){vec2 p=uRing.xy+aG.xy*uRing.z;float h=terrainH(p),e=max(uRing.z,6.25);vn=normalize(vec3(terrainH(p-vec2(e,0.))-terrainH(p+vec2(e,0.)),2.*e,terrainH(p-vec2(0.,e))-terrainH(p+vec2(0.,e))));
       wp=vec3(p.x,h-aG.z*(1.+uRing.z*.12),p.y);gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);}`;
     const fs=GROUND_PICK+`in vec3 wp;in vec3 vn;uniform vec3 uHole;
-     void main(){vec2 p=wp.xz;vec2 h=abs(p-uHole.xy);if(max(h.x,h.y)<uHole.z-.01)discard;vec2 dx=dFdx(p),dy=dFdy(p);vec4 g=groundTex(p);if(g.a<.075)discard;if(uDepth>.5){oC=vec4(1.);return;}
+     void main(){vec2 p=wp.xz;vec2 h=abs(p-uHole.xy);if(max(h.x,h.y)<uHole.z-.01||gap(p))discard;vec2 dx=dFdx(p),dy=dFdy(p);vec4 g=groundTex(p);if(g.a<.075)discard;if(uDepth>.5){oC=vec4(1.);return;}
       vec3 n=normalize(vn);vec3 v=uCam-wp;float d=length(v);v/=d;vec3 c=lin(g.rgb);float a=g.a,sh=shadowAt(wp,n);
       if(a<.225){ // pools and canals
         vec2 w=texture(uNoise,p*.06+uTime*.012).gb-.5+texture(uNoise,p*.13-uTime*.017).bg-.5;n=normalize(vec3(w.x*.16,1.,w.y*.16));vec3 r=reflect(-v,n);r.y=abs(r.y);float f=.03+.97*pow(1.-max(dot(n,v),0.),5.);c=mix(lit(c*.7,wp,vec3(0.,1.,0.),1.,sh),envAt(r,.05),f)+uSun*pow(max(dot(r,uSunDir),0.),220.)*2.*sh;oC=vec4(finish(fogTo(c,wp)),1.);return;}
@@ -164,6 +164,11 @@ export class Ground{
 export const GROUND_PICK=`
 uniform sampler2D uL0,uL1,uL2,uL3,uL4,uSatA,uSatN,uLand;uniform vec3 uR0,uR1,uR2,uR3,uR4;
 float ed(vec2 q){q=abs(q-.5);return max(q.x,q.y);}
+uniform vec4 uCO,uCQ[80];
+/** the ground is open here because a road goes down */
+bool gap(vec2 p){p-=uCO.xy;if(uCO.w<.5||max(abs(p.x),abs(p.y))>uCO.z)return false;int n=int(uCO.w+.5);
+ for(int i=0;i<n;i++){vec4 a=uCQ[i*2],b=uCQ[i*2+1];vec2 e=a.zw-a.xy,q=p-a.xy;if(e.x*q.y>e.y*q.x)continue;e=b.xy-a.zw;q=p-a.zw;if(e.x*q.y>e.y*q.x)continue;e=b.zw-b.xy;q=p-b.xy;if(e.x*q.y>e.y*q.x)continue;e=a.xy-b.zw;q=p-b.zw;if(e.x*q.y>e.y*q.x)continue;return true;}
+ return false;}
 vec4 farTex(vec2 p){vec2 q=(p-vec2(-27000.,-23000.))/vec2(58000.,90000.);vec2 n=(p-vec2(-20480.,-22528.))/vec2(40960.,30720.);float l=texture(uLand,q).r;vec3 c=ed(n)<.499?texture(uSatN,n).rgb:texture(uSatA,q).rgb;return vec4(c,l>.42?.7:0.);}
 #define GP(A,R,B,S) {vec2 q=(p-R.xy)/R.z;float e=ed(q);if(e<.495){vec4 a=textureGrad(A,q,dx/R.z,dy/R.z);if(e>.42)a=mix(a,textureGrad(B,(p-S.xy)/S.z,dx/S.z,dy/S.z),smoothstep(.42,.495,e));return a;}}
 vec4 groundTex(vec2 p){vec2 dx=dFdx(p),dy=dFdy(p);GP(uL0,uR0,uL1,uR1) GP(uL1,uR1,uL2,uR2) GP(uL2,uR2,uL3,uR3) GP(uL3,uR3,uL4,uR4)
@@ -171,6 +176,6 @@ vec4 groundTex(vec2 p){vec2 dx=dFdx(p),dy=dFdy(p);GP(uL0,uR0,uL1,uR1) GP(uL1,uR1
  return farTex(p);}
 `;
 /** elevated carriageway, drawn with the same asphalt and markings */
-export function deckMaterial(){return mat({vs:`in vec3 aP;in vec4 aR;in vec4 aQ;in float aM;out vec3 wp;out vec4 R;flat out vec4 Q;void main(){vec4 w=modelMatrix*vec4(aP,1.);wp=w.xyz;R=aR;Q=aQ;gl_Position=projectionMatrix*modelViewMatrix*vec4(aP,1.);}`,
-  fs:`#define uPx 0.\n`+ROADMARK+ASPH+`in vec3 wp;in vec4 R;flat in vec4 Q;void main(){if(uDepth>.5){oC=vec4(1.);return;}float px=max(length(vec2(dFdx(R.x),dFdy(R.x))),length(vec2(dFdx(R.y),dFdy(R.y)))*.5);px=clamp(px,.004,3.);float cls=floor(Q.z/10.);
-   vec3 c=asphalt(wp.xz,cls,R.x,R.z+.35,R.y,fract(R.w*.731),false);vec4 m=roadMark(R.x,R.y,R.z,R.w,Q.x,Q.y,cls,Q.w,px);c=mix(c,m.rgb,m.a*(1.-smoothstep(.5,2.,px)));vec3 n=vec3(0.,1.,0.);float sh=shadowAt(wp,n);c=lin(c);vec3 v=uCam-wp;float d=length(v);v/=d;if(d<120.){float k=(1.-smoothstep(45.,120.,d));vec4 q=texture(uDet,vec3(wp.xz/1.5,0.));c*=1.+(q.z-.36)*2.1*k*(1.-m.a*.7);n=normalize(n+vec3(q.x-.5,0.,q.y-.5)*1.7*k);}oC=vec4(finish(fogTo(lit(c,wp,n,1.,sh)+gloss(vec3(.035),.78,wp,n,v,.55,sh),wp)),1.);}`})}
+export function deckMaterial(){return mat({vs:`in vec3 aP;in vec4 aR;in vec4 aQ;in float aM;out vec3 wp;out vec4 R;out float M;flat out vec4 Q;void main(){vec4 w=modelMatrix*vec4(aP,1.);wp=w.xyz;R=aR;Q=aQ;M=aM;gl_Position=projectionMatrix*modelViewMatrix*vec4(aP,1.);}`,
+  fs:`#define uPx 0.\n`+ROADMARK+ASPH+`in vec3 wp;in vec4 R;in float M;flat in vec4 Q;void main(){if(uDepth>.5){oC=vec4(1.);return;}float ao=M<.9995?M*mix(.62,1.,smoothstep(0.,1.3,R.z+.5-abs(R.x))):1.;float px=max(length(vec2(dFdx(R.x),dFdy(R.x))),length(vec2(dFdx(R.y),dFdy(R.y)))*.5);px=clamp(px,.004,3.);float cls=floor(Q.z/10.);
+   vec3 c=asphalt(wp.xz,cls,R.x,R.z+.35,R.y,fract(R.w*.731),false);vec4 m=roadMark(R.x,R.y,R.z,R.w,Q.x,Q.y,cls,Q.w,px);c=mix(c,m.rgb,m.a*(1.-smoothstep(.5,2.,px)));vec3 n=vec3(0.,1.,0.);float sh=shadowAt(wp,n);c=lin(c);vec3 v=uCam-wp;float d=length(v);v/=d;if(d<120.){float k=(1.-smoothstep(45.,120.,d));vec4 q=texture(uDet,vec3(wp.xz/1.5,0.));c*=1.+(q.z-.36)*2.1*k*(1.-m.a*.7);n=normalize(n+vec3(q.x-.5,0.,q.y-.5)*1.7*k);}oC=vec4(finish(fogTo(lit(c,wp,n,ao,sh)+gloss(vec3(.035),.78,wp,n,v,.55*ao,sh),wp)),1.);}`})}

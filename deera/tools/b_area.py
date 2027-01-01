@@ -262,7 +262,7 @@ A=[
 ('قصار القليعة','Qassar Al Qulaiah','i','wd:Qassar al Qulay`ah',350,'',[]),
 ]
 # housing on ground reclaimed after the boundary polygons were drawn: belongs to the governorate of its parent town
-OWNGOV={'شرق سترة':2};SHAPE={'مدينة حمد':(7,950)}
+OWNGOV={'شرق سترة':2,'حالة أم البيض':2};SHAPE={'مدينة حمد':(7,950)}
 MISSING=['المنطقة التجارية المركزية (المنامة)','فريج الحمام','فريج المخارقة','فريج مشبر','مدينة خليفة (الموقع مستنتج من تجمّع البيوت الجديد جنوب غربي جو)']
 def centroid(g):
     c=g.centroid;return utm(c.x,c.y)

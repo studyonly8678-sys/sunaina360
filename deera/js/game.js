@@ -57,7 +57,7 @@ export class Game{
   frame(dt){const inp=this.input;inp.poll(dt);if(!this.paused){const s=dt*(this.slow||1);this.update(s)}this.draw(dt);inp.end()}
   update(dt){const p=this.player,inp=this.input;this.time+=dt;C.uTime.value=this.time;
     if(!this.freeze){this.S.hour+=dt*this.speedOfTime/120;if(this.S.hour>=24){this.S.hour-=24;this.S.day++;this.ui.newDay&&this.ui.newDay()}}if((this.hourT-=dt)<=0){this.hourT=.4;this.setHour(this.S.hour)}
-    this.fx0=p.x;this.fz0=p.z;if(inp.on)this.controls();
+    this.fx0=p.x;this.fz0=p.z;this.world.under.update(p.x,p.z);if(inp.on)this.controls();
     this.acc=Math.min(this.acc+dt,H*9);let n=0;while(this.acc>=H){this.acc-=H;this.step(H);n++}
     p.update(dt);if(p.room)this.rooms.outside(dt);else{this.traffic.update(dt);this.gps&&this.gps.update(dt)}this.peds.update(dt);for(const m of this.mods)m.update&&m.update(dt);this.marks(dt);this.fx.update(dt,this);this.rockets.update(dt);this.cam.update(dt,this);if(p.car)this.S.stat.km+=p.car.speed*dt/1000;this.voice&&this.voice.update(dt);this.audio.update(dt,this);this.ui.update(dt,this)}
   setHour(h){const W=this.world;if(this.lastH===undefined||Math.abs(this.lastH-h)>.004){this.lastH=h;W.setHour(h)}this.night=C.uNight.value}

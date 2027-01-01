@@ -83,6 +83,24 @@ for i in flag:
             if le>lf:cross.append((i,s,j,t,p.x,p.y))
             elif j not in flag:cross.append((j,t,i,s,p.x,p.y))
 cross=list({(a,round(s),b,round(t)):(a,s,b,t,x,y) for a,s,b,t,x,y in cross}.values())
+# real underpasses of main roads: the road below goes down into the ground and the road above stays where it is
+SINK=sorted(i for i,e in enumerate(edges) if e['c']<=2 and e['tu'].any() and e['L']>400)
+def spans(e):
+    d=ln(e['p']);o=[];k=0;tu=e['tu']
+    while k<len(d):
+        if tu[k]:
+            j=k
+            while j+1<len(d) and tu[j+1]:j+=1
+            if d[j]-d[k]>5:o.append((d[k],d[j]))
+            k=j+1
+        else:k+=1
+    return o
+under={i:spans(edges[i]) for i in SINK};over=collections.defaultdict(list)
+for a,s,b,t,x,z in cross:
+    if b in under and any(u-12<t<v+12 for u,v in under[b]):over[b].append((round(t),edges[a]['c'],round(edges[a]['hw'],1)))
+for i in SINK:
+    e=edges[i];print('under',i,e['n'],'L',round(e['L']),'spans',[(round(u),round(v)) for u,v in under[i]],'above',sorted(over[i]),'at',[round(float(q)) for q in e['p'][len(e['p'])//2]])
+cross=[c for c in cross if not(c[2] in under and any(u-12<c[3]<v+12 for u,v in under[c[2]]))]
 print('crossings',len(cross),time.time()-t0)
 # edges over water
 cb=shapely.boundary(land);TW=[];
@@ -228,6 +246,37 @@ for i in roi:
     e=edges[i];ids=ev[i];e['h']=np.array([H[v]-gr[v] for v in ids]);e['h'][e['h']<.12]=0
     e['wt']=np.array([wt[v] for v in ids]);e['dk']=np.array([deck[v] or wt[v] for v in ids])|e['br']
     e['dk']&=e['h']>1.2
+SINKD,RAMP=6.2,150.
+# both directions of a road go under the same roof: each covered part reaches as far as the other's
+LS={i:shapely.LineString(edges[i]['p']) for i in SINK};twin={}
+for i in SINK:
+    for j in SINK:
+        if j!=i and under[i] and under[j]:
+            m=shapely.distance(LS[j],shapely.line_interpolate_point(LS[i],np.linspace(under[i][0][0],under[i][0][1],9))).min()
+            if m<edges[i]['hw']+edges[j]['hw']+3.6:twin[i]=j
+new={}
+for i,j in twin.items():
+    (u,v),(a,b)=under[i][0],under[j][0];q=sorted(LS[i].project(LS[j].interpolate(t)) for t in(a,b));new[i]=[(min(u,q[0]),max(v,q[1]))]
+under.update(new);print('twins',twin,{i:[(round(a),round(b)) for a,b in under[i]] for i in new})
+for i in SINK:
+    e=edges[i];d=ln(e['p']);L=d[-1];U=under[i]
+    if not U:continue
+    prof=lambda s:max(min(1.,max(0.,1-max(u-s,s-v,0)/min(RAMP,(u if s<u else L-v)-6))) for u,v in U)
+    t=np.unique(np.round(np.concatenate([d]+[np.arange(max(2,u-RAMP),min(L-2,v+RAMP),8.) for u,v in U]+[[u,v] for u,v in U]),2));keep=[t[0]]
+    must={round(q,2) for uv_ in U for q in uv_}
+    for q in t[1:-1]:
+        if round(q,2) in must and keep and q-keep[-1]<=3:keep.pop() if len(keep)>1 and round(keep[-1],2) not in must else None
+        if q-keep[-1]>3 or round(q,2) in must:keep.append(q)
+    t=np.array(keep+[t[-1]]);P=np.column_stack([np.interp(t,d,e['p'][:,0]),np.interp(t,d,e['p'][:,1])]);f=np.array([prof(s) for s in t]);f=f*f*(3-2*f)
+    e['tu']=np.array([any(u-.1<=s<=v+.1 for u,v in U) for s in t]);n=len(t);e['lv']=np.zeros(n);e['br']=np.zeros(n,bool);e['wt']=np.zeros(n,bool);e['p']=P;e['d']=t;e['h']=-SINKD*f;e['h'][f<.01]=0;e['dk']=e['tu'].copy();e['cut']=1
+    sl=np.abs(np.diff(e['h'])/np.diff(t)).max();print('sunk',i,e['n'],'points',n,'steepest',round(float(sl)*100,1),'%')
+# both directions of one road share a trench: neither is wider than half the way to the other
+for i in SINK:
+    e=edges[i];A=shapely.LineString(e['p']);low=e['p'][e['h']<-.05]
+    for j in SINK:
+        if j==i:continue
+        m=shapely.distance(shapely.LineString(edges[j]['p']),shapely.points(low)).min()
+        if m<e['hw']+edges[j]['hw']+3.6 and e['hw']>m/2-.15:print('narrower',i,e['n'],round(e['hw'],2),'->',round(float(m/2-.15),2));e['hw']=float(m/2-.15)
 up=[i for i in roi if (edges[i]['h']>.3).any()]
 print('raised edges',len(up),'km',round(sum(edges[i]['L'] for i in up)/1000,1),'max',max(edges[i]['h'].max() for i in up),time.time()-t0)
-pickle.dump((edges,cross),open('../data/edges2.pkl','wb'))
+pickle.dump((edges,cross),open(sys.argv[1] if len(sys.argv)>1 else '../data/edges2_raw.pkl','wb'))

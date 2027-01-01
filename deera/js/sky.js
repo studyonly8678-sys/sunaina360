@@ -54,7 +54,7 @@ export function waterMesh(ground){
   const m=mat({transparent:true,depthWrite:false,side:THREE.DoubleSide,uniforms:{...ground.un,uWave:{value:waveTexture()}},vs:`out vec3 wp;void main(){wp=position+vec3(cameraPosition.x,0.,cameraPosition.z);gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);}`,
     fs:GROUND_PICK+`in vec3 wp;uniform sampler2D uWave;
     vec3 seaCol(vec2 p){vec2 q=(p-vec2(-27000.,-23000.))/vec2(58000.,90000.);vec2 n=(p-vec2(-20480.,-22528.))/vec2(40960.,30720.);vec3 c=ed(n)<.499?textureLod(uSatN,n,1.).rgb:textureLod(uSatA,q,0.).rgb;float land=smoothstep(-.02,.06,c.r-c.b);c=mix(c,vec3(.10,.36,.42),land);float o=max(ed(q)-.5,0.)*30.;return mix(c,vec3(.035,.15,.225),clamp(o,0.,1.));}
-    void main(){vec2 p=wp.xz;vec3 v=uCam-wp;float d=length(v);v/=d;float t=uTime;
+    void main(){vec2 p=wp.xz;if(gap(p)||tun(vec3(p.x,-99.,p.y))>0.)discard;vec3 v=uCam-wp;float d=length(v);v/=d;float t=uTime;
      if(uSea.x>.5){vec2 e=(texture(uWave,p*.045+vec2(t*.018,t*.011)).rg-.5)*.9+(texture(uWave,p.yx*.0131-vec2(t*.006,-t*.009)).rg-.5)*1.1+(texture(uWave,p*.17+vec2(-t*.05,t*.038)).rg-.5)*.7;vec3 n=normalize(vec3(e.x*.62,-1.,e.y*.62)),r=refract(-v,n,1.333),o;if(dot(r,r)<.01){vec3 q=reflect(-v,n);o=veil(q)*1.25;}else{float s=max(dot(r,uSunDir),0.);o=skyBase(vec3(r.x,abs(r.y),r.z))*.8+uSun*(pow(s,420.)*9.+pow(s,24.)*.5);}oC=vec4(finish(seaTo(o,wp)),1.);return;}
      float k=1./(1.+d*.004);vec2 a=texture(uWave,p*.045+vec2(t*.018,t*.011)).rg-.5,b=texture(uWave,p.yx*.0131-vec2(t*.006,-t*.009)).rg-.5,c2=texture(uWave,p*.17+vec2(-t*.05,t*.038)).rg-.5;
      vec2 w=(a*.9+b*1.1+c2*.55*(1.-smoothstep(20.,90.,d)))*(.10+.34*k);vec3 n=normalize(vec3(w.x,1.,w.y));
