@@ -86,6 +86,8 @@ function acs(B,ax,az,bx,bz,len,y0,y1,u0,u1,v1,l,s,top){const A=ACS[l],q=SIZE_[l]
     const i4=B.v(...lift(a0,y+h),0,1,0,0,0,L.crown,30,s,1);B.v(...lift(b0,y+h),0,1,0,.3,0,L.crown,30,s,1);B.v(...lift(b,y+h),0,1,0,.3,.1,L.crown,30,s,1);B.v(...lift(a,y+h),0,1,0,0,.1,L.crown,30,s,1);B.quad(i4,i4+3,i4+2,i4+1);
     const i5=B.v(...lift(a0,y),0,-1,0,0,0,L.crown,31,s,1,.5);B.v(...lift(b0,y),0,-1,0,.3,0,L.crown,31,s,1,.5);B.v(...lift(b,y),0,-1,0,.3,.1,L.crown,31,s,1,.6);B.v(...lift(a,y),0,-1,0,0,.1,L.crown,31,s,1,.6);B.quad(i5,i5+1,i5+2,i5+3)}}
 const lift=(p,y)=>[p[0],y,p[1]];
+/** how wide one bay of a shop is against its picture of 4 m, packed beside the number of the interior or into the height of the picture (facade.js) */
+const bayK=m=>Math.max(1,Math.min(17,Math.round((m/4-.5)*10)));
 /** a shop front on the street: pillars, deep glass, frames, an empty board (signs.js writes the real name on it) and sometimes an awning. (lx,lz) is its left end as seen from the street.
  *  o: {ins: picture behind the glass, or shut: a bay of the shutter pictures; col: colour of the board, undefined for none; veil: a film on the glass} */
 function shopfront(B,lx,lz,ex,ez,nx,nz,w,ymin,yb,hg,o,s,tint){
@@ -95,7 +97,7 @@ function shopfront(B,lx,lz,ex,ez,nx,nz,w,ymin,yb,hg,o,s,tint){
   F(0,g,0,ymin,top,L.plain,tint,1,0,g/4,0,hg/4,.6);F(w-g,w,0,ymin,top,L.plain,tint,1,0,g/4,0,hg/4,.6);F(g,w-g,0,yo,top,L.plain,tint,1,0,w/4,0,(top-yo)/4);F(g,w-g,0,ymin,yb+.12,L.concrete,31,1,0,w/4,0,.06,.5);
   side(g,D,0,yb+.12,yo,true,L.plain,tint);side(w-g,D,0,yb+.12,yo,false,L.plain,tint);lid(g,w-g,D,0,yb+.12,true,L.concrete,31,.8);lid(g,w-g,D,0,yo,false,L.plain,tint,.45);
   if(o.shut!==undefined){const l=L.s5+Math.floor(o.shut/3),m=o.shut%3*4;F(g,w-g,D,yb+.12,yo,l,tint,1,(m+.13)/12,(m+3.87)/12,.12/4.2,2.86/4.2,.8)}
-  else{const nr=Math.max(1,Math.round(w/4.6)),np=Math.max(3,Math.round(w/1.55)|1);F(g,w-g,D,yb+.12,yo,L.plain,o.ins,5,nr*4-g/w*4,g/w*4,.12,yo-yb,.8);
+  else{const nr=Math.max(1,Math.round(w/4.6)),np=Math.max(3,Math.round(w/1.55)|1);F(g,w-g,D,yb+.12,yo,L.plain,o.ins+14*bayK(w/nr),5,nr*4-g/w*4,g/w*4,.12,yo-yb,.8);
     const m=s%3===0?31:s%3===1?17:29,b=.055,z0=D+.01,z1=D+.075,X=[g];for(let k=1;k<np;k++)X.push(g+(w-2*g-b)*(k+(np>3?0:k===1?.04:-.04))/np);X.push(w-g-b);for(const u of X){F(u,u+b,z1,yb+.12,yo,L.crown,m,1,0,.05,0,.7);side(u,z0,z1,yb+.12,yo,false,L.crown,m);side(u+b,z0,z1,yb+.12,yo,true,L.crown,m)}
     F(g,w-g,z1-.01,yb+.12,yb+.24,L.crown,m,1,0,w/4,0,.03);F(g,w-g,z1-.01,yo-.09,yo,L.crown,m,1,0,w/4,0,.03,.6,.6);for(const u of[w*.5-.13,w*.5+.09])F(u,u+.04,z1+.03,yb+1,yb+1.5,L.crown,30,1,0,.02,0,.1);F(w*.5-.02,w*.5+.02,z1,yb+.24,yo,L.crown,m,1,0,.02,0,.7);
     if(o.veil!==undefined)F(g,w-g,D+.02,yb+.3,yb+Math.min(2.2,yo-yb-.3),L.crown,o.veil,1,0,w/4,0,.45)}
@@ -108,8 +110,8 @@ function shopfront(B,lx,lz,ex,ez,nx,nz,w,ymin,yb,hg,o,s,tint){
 function board(B,lx,lz,ex,ez,nx,nz,w,y0,y1,col,s,o=.15){const P=(u,o)=>[lx+ex*u+nx*o,lz+ez*u+nz*o],e=Math.min(.05,w*.02);wall(B,...P(w-e,o),...P(e,o),y0,y1,0,1,0,1,L.crown,col,s,6);wall(B,...P(e,o),...P(e,0),y0,y1,0,.1,0,.25,L.crown,31,s,1,.9);wall(B,...P(w-e,0),...P(w-e,o),y0,y1,0,.1,0,.25,L.crown,31,s,1,.9);
   for(const up of[1,-1]){const y=up>0?y1:y0,a=P(e,0),b=P(w-e,0),c=P(w-e,o),d=P(e,o),i=B.v(a[0],y,a[1],0,up,0,0,0,L.crown,31,s,1,up>0?1:.6);B.v(b[0],y,b[1],0,up,0,w/4,0,L.crown,31,s,1,up>0?1:.6);B.v(c[0],y,c[1],0,up,0,w/4,.04,L.crown,31,s,1,up>0?1:.6);B.v(d[0],y,d[1],0,up,0,0,.04,L.crown,31,s,1,up>0?1:.6);if(up>0)B.quad(i,i+3,i+2,i+1);else B.quad(i,i+1,i+2,i+3)}}
 /** the same on a slow device: one picture and the board */
-function shopflat(B,lx,lz,ex,ez,nx,nz,w,ymin,yb,hg,o,s,tint){const P=(u,o)=>[lx+ex*u+nx*o,lz+ez*u+nz*o],q=o.shut!==undefined?[L.s5+Math.floor(o.shut/3),o.shut%3]:[L.s0+Math.floor(o.ins/3),o.ins%3],n=o.shut===undefined?Math.max(1,Math.round(w/4.6)):1;
-  for(let k=0;k<n;k++)wall(B,...P(w*(k+1)/n,0),...P(w*k/n,0),ymin,yb+hg,q[1]/3,(q[1]+1)/3,0,1,q[0],tint,s,0,.6,1);if(o.col===undefined)return null;const k=hg/4.2,sy=yb+2.96*k,st=yb+Math.min(3.98*k,hg-.03);board(B,lx,lz,ex,ez,nx,nz,w,sy,st,o.col,s,.1);return[sy,st]}
+function shopflat(B,lx,lz,ex,ez,nx,nz,w,ymin,yb,hg,o,s,tint){const P=(u,o)=>[lx+ex*u+nx*o,lz+ez*u+nz*o],q=o.shut!==undefined?[L.s5+Math.floor(o.shut/3),o.shut%3]:[L.s0+Math.floor(o.ins/3),o.ins%3],n=o.shut===undefined?Math.max(1,Math.round(w/4.6)):1,K=o.shut===undefined?bayK(w/n):0;
+  for(let k=0;k<n;k++)wall(B,...P(w*(k+1)/n,0),...P(w*k/n,0),ymin,yb+hg,q[1]/3,(q[1]+1)/3,K,K+1,q[0],tint,s,0,.6,1);if(o.col===undefined)return null;const k=hg/4.2,sy=yb+2.96*k,st=yb+Math.min(3.98*k,hg-.03);board(B,lx,lz,ex,ez,nx,nz,w,sy,st,o.col,s,.1);return[sy,st]}
 /** the ground floor of a wall on the street: the real shops where the map knows them, shutters without a name or plain wall between them */
 function groundFloor(B,ax,az,bx,bz,len,nx,nz,ymin,yb,hg,tint,s,s0,k,list,bays,gl,ctx,bi){const at=u=>[bx+nz*u,bz-nx*u],deep=ctx.hi&&hg>3.3,put=deep?shopfront:shopflat;let u=0,c=0;
   const gap=(u0,u1)=>{const g=u1-u0;if(g<.05)return;if(bays&&g>2.2){const n=Math.max(1,Math.round(g/4)),w=g/n;for(let q=0;q<n;q++){const e=hash(s0,k,++c)%12,[x,z]=at(u0+q*w);put(B,x,z,nz,-nx,nx,nz,w,ymin,yb,hg,{shut:e<7?e%3:e<10?3+e%3:e===10?6:8},hash(s0,k,c+40)&255,tint)}return}
