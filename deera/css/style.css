@@ -140,7 +140,7 @@ kbd{display:inline-block;min-width:1.7em;text-align:center;font:700 .86em Tajawa
 .t .mini{top:calc(.6rem + var(--sat));bottom:auto;left:calc(.7rem + var(--sal));width:9.6rem}
 .t .mini canvas{height:7rem}
 .t .turn{bottom:auto;top:calc(100% + .35rem);font-size:.85rem}
-.t .tl{top:calc(9.3rem + var(--sat));left:calc(.7rem + var(--sal));width:min(17rem,46vw)}
+.t .tl{top:calc(9.3rem + var(--sat));left:calc(.7rem + var(--sal));width:min(17rem,46vw)}.t:not(.port) .hud:has(.turn:not([hidden])) .tl{top:calc(11.5rem + var(--sat))}
 .t .tr{top:calc(.6rem + var(--sat));right:calc(.9rem + var(--sar))}
 .t .tr .cash{font-size:1.8rem}
 .t .br{right:50%;transform:translateX(50%);bottom:calc(.7rem + var(--sab));justify-items:center}
@@ -155,7 +155,7 @@ kbd{display:inline-block;min-width:1.7em;text-align:center;font:700 .86em Tajawa
 .t:not(.port) .card h3{font-size:1.3rem}.t:not(.port) .card p{font-size:.92rem;line-height:1.5}
 .t:not(.port):has(.goal:not([hidden])) .card,.t:not(.port) :has(>.goal:not([hidden])) .card{top:calc(5rem + var(--sat))}
 .t.port .goal{top:calc(10.8rem + var(--sat));max-width:92vw;width:max-content;left:50%}
-.t.port .tl{top:calc(15.2rem + var(--sat));width:min(20rem,86vw)}
+.t.port .tl{top:calc(16.5rem + var(--sat));width:min(20rem,86vw)}
 .t.port .sub{bottom:calc(19.5rem + var(--sab));width:92vw}
 .t.port .br{right:auto;left:calc(1rem + var(--sal));transform:none;justify-items:end;max-width:52vw;bottom:calc(11.2rem + var(--sab))}
 .t.drv.port .br{bottom:calc(var(--lh,10rem) + .5rem + var(--sab))}

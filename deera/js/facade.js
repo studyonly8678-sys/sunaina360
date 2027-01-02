@@ -150,7 +150,7 @@ function insides(S){const K=INS,s=S/512,L=[];
 
 export function facadeMaterial(tx){
   const tint=TINTS.map(c=>new THREE.Color(c)),hq=!!tx.ins,sz=LAYERS.map(n=>{const s=SIZE[n]||[4,4],f=FLO[n]||[1,-1];return new THREE.Vector4(s[0],s[1],f[0],f[1])});
-  return mat({uniforms:{uFac:{value:tx.fac},uAux:{value:tx.aux},uTint:{value:tint},uSz:{value:sz},uIns:{value:tx.ins||null},uFlood:floods,uOpen:open},defines:hq?{HQ:1}:{},vs:`in vec4 aP;in vec4 aN;in vec2 aU;in vec4 aI;uniform vec3 uTint[${tint.length}];out vec3 wp;out vec3 vn;out vec3 vt;out vec2 uv0;out float ao;flat out vec4 I;
+  return mat({uniforms:{uFac:{value:tx.fac},uAux:{value:tx.aux},uTint:{value:tint},uSz:{value:sz},uIns:{value:tx.ins||null},uFlood:floods,uOpen:open},defines:hq?{HQ:1}:{SHOP0:LAYERS.indexOf('s0')},vs:`in vec4 aP;in vec4 aN;in vec2 aU;in vec4 aI;uniform vec3 uTint[${tint.length}];out vec3 wp;out vec3 vn;out vec3 vt;out vec2 uv0;out float ao;flat out vec4 I;
    void main(){vec3 p=aP.xyz/32.;vec4 w=modelMatrix*vec4(p,1.);wp=w.xyz;vn=aN.xyz;ao=aN.w;uv0=aU/256.;I=aI;vt=uTint[int(aI.y+.5)];gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`,
   fs:`uniform sampler2DArray uFac,uAux;in vec3 wp;in vec3 vn;in vec3 vt;in vec2 uv0;in float ao;flat in vec4 I;uniform vec4 uSz[${sz.length}];uniform float uOpen;uniform vec4 uFlood[3];
 #ifdef HQ
@@ -169,6 +169,23 @@ export function facadeMaterial(tx){
     float cu=h2<.30?1.:h2<.62?step(fract(h*7.)<.5?f.x:rs.x-f.x,rs.x*.42):0.;if(cu>0.){float x=f.x+d.x/d.z*.1;float fo=.72+.28*sin(x*34.+sin(x*9.)*2.);vec3 cc=mix(vec3(.80,.76,.68),mix(vec3(.62,.42,.30),vec3(.45,.52,.58),step(.5,fract(h*11.))),step(.4,fract(h*5.)));float op=h2<.12?.96:.72;c=mix(c,cc*fo*(day*.42+on*vec3(.9,.58,.30)*.42),cu*op);}
     return c;}
 #endif
+#ifndef HQ
+   // behind the glass on slow devices: a small room with full shelves, worked out point by point, so it stays sharp from close by
+   const vec3 PACK[10]=vec3[10](vec3(.58,.07,.05),vec3(.74,.30,.06),vec3(.80,.60,.14),vec3(.10,.33,.14),vec3(.06,.20,.50),vec3(.82,.81,.76),vec3(.32,.19,.10),vec3(.07,.07,.08),vec3(.42,.60,.72),vec3(.72,.66,.54));
+   vec3 tone(float h,float h2){return PACK[int(h*9.99)]*(.72+.45*h2);}
+   vec3 rack(vec2 q,int kd,float sd,float px){vec3 w=kd==8?vec3(.34,.22,.11):kd==9?vec3(.60,.64,.68):kd==0?vec3(.62,.72,.76):vec3(.58,.55,.49);if(q.y>2.3)return w;float a=px*1.5;
+    if(kd==2||kd==6){float c0=floor(q.x/.16),f=q.x/.16-c0,h=hash1(vec2(c0+sd,3.7)),h2=fract(h*57.3);vec3 c=h<.34?vec3(.80,.78,.72):h<.58?vec3(.05,.05,.06):tone(h2,h)*.7;c*=.70+.30*cos((f-.5)*10.);if(q.y<.45+.55*h2||f<.07)c=w*.30;if(abs(q.y-2.14)<.02)c=vec3(.8);else if(q.y>2.14)c=w;return mix(c,q.y>2.14?w:q.y>.72?vec3(.37,.34,.31):w*.34,smoothstep(.6,1.9,a/.16));}
+    if(kd==3||kd==4||kd==5||kd==7||kd==10||kd==12){vec3 c=w;if(q.y<1.06){bool i=q.x>.5&&q.x<3.1;c=i?(kd==5?vec3(.34,.07,.06):vec3(.30,.19,.11))*(q.y>1.?1.9:.75+.25*step(.06,abs(fract(q.x/.52)-.5))):w*.55;if(kd==5&&i&&q.y>.62)c=vec3(.07,.09,.11);}
+     else{float n=floor(q.x/1.05),h=hash1(vec2(n+sd,5.1)),h2=fract(h*71.);vec2 f=abs(vec2(q.x/1.05-n-.5,(q.y-1.68)/.84));if(f.x<.38&&f.y<.42){c=kd==12?vec3(.50,.58,.62)*(.8+.5*(q.y-1.3)):kd==3?vec3(.06,.05,.045):tone(h,h2)*.8;if(kd==3)c+=vec3(.62,.55,.40)*step(.55,fract(q.y*11.))*step(f.x,.28)*step(.25,hash1(vec2(floor(q.y*11.),n+floor(q.x*9.))));if(f.x>.355||f.y>.39)c=kd==12?vec3(1.5,1.3,.9):vec3(.20,.14,.09);}}return mix(c,w*.7,smoothstep(.25,.9,a));}
+    float ph=kd==9?.31:kd==8?.27:kd==13?.46:.38,ro=floor(q.y/ph),fy=q.y/ph-ro,wi=kd==9?.11:kd==0?.085:mix(.10,.23,hash1(vec2(ro*3.1+sd,7.3))),co=floor(q.x/wi),fx=q.x/wi-co,h=hash1(vec2(co*1.7+sd*.37,ro*2.3+sd)),h2=fract(h*43.7),h3=fract(h*91.3);
+    vec3 c=w*(kd==0?.55+.35*fy:.20+.28*fy);float top=.07+.45+.40*(kd==0?floor(h2*2.)*.5+.3:h2);
+    if(fy<.07)c=kd==8?vec3(.72,.52,.24):vec3(.72,.68,.60);else if(fy<top&&fx>.08&&h3>.06){vec3 g=kd==8?vec3(1.,.70,.20)*(.45+.9*h2):kd==9?mix(vec3(.04,.05,.07),vec3(.16,.42,.80),step(.72,h)):tone(kd==0?floor(h*5.)/5.+.02:h,h2);float e=fx*2.-1.;g*=1.08-.50*e*e;if(kd!=8&&kd!=9&&abs((fy-.07)/(top-.07)-.5)<.17&&h3>.4)g=mix(g,vec3(.88,.86,.80),.7);c=g;}
+    if(kd==0){float f=fract(q.x/.66);if(f<.09)c=vec3(.82,.84,.85);if(q.y<.16)c=vec3(.30,.31,.32);}
+    return fy<.07?c:mix(c,kd==8?vec3(.52,.36,.13):kd==9?vec3(.26,.30,.36):vec3(.40,.35,.28),smoothstep(.6,1.9,a/wi));}
+   vec3 shopLo(vec2 p,vec3 d,int kd,float sd,float px){const vec3 S=vec3(4.,2.95,3.2);d+=vec3(1e-4);vec3 o=vec3(p,0.),t1=(step(vec3(0.),d)*S-o)/d;float t=min(t1.x,min(t1.y,t1.z));vec3 h=o+d*t,c;px*=1.+t*.2;
+    if(t>=t1.z)c=rack(h.xy,kd,sd,px);else if(t>=t1.x)c=rack(vec2(h.z+.31,h.y),kd,sd+11.,px)*.78;else if(d.y<0.){vec2 g=abs(fract(h.xz/.6)-.5);c=vec3(.52,.49,.43)*(1.-.28*step(.47,max(g.x,g.y)));}else c=mix(vec3(.62),vec3(3.,2.9,2.7),step(abs(fract(h.z/1.6)-.5),.12)*step(abs(abs(h.x-2.)-.9),.5));
+    return c*mix(1.,.64,h.z/S.z)*(.68+.32*smoothstep(0.,1.,h.y));}
+#endif
    // an empty sign board; signs.js writes the name in front of it in the same colours
    vec3 board(vec3 c,float y){return c*mix(.84,1.12,y);}
    void main(){if(uDepth>.5){oC=vec4(1.);return;}vec3 n=normalize(vn),v=uCam-wp;float d=length(v);v/=d;float sh=shadowAt(wp,n),o=.35+.65*ao;vec3 c,T=vec3(n.z,0.,-n.x);bool wl=abs(n.y)<.5;
@@ -184,6 +201,9 @@ export function facadeMaterial(tx){
     if(I.w>5.5){vec3 a=I.w<6.5?board(vt,uv0.y):vec3(.9);c=lit(a,wp,n,o,sh)+a*uNight*uOpen*(I.w<6.5?(.25+.75*a)*.95:vec3(3.));oC=vec4(finish(fogTo(c,wp)),1.);return;}
 #endif
     int li=int(I.x+.5);vec4 sz=uSz[li];vec2 uv=uv0,dx=dFdx(uv0),dy=dFdy(uv0);float dp=0.,ss=1.;vec3 nn=n;
+#ifndef HQ
+    float sg=dot(dFdx(wp),T)*dx.x+dot(dFdy(wp),T)*dy.x<0.?-1.:1.;
+#endif
 #ifdef HQ
     float res=float(textureSize(uAux,0).x),lod=max(0.,.5*log2(max(dot(dx,dx),dot(dy,dy))*res*res+1e-9));
     #define DEP(q) max(0.,(.5025-textureLod(uAux,vec3(q,I.x),lod).b)*.802)
@@ -215,6 +235,13 @@ export function facadeMaterial(tx){
      float far=smoothstep(.25,.9,max(fwidth(uv0.x),fwidth(uv0.y))*2.);bool gf=sz.z<.5&&sz.w>1.5&&sz.w<2.5;float on=gf?.35+.65*uOpen:mix(step(h,.40),.36,far);if(I.w<.5)c+=m.r*uNight*on*(gf?vec3(1.,.84,.60):mix(vec3(1.,.74,.40),vec3(.86,.93,1.),step(.83,fract(h*13.))))*(gf?.62+.16*fract(h*31.):.30+.55*fract(h*31.))*(.55+dot(t.rgb,vec3(.9)));
 #endif
     }
+#ifndef HQ
+    if(wl&&li>=SHOP0&&li<SHOP0+5){float u=uv0.x*12.,b=floor(u/4.),px=max(length(dx*vec2(12.,4.2)),length(dy*vec2(12.,4.2)));vec2 p=vec2(u-b*4.,uv0.y*4.2);if(p.x>.12&&p.x<3.88&&p.y>.1&&p.y<2.88){
+      int kd=((li-SHOP0)*3+int(b))%14;float h=hash1(vec2(b+I.z*.37,I.z)),e=min(min(abs(p.x-1.475),abs(p.x-2.595)),min(min(p.x-.085,3.915-p.x),min(p.y-.13,2.87-p.y)));if(abs(p.y-1.3)<.25)e=min(e,abs(p.x-2.36)+.012);
+      vec3 q=vec3(-dot(v,T)*sg,-v.y,max(dot(v,n),.05)),r=reflect(-v,normalize(n+vec3(h-.5,0.,.5-h)*.02));float f=.07+.93*pow(1.-max(dot(n,v),0.),5.);r.y=abs(r.y);vec3 ev=envAt(r,.05);if(r.y<.25)ev=mix(ev,mix(uGnd,uHor,.4)*.7,.55*(1.-r.y/.25));
+      vec3 g=shopLo(p,q,kd,floor(h*40.),px)*(.60*uOpen+.02)*(1.+uNight*.35)/max(uExp,.4)*.72;g=g*(1.-f)+ev*f+uSun*pow(max(dot(r,uSunDir),0.),220.)*1.2*sh;
+      c=mix(lit(vec3(.50,.51,.51),wp,n,o,sh),g,smoothstep(.036-px*.5,.036+px*.5,e));m=vec3(0.);}}
+#endif
     c+=m.g*a*(uNight*.45+.10);
     // old forts and the gate stand in warm light from lamps at their feet
     if(uNight>.02&&uFlood[0].z!=0.)for(int i=0;i<3;i++){vec4 F=uFlood[i];vec2 g=wp.xz-F.xy;if(dot(g,g)>F.z*F.z)continue;float hh=max(wp.y-F.w,0.),s=wl?dot(g,T.xz)/5.6:.5,w=.75+hh*.42,ds=(fract(s)-.5)*5.6,k=wl?(exp(-ds*ds/(w*w))+exp(-(ds-5.6)*(ds-5.6)/(w*w))+exp(-(ds+5.6)*(ds+5.6)/(w*w)))/(.55+hh*.20)*smoothstep(-.2,.5,hh+.3):.07;c+=a*(F.z>0.?vec3(1.,.60,.27):vec3(1.,.84,.60))*.36*k*uNight*o;}
