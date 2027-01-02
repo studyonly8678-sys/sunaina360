@@ -7,10 +7,10 @@ export const MONTH=['يناير','فبراير','مارس','أبريل','ماي�
 const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ss=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)},rnd=(d,k)=>{let h=Math.imul(d+11,374761393)+Math.imul(k,668265263)|0;h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296};
 /** four days of play are one month; the story begins in November, when the cool season does */
 export const month=d=>(10+Math.floor((d-1)/4))%12;
-/** what the sky has planned for a day */
+/** what the sky has planned for a day; the first two days of a new game are clear, the third brings rain, the fifth a foggy morning */
 export function forecast(d){const m=month(d),o={m,rain:null,fog:0,dust:0,cloud:rnd(d,1)*(RD[m]>1?.5:.16),hi:HI[m]+(rnd(d,2)-.5)*4,lo:LO[m]+(rnd(d,3)-.5)*3};
   if(rnd(d,4)<RD[m]/8||d===3){const L=1.6+rnd(d,5)*2.8;o.rain={a:d===3?15.5:5+rnd(d,6)*14,L,k:.4+rnd(d,7)*.6,th:rnd(d,8)<.4}}
-  else if((m===11||m<2||m===10)&&rnd(d,9)<.22)o.fog=.45+rnd(d,10)*.5;else if(rnd(d,11)<[.03,.05,.14,.16,.16,.26,.26,.1,.05,.03,.03,.03][m])o.dust=.4+rnd(d,12)*.6;return o}
+  else if(d===5||d>2&&(m===11||m<2||m===10)&&rnd(d,9)<.22)o.fog=d===5?.6:.45+rnd(d,10)*.5;else if(d>2&&rnd(d,11)<[.03,.05,.14,.16,.16,.26,.26,.1,.05,.03,.03,.03][m])o.dust=.4+rnd(d,12)*.6;return o}
 const DROPS=2600;
 export class Weather{
   constructor(g){this.g=g;const W=g.wx={rain:0,wind:.1,dust:0,fog:0,cloud:0,wet:0,temp:25,lamps:false,grip:1,v:1,out:1};this.now=W;g.weather=this;g.world.wx=()=>this.paint();this.key='';this.th=0;this.fl=0;this.make();g.add({begin:()=>{this.first=1},update:dt=>this.update(dt),app:id=>{if(id!=='sky')return null;const q=this.say();return['الطقس',[{t:`${q.t} · ${q.s}`,s:q.m,i:q.i},...this.next().map((f,i)=>({t:['اليوم','باچر','عقب باچر'][i],s:`${f.t} · ${f.s}`,i:f.i}))]]}})}
@@ -23,7 +23,7 @@ export class Weather{
     if(mode==='auto'){for(const[q,o]of[[f,0],[n,24]])if(q.rain){const R=q.rain,t=h-R.a-o;cloud=Math.max(cloud,ss(-2.2,-.3,t)*(1-ss(R.L+.4,R.L+2.4,t)));const u=ss(0,.35,t)*(1-ss(R.L-.5,R.L,t))*R.k*(.62+.38*Math.sin(t*5.1)*Math.sin(t*2.3+1));rain=Math.max(rain,u);wind=Math.max(wind,.5*u+.2*ss(-1,0,t)*(1-ss(R.L,R.L+1,t)));if(u>.3&&R.th)th=1}fog=f.fog*ss(2.5,4.6,h)*(1-ss(7.2,9.4,h));dust=f.dust*ss(8,11.5,h)*(1-ss(17.5,21,h));wind=Math.max(wind,dust*.9)}
     else if(mode==='rain'){cloud=1;rain=.75;wind=.4;th=1}else if(mode==='dust'){dust=.85;wind=.8}else if(mode==='fog')fog=.85;else cloud=.1;
     // scripted evenings stay dry
-    if(mode==='auto'&&g.story&&g.story.busy&&!(g.story.now&&g.story.now.job)){rain=0;fog*=.3;dust*=.3;th=0;cloud*=.6}
+    if(mode==='auto'&&g.story&&g.story.busy&&!(g.story.now&&g.story.now.job)){rain=0;fog*=.2;dust*=.3;th=0;cloud*=.6}
     const day=.5-.5*Math.cos((h-5+(h<5?24:0))/(h<14&&h>=5?9:15)*Math.PI*(h<14&&h>=5?1:1)+(h<14&&h>=5?0:0)),warm=h>=5&&h<14?.5-.5*Math.cos((h-5)/9*Math.PI):.5+.5*Math.cos(((h<5?h+24:h)-14)/15*Math.PI);return{cloud:cl(cloud),rain:cl(rain),fog,dust,wind:cl(wind),th,temp:f.lo+(f.hi-f.lo)*warm-4*rain-2*fog,day}}
   update(dt){const g=this.g,W=this.now;if((this.t=(this.t||0)-dt)<=0){this.t=.5;this.w=this.want()}const w=this.w,k=this.first?1:1-Math.exp(-dt/(g.set.wx&&g.set.wx!=='auto'?2.5:9)),go=(n,v)=>{W[n]+=(v-W[n])*k};if(this.first&&this.w){this.first=0;W.wet=w.rain>.05?1:0}
     for(const n of['cloud','fog','dust','wind','temp'])go(n,w[n]);go('rain',W.cloud>.6||w.rain<W.rain?w.rain:0);if(W.rain<.004&&!w.rain)W.rain=0;W.wet=cl(W.wet+(W.rain>.03?W.rain*.035:-(.0035+.004*ss(18,40,W.temp)*(1-g.night)))*dt*(g.speedOfTime||1));
