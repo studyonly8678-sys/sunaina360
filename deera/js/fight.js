@@ -148,7 +148,7 @@ export class Fight{
   prompt(){const a=this.near();return a?[['use',a.b.died?'اتصل في ٩٩٩':'ساعد المصاب',a.b.died?'phone':'heart']]:null}
   use(){const a=this.near();if(!a)return false;if(a.b.died)this.own(a);else this.aid(a);return true}
   /** an accident, and he is dead: the driver rings and stays where he is */
-  own(a){const g=this.g,p=g.player;a.help=1;p.play('phone',.2);g.ui.bubble(p,'ألو ٩٩٩؟ في مصاب هني، تكفون بسرعة',3);this.after_(2.7,()=>{if(p.anim==='phone')p.play('idle',.3);if(!a.amb&&!a.b.amb){a.b.amb=a.amb=1;g.emerg.call(a)}if(g.police.stars<3)g.police.clear('وقفت مكانك وبلّغت. الحادث انسجّل، والتأمين يكمّل')})}
+  own(a){const g=this.g,p=g.player;a.help=1;p.play('phone',.2);g.ui.bubble(p,'ألو ٩٩٩؟ في مصاب هني، تكفون بسرعة',3);this.after_(2.7,()=>{if(p.anim==='phone')p.play('idle',.3);if(!a.amb&&!a.b.amb){a.b.amb=a.amb=1;g.emerg.call(a)}if(g.police.stars<3){g.police.clear();g.rep(3);g.ui.toast('وقفت مكانك وبلّغت. الحادث انسجّل، والتأمين يكمّل','phone')}})}
   horn(){this.g.honkT=this.g.time}
   blips(){return this.acc.filter(a=>a.bad&&!a.help&&!a.end).map(a=>({x:a.x,z:a.z,i:'heart',c:'#b3203a',r:8}))}
 }
