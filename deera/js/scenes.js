@@ -33,7 +33,7 @@ export class Scenes{
   open(k){const h=this.g.world.hour,H=K[k].h,W=this.g.wx;if(W&&k!=='stop'&&(W.rain>.12||W.dust>.6||W.temp>39.5&&h<16.5&&h>10))return 0;for(let i=0;i<H.length;i+=2)if(h>=H[i]&&h<H[i+1])return i+1;return 0}
   due(p){const n=this.open(p.k),d=this.g.S.day;if(!n)return 0;if(p.k==='site'&&d%7===0||p.k==='cricket'&&d%7>1)return 0;const w=d%7<2&&(p.k==='beach'||p.k==='park')?.25:0;return hash(p.id,d,n)<K[p.k].p+w?n:0}
   y(x,z){return this.g.phys.ground(x,z,this.g.world.T.h(x,z)+.5,{}).h}
-  free(x,z,r){const y=this.y(x,z);let ok=this.g.phys.sea(x,z)<.05;if(ok)this.g.phys.touch(x,z,r,y+.3,y+1.8,()=>{ok=false});return ok}
+  free(x,z,r){const y=this.y(x,z);let ok=this.g.phys.sea(x,z)<.05&&this.g.phys.ground(x,z,y+120,{}).kind!==8;if(ok)this.g.phys.touch(x,z,r,y+.3,y+1.8,()=>{ok=false});return ok}
   /** a person of the scene */
   man(s,kind,x,z,h,o={}){const{act,st,slot,ctl,...e}=o,q=this.g.peds.make(kind,x,z,h,{keep:true,st:st||'idle',tm:1e9,y:this.y(x,z)+(o.up||0),...e});q.act=act||'idle';q.scene=s;q.tx=x;q.tz=z;if(ctl)q.ctl=(p,dt)=>{if(p.st==='flee'||p.st==='hurt'||p.st==='watch'||p.st==='scold'||p.st==='fight'||p.st==='dodge'){this.let(p);return}ctl(p,dt)};s.who.push(q);return q}
   put(s,f,x,z,a=0,o={}){const t=this.g.things.put(f,x,this.y(x,z)+(o.up||0),z,a,{room:null,far:150,...o});s.th.push(t);return t}

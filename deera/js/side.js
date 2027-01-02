@@ -116,5 +116,5 @@ export function side(g){
       A.push({t:'غوص على اللولو',s:s.flags.dive?(s.dived===s.day?'طلعت اليوم. باجر إن شاء الله':'مرسى المحرق، من الفجر لين الظهر — ٥ د.ب'):'يفتح لك عقب ما تغوص ويا النوخذة بو راشد',i:'pearl',f:s.flags.dive?go(...QUAY,'النوخذة بو راشد'):undefined});
       A.push({t:'لفّة الزمن',s:b.lap?'أحسن وقت لك '+clock(b.lap)+(s.flags.lapm!==undefined?' — '+MED[s.flags.lapm][1]:''):'حلبة الصخير: بسيارتك ولا بسيارة الحلبة',i:'flag',f:go(...TRACK,'لفّة الزمن')});
       if(g.pearls)A.push({t:`لآلئ الديرة ${ar(s.pearls.length)}/${ar(g.pearls.PEARLS.length)}`,s:'مخبّاية في كل البحرين، ومع كل وحدة مثل',i:'pearl',f:()=>{const q=g.pearls.M.app('pearls',list,close);list(q[0],q[1])}});
-      A.push({t:'مكتب التوظيف',s:'كاشير وكرك وصالون وكراج… شغل بالساعة',i:'cash',f:go(...OFFICE,'مكتب التوظيف')});return['شغل وأنشطة',A]}};
+      A.push({t:'مكتب التوظيف',s:'كاشير وكرك وصالون وكراج… شغل بالساعة',i:'cash',f:go(...OFFICE,'مكتب التوظيف')});if(g.cases)A.splice(2,0,g.cases.row(close));return['شغل وأنشطة',A]}};
   g.add(M);g.side={POSTS,MED,M,shop,come,get o(){return o},lapRun,dive,haraj};return M}
