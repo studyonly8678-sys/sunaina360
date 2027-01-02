@@ -363,6 +363,34 @@ const T=`GTA BAHRAIN|GTA BAHRAIN
 البحر قدّامك… الخيط والسنّارة عند بيّاع السمچ بـ # د.ب|The sea is in front of you… rod and line cost BD # at a fish shop
 خفّفنا الزحمة عشان اللعبة تمشي بسلاسة|Fewer people and cars, so the game runs smoothly
 ساعد المصاب|Help the injured
+سرقت الدورية! الحين كلهم وراك|You stole the patrol car! Now they are all after you
+إذا طاح أو استسلم يطلع لك زر تاخذ فيه فلوسه. وإذا كمّلت عليه يموت، والشرطة تييك|When he falls or gives up, a button appears to take his money. Keep hitting and he dies, and the police come
+الشرطي طاح، بس بيطلبون إسناد. انحاش قبل لا يزيدون!|The officer is down, but they are calling for backup. Get away before more arrive!
+الشرطة ترد عليك. اضربهم لين تفك نفسك، بس إذا تعبت بيمسكونك|The police hit back. Strike to break free, but once you are worn out they will hold you
+ما شافك أحد… بس الله شافك|Nobody saw you… but God did
+فتّش شنطتها|Search her bag
+فتّش جيوبه|Search his pockets
+اتصل بالإسعاف|Call an ambulance
+اتصل في ٩٩٩|Call 999
+خذ فلوسها|Take her money
+خذ فلوسه|Take his money
+هاتي فلوسج!|Your money!
+هات فلوسك!|Your money!
+الشنطة ما فيها كاش، كله بطاقات|No cash in the bag, only cards
+البوك فاضي، كله بطاقات|The wallet is empty, only cards
+من شنطتها|from her bag
+من بوكه|from his wallet
+على الأقل اتصلت|At least you called
+انمسكت!|Caught!
+اضرب وفك نفسك!|Strike to break free!
+وقفت مكانك وبلّغت. الحادث انسجّل، والتأمين يكمّل|You stayed and reported it. The accident is on record, the insurance does the rest
+الناس بلّغت. خلّك مكانك واتصل في ٩٩٩|People reported it. Stay where you are and call 999
+رجّعوا الفلوس لأصحابها|Returned to the owners
+الكفالة والدية|Bail and blood money
+الكفالة|Bail
+رجّعوا الفلوس لأصحابها من حسابك في البنك: # د.ب|Returned to the owners from your bank account: BD #
+الكفالة والدية من حسابك في البنك: # د.ب|Bail and blood money from your bank account: BD #
+الكفالة من حسابك في البنك: # د.ب|Bail from your bank account: BD #
 طفّ الحريق بالطفّاية|Use the extinguisher
 اتصل في الدفاع المدني #|Call civil defence #
 خلّص الدوام|Shift over

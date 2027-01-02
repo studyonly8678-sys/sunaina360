@@ -18,7 +18,7 @@ export class Player extends Body{
   get eye(){return this.act&&this.act.eye||1.56}
   place(x,z,h,y){this.x=x;this.z=z;if(h!==undefined)this.h=h;this.vx=this.vz=this.vy=0;const o=this.g.phys.ground(x,z,y??this.g.world.T.h(x,z)+.6,gr);this.y=this.gy=o.h;this.state='foot';this.anim='idle';this.w=1;return this}
   update(dt){const g=this.g,P=g.phys,inp=g.input;this.cool=Math.max(0,this.cool-dt);this.lock=Math.max(0,this.lock-dt);this.hurtT=Math.max(0,(this.hurtT||0)-dt);
-    if(this.hp<100&&this.hp>0&&g.time-(this.lastHurt||-9)>9)this.hp=Math.min(100,this.hp+dt*2.2);
+    if(this.hp<100&&this.hp>0&&g.time-(this.lastHurt||-9)>9)this.hp=Math.min(100,this.hp+dt*(g.police.stars?1:2.2));
     if(this.car){this.drive(dt);this.tick(dt);return}
     if(this.state==='enter'){this.entering(dt);this.tick(dt);return}
     if(this.state==='climb'){this.climbing(dt);this.tick(dt);return}
@@ -30,7 +30,7 @@ export class Player extends Body{
     if(this.state==='swim'||deep)this.swimming(dt,wx,wz,m,o);else this.walking(dt,wx,wz,m,o);
     this.tick(dt)}
   walking(dt,wx,wz,m,o){const g=this.g,P=g.phys,inp=g.input;this.state='foot';const aim=inp.is('aim')&&this.weapon>0,run=inp.is('run')&&this.stam>.02&&!this.carry&&m>.5,slow=(g.hush?.62:1)*(this.room?this.room.def.pace||.60:1);let s=m<.08?0:run?RUN:inp.kind==='keys'?JOG:m>.92?JOG+1.1:WALK+(JOG-WALK)*clamp((m-.35)/.55,0,1);if(this.carry)s=Math.min(s,2.7);if(aim)s=Math.min(s,1.7);s*=slow*(o.wet>.3?.55:1)*(o.kind===3?.88:1);
-    if(this.anim==='punch'&&this.t<.34||this.anim==='toss'&&this.t<.5||this.anim==='offer')s*=.15;
+    if(this.anim==='punch'&&this.t<.34||this.anim==='kick'&&this.t<.42||this.anim==='toss'&&this.t<.5||this.anim==='offer')s*=.15;
     this.stam=clamp(this.stam+(run&&s>5?-dt*.055*(this.fitk||1):dt*.14),0,1);const a=1-Math.exp(-(this.on?11:2)*dt);this.vx+=(wx*s-this.vx)*a;this.vz+=(wz*s-this.vz)*a;
     this.x+=this.vx*dt;this.z+=this.vz*dt;const hit=this.walls(P);this.wall=hit;!this.room&&g.traffic&&g.traffic.block(this);
     // vertical
@@ -39,7 +39,7 @@ export class Player extends Body{
       else if(q.h<this.y-.42){this.on=false;this.vy=0;this.peak=this.y}else this.y+=clamp(q.h-this.y,-dt*9,dt*(q.h-this.y>.6?3.4:9))}
     if(!this.on){this.vy-=11.5*dt;this.y+=this.vy*dt;this.peak=Math.max(this.peak,this.y);if(inp.take('jump')&&this.tryClimb())return;if(this.y<=q.h&&this.vy<=0){const f=this.peak-q.h;this.y=q.h;this.on=true;const w=q.wet>1;if(!w&&f>4.2){this.hurt((f-4.2)*11,'fall');if(f>6)this.knock(this.vx,this.vz,1.2)}this.vy=0;g.sfx('step',.8)}}
     const v=this.speed;if(aim){this.h=g.cam.yaw}else if(v>.4&&m>.08){const d=wrap(Math.atan2(this.vz,this.vx)-this.h);this.h=wrap(this.h+d*Math.min(1,dt*(v>5?9:12)));this.lean=clamp(d*.6,-.2,.2)}
-    if(this.anim==='flinch'&&this.t<.26||this.anim==='punch'&&this.t<.36||this.anim==='toss'&&this.t<.55||this.anim==='offer'&&this.t<1.4||this.anim==='wave'&&this.t<1.5&&v<.4)this.ph=this.anim==='punch'?this.t/.36:this.t/.55;
+    if(this.anim==='flinch'&&this.t<.26||this.anim==='punch'&&this.t<.36||this.anim==='kick'&&this.t<.44||(this.anim==='cuffed'||this.anim==='handsup')&&this.lock>0||this.anim==='toss'&&this.t<.55||this.anim==='offer'&&this.t<1.4||this.anim==='wave'&&this.t<1.5&&v<.4){this.ph=this.anim==='punch'?this.t/.36:this.t/.55;if(this.anim==='kick')this.k=Math.min(1,this.t/.44)}
     else if(!this.on)this.play('air',.12);else if(this.carry){this.gait(dt,v);this.k=clamp(v/6,0,.4);this.play('carry')}else if(aim&&this.weapon===2)this.play('aim',.12);else if(v>.25){if(this.anim!=='gait')this.play('gait',.16);const p0=Math.floor(this.ph/Math.PI);this.gait(dt,v);if(Math.floor(this.ph/Math.PI)!==p0)g.sfx('step',v>5?.55:.3,this.kind)}else if(this.emote){this.play(this.emote)}else this.play('idle',.25)}
   /** sitting, eating, praying, lifting…: act={anim,x,z,y,h,end:text on the button,stop(),tick(dt),ph,k,eye} */
   acting(dt){const a=this.act;a.t=(a.t||0)+dt;this.vx=this.vz=0;const k=Math.min(1,dt*(a.quick||7));if(a.x!==undefined){this.x+=(a.x-this.x)*k;this.z+=(a.z-this.z)*k}const y=a.y??this.gy;this.y+=(y-this.y)*k;if(a.h!==undefined)this.h=wrap(this.h+wrap(a.h-this.h)*k);this.play(a.anim,a.fade||.35);if(a.ph!==undefined)this.ph=a.ph;if(a.k!==undefined)this.k=a.k;a.tick&&a.tick(dt,a);if(this.act&&a.free!==0&&a.stop&&a.t>.8&&Math.hypot(this.g.input.mx,this.g.input.my)>.55&&this.g.input.on)a.stop()}

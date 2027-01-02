@@ -17,6 +17,7 @@ const FX={
   cloth:()=>norm(bp(noise(.22,.07),1500,.7),.35),thud:()=>norm(mix(lp(noise(.3,.05),700),tone(.3,t=>110-t*160,.07),1.3),.9),
   oof:()=>voice(1,150,.9),door:()=>{const a=buf(.35,()=>{});mix(a,tone(.2,t=>130-t*200,.05),1);mix(a,lp(noise(.12,.02),1800),.9);mix(a,bp(noise(.08,.015),2600,2),.6,.045);return norm(a,.8)},
   metal:()=>{const a=buf(1.4,()=>{});for(const[f,g,d]of[[312,1,.5],[781,.7,.4],[1290,.5,.3],[1877,.4,.24],[2610,.3,.16]])mix(a,tone(1.4,f*(1+R()*.02),d),g);mix(a,noise(.1,.012),1.2);return norm(a,.7)},
+  zap:()=>norm(mix(bp(buf(.8,(a,n)=>{for(let i=0;i<n;i++){const t=i/SR;a[i]=(R()*2-1)*(Math.sin(PI2*46*t)>.35?1:.12)*Math.min(1,(.8-t)*5)}}),3100,.8),buf(.8,(a,n)=>{for(let i=0;i<n;i++){const t=i/SR;a[i]=Math.tanh(Math.sin(PI2*92*t)*3)*.22*Math.min(1,(.8-t)*5)}}),1),.6),
   slap:()=>norm(mix(bp(noise(.12,.018),1700,.8),lp(noise(.1,.012),900),1),.9),
   crash:k=>{const h=clamp((k||4)/12,.15,1),a=lp(noise(.35+h*.8,.05+h*.16),1200+h*2600);mix(a,tone(.5,t=>90-t*60,.08+h*.05),1.1);for(let q=0;q<5;q++)mix(a,tone(.5,420+R()*2600,.05+R()*.1),.14+h*.12,R()*.05);if(h>.45)for(let q=0;q<26;q++)mix(a,tone(.08,3200+R()*4200,.012+R()*.02),.10*h,.05+R()*.6);return norm(a,.95)},
   horn:k=>{const F=[[392,494],[415,523],[350,440],[466,554],[440,349],[220,277],[330,415],[155,196]][(k||0)%8];return norm(buf(.42,(a,n)=>{for(let i=0;i<n;i++){const t=i/SR;let v=0;for(const f of F)for(let h=1;h<7;h++)v+=Math.sin(PI2*f*h*t)/h*(h&1?1:.6);a[i]=Math.tanh(v*.8)*Math.min(1,t*60)*Math.min(1,(.42-t)*30)}}),.6)},

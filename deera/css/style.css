@@ -125,6 +125,7 @@ kbd{display:inline-block;min-width:1.7em;text-align:center;font:700 .86em Tajawa
 .touch button.p{background:#ffffff59}
 .touch button span{position:absolute;top:100%;font-size:.78rem;white-space:nowrap;text-shadow:0 1px 3px #000}
 .touch .main{background:#f0b84ae0;color:#20160a;border-color:#fff8}
+.touch .main span{color:#fff;background:#0e171bbf;padding:.05rem .55rem 0;border-radius:.55rem;margin-top:.12rem;font-size:.86rem;font-weight:700;z-index:1}
 .touch .top{border-radius:.8rem}
 /* the sizes are set by ui.js (pads) from the screen and the chosen button size; the padding round the arrows also counts as a touch */
 .pair{position:absolute;bottom:0;display:flex;gap:var(--gap,10px);align-items:flex-end;pointer-events:auto;touch-action:none;direction:ltr;padding:1rem .9rem calc(var(--lift,18px) + var(--sab))}
@@ -347,3 +348,7 @@ kbd{display:inline-block;min-width:1.7em;text-align:center;font:700 .86em Tajawa
 
 /* English frame: each text runs in its own direction inside the same layout */
 html.en .row,html.en .app,html.en .hint,html.en .toast,html.en h2,html.en h3,html.en p,html.en small,html.en button,html.en .pr{unicode-bidi:plaintext}
+/* how much somebody still has */
+.hpb{position:absolute;left:0;top:0;width:3.9rem;height:.46rem;padding:.08rem;background:#0a1013c4;border-radius:.3rem;box-shadow:0 .1rem .4rem #0007;will-change:transform}
+.hpb b{display:block;height:100%;border-radius:.22rem;background:#8fd18a;transform-origin:right;transition:transform .12s}
+.hpb.low b{background:#ff5a4d}.hpb.out{background:#5a1210d0}
