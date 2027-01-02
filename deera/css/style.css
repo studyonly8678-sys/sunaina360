@@ -116,6 +116,7 @@ kbd{display:inline-block;min-width:1.7em;text-align:center;font:700 .86em Tajawa
 .card{position:absolute;right:calc(1.5rem + var(--sar));top:34%;width:min(24rem,60vw);background:var(--pearl);color:#1d2826;border-radius:.4rem 1rem 1rem .4rem;padding:1.1rem 1.4rem 1rem 2.1rem;box-shadow:0 1rem 2.4rem #0008;animation:fi .5s;clip-path:var(--teeth)}
 .card h3{font-family:Lalezar,Tajawal;font-weight:400;font-size:1.75rem;line-height:1.25;color:var(--maroon)}
 .card p{font-weight:500;font-size:1.05rem;line-height:1.7}
+:has(>.banner)>.card{top:54%}
 
 /* ---------- touch controls ---------- */
 .touch{position:absolute;inset:0}
