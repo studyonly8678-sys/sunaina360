@@ -20,7 +20,7 @@ export class Voice{
   /** brings a pack; the promise is kept when it is here */
   pack(n){const P=this.pk[n];if(P)return P.go;if(!this.packs||!this.packs.includes(n))return Promise.resolve();const q=this.pk[n]={buf:null};return q.go=fetch(this.base+'voice/'+n+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>{q.buf=b}).catch(()=>{delete this.pk[n]})}
   /** the packs of everyday life, one after the other, without hurry */
-  async warm(){if(this.warmed||!this.n)return;this.warmed=1;const L=['me','st_m1','st_m3','st_f1','st_m4','st_m2','st_w1','st_f2','st_m5','st_w2','st_m6','st_kidb','st_kida','st_f3','st_officer','st_g1','st_nurse','home','shop','way','air'];for(const p of L){await this.pack(p);await new Promise(y=>setTimeout(y,500))}}
+  async warm(){if(this.warmed||!this.n)return;this.warmed=1;const L=['me','st_m1','st_m3','st_f1','st_m4','st_m2','st_w1','st_f2','st_m5','st_w2','st_m6','st_kidb','st_kida','st_f3','st_officer','st_g1','st_nurse','help','home','shop','way','air'];for(const p of L){await this.pack(p);await new Promise(y=>setTimeout(y,500))}}
   // ------------------------------------------------------------------ finding a line
   all(t){let l=this.tx.get(t);if(l)return l;l=this.ix.get(key(plain(t)));if(!l&&this.n){const p=t.replace(HEAD,'');for(const[q,a]of LIKE)if(q.test(p)){const b=Array.isArray(a)?a[Math.floor(Math.random()*a.length)]:a;l=this.ix.get(key(plain(b)));if(l)break}}l=l||[];if(this.tx.size>900)this.tx.clear();this.tx.set(t,l);return l}
   bride(n){const f=this.g.family,b=f&&f.bride&&f.bride();if(b&&(n===b.n||n===true))return['wa','wb','wc'][b.id]||'wa';return null}
