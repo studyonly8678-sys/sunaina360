@@ -7,6 +7,13 @@ from shapely.strtree import STRtree
 OUT='/home/user/sunaina360/deera/data/';os.makedirs(OUT,exist_ok=True)
 t0=time.time()
 edges,_=pickle.load(open('../data/edges2.pkl','rb'));bl=pickle.load(open('../data/bld4.pkl','rb'));cells,flags=pickle.load(open('../data/cells.pkl','rb'));trees,kind=pickle.load(open('../data/trees.pkl','rb'));land=pickle.load(open('../data/land.pkl','rb'))
+# a small building whose height nobody measured took the height of its neighbours: beside towers it became a needle -> keep it in proportion to its plan
+from scipy.spatial import cKDTree
+GB=pickle.load(open('../gba/bh.pkl','rb'));tg=cKDTree(np.column_stack([GB['x'],GB['z']]));slim=0
+for o in bl:
+    if o['t'] in(1,2) and not o.get('tag') and o['a']<260 and o['h']>1.75*math.sqrt(o['a']) and tg.query([o['x'],o['z']])[0]>=9:
+        f=max(1,int(round(1.3*math.sqrt(o['a'])/3.35)));o['h']=3.35*f+1;o['t']=1 if f>=3 or o.get('sh') else 0;slim+=1
+print('needles corrected',slim)
 def hil(x,z,n=1<<16):
     d=0;s=n//2;x=int((x+30000));y=int((z+30000))
     while s>0:

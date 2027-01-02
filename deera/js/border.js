@@ -1,12 +1,9 @@
 // Where the game's world ends: passport booths and a fence on the causeway's island, closed streets, and the line at sea.
 import{signo}from'./pics.js';
+import{beyond}from'./areas.js';
 const{cos,sin,PI,hypot,atan2,abs,min,max}=Math,TAU=PI*2,pick=l=>l[Math.floor(Math.random()*l.length)];
 /** the line across the island: n and s are fences down to the water, w the lanes to Saudi Arabia, e the lanes that come from there */
 const LINE={n:[[-22219,-3354],[-22217,-3262]],w:[[-22217,-3262],[-22231,-3197.6]],e:[[-22169,-3169],[-22185,-3095]],s:[[-22185,-3095],[-22190,-2900]]};
-/** the line at sea (made for the game: it keeps all of Bahrain's islands inside; it is not an official border) */
-export const SEA=[[-22262,-22300],[27800,-22300],[27800,50500],[28050,54000],[27350,57600],[25600,58900],[23400,60950],[22000,64950],[20300,65500],[18700,65300],[16500,62000],[10000,52000],[0,44500],[-9000,33500],[-15500,20000],[-22262,8500]];
-/** outside the line: how far, and the way back; null inside */
-export function beyond(x,z){let inn=false,b=1e18,nx=0,nz=0;for(let i=0,j=SEA.length-1;i<SEA.length;j=i++){const[ax,az]=SEA[i],[bx,bz]=SEA[j];if(az>z!==bz>z&&x<(bx-ax)*(z-az)/(bz-az)+ax)inn=!inn;const ex=bx-ax,ez=bz-az,t=max(0,min(1,((x-ax)*ex+(z-az)*ez)/(ex*ex+ez*ez))),qx=ax+ex*t-x,qz=az+ez*t-z,d=qx*qx+qz*qz;if(d<b){b=d;nx=qx;nz=qz}}if(inn)return null;const d=Math.sqrt(b)||1;return{d,nx:nx/d,nz:nz/d}}
 /** streets that cross the line from a to b */
 const cross=(G,a,b)=>{const L=[],dx=b[0]-a[0],dz=b[1]-a[1];for(const e of G.near((a[0]+b[0])/2,(a[1]+b[1])/2,hypot(dx,dz)/2+4)){if(G.cls[e]>8)continue;for(let k=G.p0[e];k<G.p0[e+1]-1;k++){const px=G.px[k]-a[0],pz=G.pz[k]-a[1],ex=G.px[k+1]-G.px[k],ez=G.pz[k+1]-G.pz[k],D=dx*ez-dz*ex;if(abs(D)<1e-6)continue;const t=(px*ez-pz*ex)/D,u=(px*dz-pz*dx)/D,l=hypot(ex,ez);if(t>=0&&t<=1&&u>=0&&u<=1)L.push({e,t,x:a[0]+dx*t,z:a[1]+dz*t,h:atan2(ez/l,ex/l),hw:G.hw[e],c:G.cls[e]})}}return L.sort((p,q)=>p.t-q.t)};
 /** G.shut: 0 open, 1 closed for everybody, 2 only other people's cars drive there (they have a passport) */

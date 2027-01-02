@@ -2,9 +2,12 @@
 // Which area a place belongs to comes from a picture of 100 m squares made from governorate borders, area centres and real addresses (tools/b_area.py).
 import D from'./areadata.js';
 import{Reader}from'./codec.js';
-import{SEA}from'./border.js';
 const{x0,z0,step,w:W,h:H}=D.grid,L=new Uint8Array(W*H);
 {const r=new Reader(D.runs);let i=0;while(r.more){const v=r.uv(),n=r.uv();if(v)L.fill(v,i,i+n);i+=n}}
+/** the line at sea (made for the game: it keeps all of Bahrain's islands inside; it is not an official border) */
+export const SEA=[[-22262,-22300],[27800,-22300],[27800,50500],[28050,54000],[27350,57600],[25600,58900],[23400,60950],[22000,64950],[20300,65500],[18700,65300],[16500,62000],[10000,52000],[0,44500],[-9000,33500],[-15500,20000],[-22262,8500]];
+/** outside the line: how far, and the way back; null inside */
+export function beyond(x,z){let inn=false,b=1e18,nx=0,nz=0;for(let i=0,j=SEA.length-1;i<SEA.length;j=i++){const[ax,az]=SEA[i],[bx,bz]=SEA[j];if(az>z!==bz>z&&x<(bx-ax)*(z-az)/(bz-az)+ax)inn=!inn;const ex=bx-ax,ez=bz-az,t=Math.max(0,Math.min(1,((x-ax)*ex+(z-az)*ez)/(ex*ex+ez*ez))),qx=ax+ex*t-x,qz=az+ez*t-z,d=qx*qx+qz*qz;if(d<b){b=d;nx=qx;nz=qz}}if(inn)return null;const d=Math.sqrt(b)||1;return{d,nx:nx/d,nz:nz/d}}
 export const GOV=D.gov,AREAS=D.areas,BLOCKS=D.blocks,MISSING=D.missing;AREAS.forEach((a,i)=>{a.i=i;a.shut=a.en==='Isa Air Base'});
 /** the areas somebody can visit: a closed base is only a name on the map */
 export const OPEN=AREAS.filter(a=>!a.shut);
