@@ -30,7 +30,7 @@ export const KINDS={
   builder:{o:{head:'helmet',cap:'#f2c21a',vest:'#cfd92a',shoe:'#4a3a2a',sleeve:2},a:['#3a5f8c','#48617a','#7b93a6'],b:['#2f3f56','#3c3a38'],f:[5,6,4]},
   sweeper:{o:{head:'cap',cap:'#e06a1c',vest:'#e06a1c',belt:'#c95a14',shoe:'#2a2a2e',sleeve:2},a:['#e06a1c'],b:['#e06a1c'],f:[5,6,4]},
   pupil:{o:{short:1,head:'hair',shoe:'#17181a',belt:'#17181a'},a:['#f4f6f7'],b:['#6a7078'],f:[7]},
-  pupilg:{o:{robe:'abaya',fem:1,head:'bukhnuq',cover:1,rc:'#ffffff',shoe:'#17181a'},a:['#2f4a78'],b:['#f4f5f6'],f:[11]},
+  pupilg:{o:{robe:'abaya',fem:1,head:'shayla',cover:1,rc:'#ffffff',shoe:'#17181a'},a:['#2f4a78'],b:['#f4f5f6'],f:[11]},
   sport:{o:{short:1,shorts:1,head:'hair',shoe:'#eef0f0'},a:['#c8202c','#1f5fae','#eef0f0','#22242a','#2f9e6a','#e8971d'],b:['#1b1d22','#27406a','#2a2d33'],f:[4,5,1,0]},
   kid:{o:{short:1,shorts:1,head:'hair',shoe:'#2b5fae'},a:['#c8202c','#1f5fae','#e8b81d','#2f9e6a','#eef0f0','#7a2f8c'],b:['#1b1d22','#27406a','#8c7a5c'],f:[7]},
   diver:{o:{short:1,head:'hair',bare:1},a:['#fbfaf6'],b:['#fbfaf6'],f:[0]}};
