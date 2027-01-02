@@ -100,8 +100,8 @@ for k,V,n in(('salam',MEN,2),('salamO',OLD,2),('salamF',WOM,2),('salamFO',['f3']
 for k,V,n in(('hitM',MEN+OLD+WRK,3),('fightM',MEN+WRK,3),('enough',MEN+WRK,3),('sep',MEN+OLD+WRK,3),('hitF',WOM+['f3'],2),('defF',MEN+OLD,2),('hitK',KID,2),('defK',MEN+WOM,2),('house',OLD+['m4'],2),('c999',MEN+WOM,2),('c999a',MEN+WOM,2),('out',['m3','m4','w2','m1'],3),('banned',['m3','m4','w2','m1'],3),('nudge',MEN+OLD+WOM+WRK,4),('crowd',MEN+OLD+WOM,2),('ouch',MEN+OLD+WRK,3),('thanks',MEN+OLD+WRK,3)):
     if k in SAY:deal(k,V,n)
 # what a beating leads to, and the officers who fight back
-for k,V,n in(('mercy',MEN+OLD+WRK,4),('mercyF',WOM+['f3'],2),('no',MEN+OLD+WRK,3),('noF',WOM,2),('dead',MEN+OLD+WOM,3),('slain',MEN+WOM,2),('c999k',MEN+WOM,3),('c999r',MEN+WOM+WRK,3),('dazed',MEN+OLD+WRK,3),
-  ('copf',['officer','g1'],2),('copa',['officer','g1'],2),('copz',['officer','g1'],2),('copg',['officer','g1'],2),('got',['officer','g1'],2),('medd1',MEN,4),('medd2',MEN,4),('medd3',MEN,2)):
+for k,V,n in(('mercy',MEN+OLD+WRK,4),('mercyF',WOM+['f3'],2),('no',MEN+OLD+WRK,3),('noF',WOM+['f3'],3),('dead',MEN+OLD+WOM,3),('dead',['f3'],1),('slain',MEN+OLD+WOM+['f3'],9),('c999k',MEN+WOM,3),('c999r',MEN+WOM+WRK,3),('c999r',WRK,2),('dazed',MEN+OLD+WRK,3),('dazed',WRK,2),
+  ('copf',['officer','g1'],2),('copa',['officer','g1'],2),('copz',['officer','g1'],2),('copg',['officer','g1'],2),('got',['officer','g1'],2),('medd1',MEN,4),('medd2',MEN,4),('medd3',MEN,4)):
     if k in SAY:deal(k,V,n)
 for k in('rob','robF','guilt'):
     for t in SAY.get(k,[]):add('jasim',t,'me')
