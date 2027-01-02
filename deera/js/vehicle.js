@@ -50,12 +50,14 @@ export class Car{
         const ex=px-nx*(R-d)-this.x,ez=pz-nz*(R-d)-this.z,vn=(this.vx-this.r*ez)*nx+(this.vz+this.r*ex)*nz;
         if(kind===11&&-vn>5.5&&t.m>.6){P.fell&&P.fell(it,this);this.vx*=.90;this.vz*=.90;this.hurt(2.5);this.hits.push([-vn*.5,px,pz,kind]);return}
         this.x+=nx*d*.92;this.z+=nz*d*.92;if(vn<0){this.bump(ex,ez,nx,nz,vn,kind===3?.08:.18,.32,1e9);if(-vn>1.6)this.hits.push([-vn,px-nx*R,pz-nz*R,kind])}})}
-    for(const q of this.hits)if(q[0]>4.5)this.hurt((q[0]-4.5)*(q[3]===11?.6:1.5))}
+    for(const q of this.hits)if(q[0]>4.5){this.dent(q[1],q[2],q[0]);this.hurt((q[0]-4.5)*(q[3]===11?.6:1.5))}}
   /** impulse at arm (ex,ez) along n; m2: the other mass */
   bump(ex,ez,nx,nz,vn,e,mu,m2,o){const m=this.t.m,I=m*(this.t.L*this.t.L+this.t.W*this.t.W)/12*1.15,a=ex*nz-ez*nx;let K=1/m+a*a/I;let b=0,I2=1;if(o){I2=m2*(o.t.L*o.t.L+o.t.W*o.t.W)/12*1.15;b=o.ex*nz-o.ez*nx;K+=1/m2+b*b/I2}
     const j=-(1+e)*vn/K,tx=-nz,tz=nx,vt=(this.vx-this.r*ez-(o?o.vx-o.r*o.ez:0))*tx+(this.vz+this.r*ex-(o?o.vz+o.r*o.ex:0))*tz,at=ex*tz-ez*tx,jt=clamp(-vt/(1/m+at*at/I+(o?1/m2:0)),-mu*j,mu*j),jx=nx*j+tx*jt,jz=nz*j+tz*jt;
     this.vx+=jx/m;this.vz+=jz/m;this.r=clamp(this.r+(ex*jz-ez*jx)/I,-6,6);this.wr+=clamp((-Math.sin(this.yaw)*jx+Math.cos(this.yaw)*jz)/m*.10,-1.2,1.2);this.wp+=clamp((Math.cos(this.yaw)*jx+Math.sin(this.yaw)*jz)/m*.05,-.8,.8);
     if(o){o.vx-=jx/m2;o.vz-=jz/m2;o.r=clamp(o.r-(o.ex*jz-o.ez*jx)/I2,-6,6);o.wr-=clamp((-Math.sin(o.yaw)*jx+Math.cos(o.yaw)*jz)/m2*.10,-1.2,1.2)}return j}
+  /** remembers which side took the blow: front, back, left, right */
+  dent(x,z,f){const t=this.t,d=clamp((f-2.6)*.056*(this.tough||1)/Math.sqrt(t.m/1.5),0,.6);if(d<=0)return;if(this.dmg<.02)this.dz=null;const Z=this.dz||(this.dz=[0,0,0,0]),[u,w]=this.local(x,z),a=u/(t.L/2),b=w/(t.W/2),add=(k,v)=>{Z[k]=Math.min(1,Z[k]+v)};if(Math.abs(a)>Math.abs(b)*.86){add(a>0?0:1,d);if(Math.abs(b)>.5)add(b<0?2:3,d*.3)}else{add(b<0?2:3,d);if(Math.abs(a)>.5)add(a>0?0:1,d*.35)}}
   hurt(d){if(this.t.god)return;this.hp=Math.max(0,this.hp-d*(this.tough||1));this.dmg=clamp(1-this.hp/100,0,1)}
   /** body attitude on its springs */
   pose(P,dt){if(dt){const k=this.t.big?34:58,d=this.t.big?5.5:7.4,tp=this.on?clamp((this.ax||0)*.0062,-.055,.055):0,tr=this.on?clamp((this.lat||0)*.0072,-.10,.10)*(this.t.H>1.8?1.5:1):0;
@@ -71,5 +73,5 @@ export class Car{
 export function crash(a,b){const d2=(a.x-b.x)**2+(a.z-b.z)**2,R=a.rad+b.rad;if(d2>R*R||Math.abs(a.y-b.y)>2.2)return 0;let best=null;const C=o=>{const r=o.t.W/2*.98,h=o.t.L/2-r,n=o.t.L>6?5:3,c=Math.cos(o.yaw),s=Math.sin(o.yaw),l=[];for(let k=0;k<n;k++){const q=-h+2*h*k/(n-1);l.push([o.x+c*q,o.z+s*q,r])}return l},A=C(a),B=C(b);
   for(const p of A)for(const q of B){const dx=p[0]-q[0],dz=p[1]-q[1],d=Math.hypot(dx,dz),o=p[2]+q[2]-d;if(o>0&&(!best||o>best.o))best={o,nx:d>1e-3?dx/d:1,nz:d>1e-3?dz/d:0,p,q}}
   if(!best)return 0;const{o,nx,nz,p,q}=best,ma=a.t.m*(a.anchor?1e3:1),mb=b.t.m*(b.anchor?1e3:1),fa=mb/(ma+mb),cx=(p[0]-nx*p[2]+q[0]+nx*q[2])/2,cz=(p[1]-nz*p[2]+q[1]+nz*q[2])/2;a.x+=nx*o*fa;a.z+=nz*o*fa;b.x-=nx*o*(1-fa);b.z-=nz*o*(1-fa);
-  const ex=cx-a.x,ez=cz-a.z;b.ex=cx-b.x;b.ez=cz-b.z;const vn=(a.vx-a.r*ez-b.vx+b.r*b.ez)*nx+(a.vz+a.r*ex-b.vz-b.r*b.ex)*nz;if(vn>=0)return 0;a.bump(ex,ez,nx,nz,vn,.16,.3,mb,b);const f=-vn;if(f>3){a.hurt((f-3)*1.5*Math.min(1.6,b.t.m/a.t.m+.3));b.hurt((f-3)*1.5*Math.min(1.6,a.t.m/b.t.m+.3))}a.hits.push([f,cx,cz,20]);return f}
+  const ex=cx-a.x,ez=cz-a.z;b.ex=cx-b.x;b.ez=cz-b.z;const vn=(a.vx-a.r*ez-b.vx+b.r*b.ez)*nx+(a.vz+a.r*ex-b.vz-b.r*b.ex)*nz;if(vn>=0)return 0;a.bump(ex,ez,nx,nz,vn,.16,.3,mb,b);const f=-vn;if(f>3){a.dent(cx,cz,f*Math.min(1.5,b.t.m/a.t.m+.35));b.dent(cx,cz,f*Math.min(1.5,a.t.m/b.t.m+.35));a.hurt((f-3)*1.5*Math.min(1.6,b.t.m/a.t.m+.3));b.hurt((f-3)*1.5*Math.min(1.6,a.t.m/b.t.m+.3))}a.hits.push([f,cx,cz,20]);return f}
 export{SURF};

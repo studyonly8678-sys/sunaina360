@@ -25,7 +25,7 @@ export const ITEMS={
   ringg:{n:'دبلة ذهب',p:95,i:'ring',g:60},chain:{n:'سلسلة ذهب',p:140,i:'pearl',g:75},goldset:{n:'طقم ذهب',p:680,i:'pearl',g:140},
   abaya:{n:'عباية',p:22,i:'shirt',g:26},abayag:{n:'عباية مطرّزة',p:48,i:'shirt',g:42},shaila:{n:'شيلة',p:7,i:'shirt',g:11},
   toycar:{n:'سيارة لعبة',p:2,i:'car',g:4},doll:{n:'دمية',p:3.5,i:'gift',g:5},ball:{n:'كورة',p:1.5,i:'gift',g:4},
-  rod:{n:'خيط وسنّارة',p:9,i:'fish',keep:1},bait:{n:'ييم (طعم)',p:.5,i:'fish'},petrol:{n:'دبّة بانزين',p:2,i:'gas'},pearl:{n:'لولوة طبيعية',p:25,i:'pearl',g:22},shrimp:{n:'ربيان طازج',p:3.5,i:'fish',cook:1},flowers:{n:'ورد',p:3,i:'gift',g:10},bouq:{n:'باقة ورد كبيرة',p:9,i:'gift',g:20},
+  ext:{n:'طفّاية حريق',p:6,i:'flame'},rod:{n:'خيط وسنّارة',p:9,i:'fish',keep:1},bait:{n:'ييم (طعم)',p:.5,i:'fish'},petrol:{n:'دبّة بانزين',p:2,i:'gas'},pearl:{n:'لولوة طبيعية',p:25,i:'pearl',g:22},shrimp:{n:'ربيان طازج',p:3.5,i:'fish',cook:1},flowers:{n:'ورد',p:3,i:'gift',g:10},bouq:{n:'باقة ورد كبيرة',p:9,i:'gift',g:20},
   mango:{n:'عصير مانجو',p:.7,i:'cup',d:.34,e:.05,c:'glass',col:'#f2a81e'},avo:{n:'أفوكادو بالعسل',p:.9,i:'cup',d:.28,e:.14,c:'glass',col:'#a9c46a'},cock:{n:'كوكتيل فواكه',p:.8,i:'cup',d:.34,e:.05,c:'glass',col:'#e8746a'},icec:{n:'آيسكريم',p:.5,i:'food',e:.14,d:.06,ice:1},
   apple:{n:'تفاح وبرتقال',p:.6,i:'food',e:.16,d:.06},veg:{n:'خضرة مشكّلة',p:.7,i:'food',cook:1},lamb:{n:'لحم غنم',p:3.9,i:'food',cook:1},chick:{n:'دياية طازجة',p:1.6,i:'food',cook:1},mince:{n:'لحم مفروم',p:2.2,i:'food',cook:1},pbar:{n:'بار بروتين',p:.9,i:'food',e:.2},
   // kitchens of the world: what the real restaurants cook

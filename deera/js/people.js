@@ -23,6 +23,8 @@ export const KINDS={
   clerk:{o:{head:'hair',shoe:'#2a2420',sleeve:2},a:['#dfe6ec','#c9d6e0','#efe8da','#b9c9b6'],b:['#2a2d33','#3c3a38'],f:[5,4,6,1]},
   mech:{o:{head:'hair',shoe:'#2a2420',sleeve:2,belt:'#15161a'},a:['#2f4a6a','#c9713a'],b:['#2f4a6a','#26303c'],f:[5,6,4]},
   police:{o:{head:'pcap',cap:'#1a2747',shoe:'#0e0f12',belt:'#0e0f12',sleeve:2},a:['#8fb0d0'],b:['#1a2747'],f:[0,1]},
+  medic:{o:{head:'hair',vest:'#b3202a',shoe:'#16181c',belt:'#15161a',sleeve:2},a:['#eef1f2'],b:['#1d3550'],f:[1,0,4]},
+  fireman:{o:{head:'helmet',cap:'#e2b21c',vest:'#c9a81e',shoe:'#121315',belt:'#15161a',sleeve:2},a:['#232a36'],b:['#232a36'],f:[0,1,4]},
   bisht:{o:{robe:'thobe',head:'ghutra',cover:1,bisht:'#1c1712'},a:['#fbfaf6'],b:['#ffffff'],f:[3,2]},
   diver:{o:{short:1,head:'hair',bare:1},a:['#fbfaf6'],b:['#fbfaf6'],f:[0]}};
 export const SKIN=['#c49b7c','#b28566','#d0ab8e','#9f7455','#85604a','#64473a','#dbb89c','#ece6da'];
@@ -106,6 +108,15 @@ export const ANIM={
   qiyam(o,t,q){set(o,1,.01+S(t*1.3+q*9)*.008);set(o,2,-.30);set(o,3,.42,-.02,-.30);set(o,5,.46,.02,.30);set(o,4,1.62,.35,-.55);set(o,6,1.52,-.35,.55);set(o,7,.02);set(o,10,-.02);set(o,8,-.03);set(o,11,-.02)},
   stand(o,t,q){ANIM.qiyam(o,t,q);set(o,3,.06,.06);set(o,5,.06,-.06);set(o,4,.12);set(o,6,.12)},
   takbir(o,t,q){ANIM.qiyam(o,t,q);set(o,2,-.05);set(o,3,1.0,.62,.35);set(o,5,1.0,-.62,-.35);set(o,4,2.15);set(o,6,2.15)},
+  // ---- helpers of the emergency services
+  /** one knee on the ground beside somebody, both hands at work */
+  kneel(o,t,q){const s=S(t*2.3+q*5),b=S(t*1.1+q*3);o[43]=-.43;o[42]=-.02;set(o,0,-.34+.02*b);set(o,1,-.34+.03*b);set(o,2,-.10+.05*S(t*.6),0,.14*S(t*.45+q));set(o,10,.36,-.06);set(o,11,-1.66);set(o,12,-.72);set(o,7,1.78,.16);set(o,8,-1.50);set(o,9,.06);set(o,3,1.02+.10*s,.06,-.12);set(o,5,1.02-.10*s,-.06,.12);set(o,4,.52+.16*b);set(o,6,.52-.16*b)},
+  /** too much sun: sits there, one hand on the forehead */
+  dizzy(o,t,q){ANIM.floor(o,0,q);const b=S(t*.9+q*4);set(o,0,-.04+.03*b,0,.02*b);set(o,1,-.10+.03*b);set(o,2,-.34+.05*b,0,.10*S(t*.5));set(o,5,1.42,-.30,.16);set(o,6,2.02);set(o,3,.30,.34);set(o,4,.34)},
+  /** walks behind something on wheels, both hands low on the bar */
+  trolley(o,t,q,p,k){if(k>.02)gait(o,p,Math.min(.4,k),1);else ANIM.idle(o,t,q);set(o,1,-.10);set(o,3,.52,-.02);set(o,5,.52,.02);set(o,4,.46);set(o,6,.46)},
+  /** feet apart, the nozzle in both hands at the hip, leaning into the push of the water */
+  hose(o,t,q){const s=S(t*9+q)*.012;o[43]=-.05;set(o,0,-.12);set(o,1,-.08+s);set(o,2,.04);set(o,5,.66+s,-.12,-.16);set(o,6,1.02);set(o,3,.92+s,.02,.26);set(o,4,.60);set(o,7,.52,.05);set(o,8,-.42);set(o,9,.02);set(o,10,-.22,-.06);set(o,11,-.20);set(o,12,.28)},
   ruku(o,t,q){const b=S(t*1.2+q*5)*.008;o[42]=-.13;set(o,0,-1.36+b);set(o,1,-.10);set(o,2,.16);set(o,7,1.38-b);set(o,10,1.38-b);set(o,8,-.04);set(o,11,-.04);set(o,3,.82,.05);set(o,5,.82,-.05);set(o,4,.12);set(o,6,.12)},
   sujud(o,t,q){const b=S(t*1.2+q*5)*.006;o[43]=-.462;set(o,0,-2.02+b);set(o,1,-.06);set(o,2,.02);set(o,7,2.06-b);set(o,10,2.06-b);set(o,8,-1.60);set(o,11,-1.60);set(o,9,-1.15);set(o,12,-1.15);set(o,3,1.20,.30);set(o,5,1.20,-.30);set(o,4,2.30);set(o,6,2.30)},
   julus(o,t,q){o[43]=-.640;set(o,0,-.07);set(o,1,.03+S(t*1.2+q*5)*.008);set(o,2,-.22);set(o,7,1.06,.10);set(o,10,1.06,-.10);set(o,8,-2.56);set(o,11,-2.56);set(o,9,-1.2);set(o,12,-1.2);set(o,3,.42,.06);set(o,5,.42,-.06);set(o,4,.30);set(o,6,.30)},

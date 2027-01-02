@@ -176,12 +176,12 @@ export function facadeMaterial(tx){
     if(I.w>4.5){ // parts of a shop front
      int id=int(I.y+.5);float pl=max(0.,log2(d*.13*1080./uRes.y+.01));
      if(I.w<5.5){vec3 q=vec3(-dot(v,T),-v.y,max(dot(v,n),.03));c=shopIn(uv0,q,id,pl)*(.60*uOpen+.02)*(1.+uNight*.35)/max(uExp,.4)*.72;vec3 r=reflect(-v,normalize(n+vec3(hash1(floor(uv0))-.5)*.012));float f=.055+.945*pow(1.-max(dot(n,v),0.),5.);c=c*(1.-f)+envAt(r,.03)*f+gloss(vec3(.05),.09,wp,n,v,0.,sh);}
-     else if(I.w<6.5){vec3 a=board(vt,uv0.y);c=lit(a,wp,n,o,sh)+gloss(vec3(.04),.35,wp,n,v,.7,sh)+a*uNight*uOpen*1.25;}
+     else if(I.w<6.5){vec3 a=board(vt,uv0.y);c=lit(a,wp,n,o,sh)+gloss(vec3(.04),.35,wp,n,v,.7,sh)+a*(.25+.75*a)*uNight*uOpen*.95;}
      else c=vec3(.9)*(ambient(n)+uSun*max(dot(n,uSunDir),0.)*sh)+vec3(1.,.90,.70)*4.*uNight*uOpen;
      oC=vec4(finish(fogTo(c,wp)),1.);return;}
 #endif
 #ifndef HQ
-    if(I.w>5.5){vec3 a=I.w<6.5?board(vt,uv0.y):vec3(.9);c=lit(a,wp,n,o,sh)+a*uNight*uOpen*(I.w<6.5?1.25:3.);oC=vec4(finish(fogTo(c,wp)),1.);return;}
+    if(I.w>5.5){vec3 a=I.w<6.5?board(vt,uv0.y):vec3(.9);c=lit(a,wp,n,o,sh)+a*uNight*uOpen*(I.w<6.5?(.25+.75*a)*.95:vec3(3.));oC=vec4(finish(fogTo(c,wp)),1.);return;}
 #endif
     int li=int(I.x+.5);vec4 sz=uSz[li];vec2 uv=uv0,dx=dFdx(uv0),dy=dFdy(uv0);float dp=0.,ss=1.;vec3 nn=n;
 #ifdef HQ
@@ -205,14 +205,14 @@ export function facadeMaterial(tx){
 #ifdef HQ
      float gk=sz.w;vec2 nf=vec2(gk>.5?max(1.,floor(sz.x/2.8)):max(1.,floor(sz.x/3.6)),max(1.,sz.z)),g=uv*nf,id=floor(g);float h=hash1(id*vec2(1.31,1.73)+I.z*3.71+floor(dot(n.xz,vec2(17.,9.))+.5)),h2=fract(h*57.31);
      vec3 r=reflect(-v,normalize(n+vec3(h-.5,(h2-.5)*.5,.5-h)*(gk>.5?.022:.012)+(texture(uNoise,q*.16).rgb-.5)*.012));vec3 F0=gk>.5&&gk<1.5?vec3(.24,.27,.29):vec3(.06);vec3 f=F0+(1.-F0)*pow(1.-max(dot(n,v),0.),5.);
-     float far=smoothstep(.35,1.1,max(fwidth(uv0.x)*nf.x,fwidth(uv0.y)*nf.y)*2.);float lt=I.w<.5?uNight:0.;float on=step(h,gk>.5&&gk<2.5?.34:.42)*lt;vec3 in0;
+     float far=smoothstep(.35,1.1,max(fwidth(uv0.x)*nf.x,fwidth(uv0.y)*nf.y)*2.);float lt=I.w<.5?uNight:0.;bool gf=sz.z<.5&&gk>1.5&&gk<2.5;float on=(gf?.35+.65*uOpen:step(h,gk>.5&&gk<2.5?.34:.42))*lt;vec3 in0;
      if(gk>2.5)in0=lin(t.rgb)*(ambient(n)*.5+vec3(1.,.72,.38)*lt*1.3);
      else{vec3 e=vec3(-dot(v,T),-v.y,max(dot(v,n),.04));vec3 day=(uHor*.6+uZen*.5+uSun*.16)*(1.-uNight);in0=homeIn(fract(g)*sz.xy/nf,e,sz.xy/nf,h,h2,day,on*(.8+.8*h2));if(gk>.5&&gk<1.5)in0*=.35+.5*uNight;}
-     vec3 avg=lin(t.rgb)*ambient(n)*.35+lt*.30*mix(vec3(1.,.70,.38),vec3(.8,.9,1.),.3);in0=mix(in0,avg,far);
+     vec3 avg=lin(t.rgb)*ambient(n)*.35+lt*(gf?.75*on:.30)*mix(vec3(1.,.70,.38),vec3(.8,.9,1.),.3);in0=mix(in0,avg,far);
      vec3 gc=in0*(1.-f)+envAt(r,.04+.10*far)*f*(.35+.65*o)+gloss(vec3(.05),.10,wp,n,v,0.,sh);if(gk>.5&&gk<1.5)gc*=mix(vec3(1.),lin(t.rgb)*2.6+.35,.55);c=mix(c,gc,m.r);
 #else
      vec2 id=floor(uv0*2.);float h=hash1(id+I.z*.37);vec3 r=reflect(-v,normalize(n+vec3(h-.5,(h*7.-floor(h*7.)-.5)*.5,.5-h)*.045));r.y=abs(r.y*.9)+.02;float f=.10+.90*pow(1.-max(dot(n,v),0.),4.);vec3 e=envAt(r,.1);if(r.y<.22)e=mix(e,mix(uGnd,uHor,.4)*.75,.5*(1.-r.y/.22));e+=uSun*pow(max(dot(r,uSunDir),0.),180.)*1.5*sh;c=mix(c,c*.6+e*f*(sz.w>.5&&sz.w<1.5?1.25:.62),m.r);
-     float far=smoothstep(.25,.9,max(fwidth(uv0.x),fwidth(uv0.y))*2.);float on=mix(step(h,.40),.36,far);if(I.w<.5)c+=m.r*uNight*on*mix(vec3(1.,.74,.40),vec3(.86,.93,1.),step(.83,fract(h*13.)))*(.30+.55*fract(h*31.))*(.55+dot(t.rgb,vec3(.9)));
+     float far=smoothstep(.25,.9,max(fwidth(uv0.x),fwidth(uv0.y))*2.);bool gf=sz.z<.5&&sz.w>1.5&&sz.w<2.5;float on=gf?.35+.65*uOpen:mix(step(h,.40),.36,far);if(I.w<.5)c+=m.r*uNight*on*(gf?vec3(1.,.84,.60):mix(vec3(1.,.74,.40),vec3(.86,.93,1.),step(.83,fract(h*13.))))*(gf?.62+.16*fract(h*31.):.30+.55*fract(h*31.))*(.55+dot(t.rgb,vec3(.9)));
 #endif
     }
     c+=m.g*a*(uNight*.45+.10);

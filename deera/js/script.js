@@ -3,6 +3,7 @@ import{Car}from'./vehicle.js';
 import{stepBoat}from'./craft.js';
 import{route,onRoute,speedOf}from'./nav.js';
 import{wrap,clamp}from'./camera.js';
+import{lanesOf}from'./roads.js';
 const R=Math.random,gr={},GOLD='#f7c948';
 export class Halt extends Error{constructor(kind,why=''){super(kind);this.kind=kind;this.why=why}}
 /** how far a line gets before a car stands in its way, 0..1 */
@@ -29,22 +30,27 @@ export class Driver{
   to(x,z){const c=this.c;this.R=route(this.g.phys,c.x,c.z,x,z,{free:this.o.free!==false,r:300});this.i=0;this.end=[x,z];this.done=!this.R;return this}
   path(pts,loop){let l=0;for(let i=1;i<pts.length;i++)l+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);this.R={pts,len:l};this.loop=loop;this.i=0;this.done=false;return this}
   stop(){this.R=null;return this}
+  /** nobody can see the car: out of the picture or behind a wall */
+  hid(){const g=this.g,c=this.c,p=g.cam.c.position;return!g.seen(c.x,c.z)||g.phys.ray(p.x,p.y,p.z,c.x,c.y+1.5,c.z)<.96}
+  /** the path lies on the middle line: stay on the right half of a two-way street, and stop at its edge */
+  keep(A,q,L,dt){const c=this.c,G=this.g.world.G,e=c.edge;let u=0;if(e>=0){const n=lanesOf(G,e),r=G.hw[e]-c.t.W/2-.35;u=!this.loop&&q.left<(this.o.near||7)+26?r:G.oneway[e]?0:Math.min(r,this.g.traffic.laneU(e,this.o.legal?n-1:0))*(c.t.big&&n<2?.3:1)}const w=this.u??u;this.u=w+clamp(u-w,-dt*2.4,dt*2.4);const B=this.at(q,L+2.5),dx=B[0]-A[0],dz=B[1]-A[1],l=Math.hypot(dx,dz);if(l>.5){A[0]-=dz/l*this.u;A[1]+=dx/l*this.u}}
   /** a point L metres further along the path */
   at(o,L){const p=this.R.pts;let k=o.i+1,x=o.x,z=o.z,n=0;for(;;){if(k>=p.length){if(this.loop&&n++<2)k=0;else return[x,z,0]}const q=p[k],l=Math.hypot(q[0]-x,q[1]-z);if(l>=L)return[x+(q[0]-x)/l*L,z+(q[1]-z)/l*L,1];L-=l;x=q[0];z=q[1];k++}}
   think(dt){const g=this.g,c=this.c,I=this.inp,o=this.o,sp=c.fwd??c.speed;if(!this.R||this.hold){I.gas=0;I.steer=0;I.brake=c.speed>1?.8:0;I.hand=c.speed<1.5?1:0;return}
-    let q=onRoute(this.R,c.x,c.z,this.i);if(this.loop&&q.i>=this.R.pts.length-2&&q.left<6){this.i=0;this.lap=(this.lap||0)+1;q=onRoute(this.R,c.x,c.z,0)}this.i=q.i;this.left=q.left;if(!this.loop&&q.left<(o.near||7)){this.done=true;this.R=null;return}
-    const A=this.at(q,5.5+Math.max(0,sp)*.46),a=wrap(Math.atan2(A[1]-c.z,A[0]-c.x)-c.yaw);
+    // a long vehicle follows the way with its front axle, or it would cut the corners
+    const fr=o.side?c.t.xf||1.4:0,fx=c.x+Math.cos(c.yaw)*fr,fz=c.z+Math.sin(c.yaw)*fr;let q=onRoute(this.R,fx,fz,this.i);if(this.loop&&q.i>=this.R.pts.length-2&&q.left<6){this.i=0;this.lap=(this.lap||0)+1;q=onRoute(this.R,c.x,c.z,0)}this.i=q.i;this.left=q.left;if(!this.loop&&q.left<(o.near||7)){this.done=true;this.R=null;return}
+    const LA=o.side?5.2+Math.max(0,sp)*.40:5.5+Math.max(0,sp)*.46,A=this.at(q,LA);if(o.side)this.keep(A,q,LA,dt);const a=wrap(Math.atan2(A[1]-fz,A[0]-fx)-c.yaw);
     // how sharp the road bends ahead decides the speed
-    let v=o.v||22;const e=c.edge,G=g.world.G;if(o.legal&&e>=0)v=Math.min(v,speedOf(G,e));let P0=[q.x,q.z],h0=c.yaw,far=0;for(const L of[7,15,25,37,52,72]){const B=this.at(q,L),h=Math.atan2(B[1]-P0[1],B[0]-P0[0]),d=Math.abs(wrap(h-h0)),s=L-far;if(d>.09){const r=s/d,m=Math.sqrt((o.grip||5.4)*r);v=Math.min(v,Math.sqrt(m*m+2*4.4*Math.max(0,far-2)))}if(!B[2]&&!this.loop){v=Math.min(v,Math.sqrt(2*3*Math.max(.5,L-far+far))+2);break}h0=h;P0=B;far=L}
+    let v=o.v||22;if(o.side&&!this.loop)v=Math.min(v,Math.sqrt(2*2.9*Math.max(0,q.left-(o.near||7)))+1.2);const e=c.edge,G=g.world.G;if(o.legal&&e>=0)v=Math.min(v,speedOf(G,e));let P0=[q.x,q.z],h0=c.yaw,far=0;for(const L of[7,15,25,37,52,72]){const B=this.at(q,L),h=Math.atan2(B[1]-P0[1],B[0]-P0[0]),d=Math.abs(wrap(h-h0)),s=L-far;if(d>.09){const r=s/d,m=Math.sqrt((o.grip||5.4)*r);v=Math.min(v,Math.sqrt(m*m+2*4.4*Math.max(0,far-2)))}if(!B[2]&&!this.loop){v=Math.min(v,Math.sqrt(2*3*Math.max(.5,L-far+far))+2);break}h0=h;P0=B;far=L}
     if(o.rub){const d=g.dist(c.x,c.z),[n,f]=o.rub;v*=d>f?clamp(1-(d-f)/f*.9,.16,1):d<n?1.22:1}v*=this.k;
     // others on the road
     let av=0,bl=99;const co=Math.cos(c.yaw),si=Math.sin(c.yaw),look=7+sp*(o.calm?1.5:1.05);for(const b of g.traffic.cars){if(b===c||o.mad&&b===g.player.car)continue;const dx=b.x-c.x,dz=b.z-c.z;if(dx*dx+dz*dz>look*look*1.3)continue;const f=dx*co+dz*si,w=-dx*si+dz*co,W=(b.t.W+c.t.W)/2+.35;if(f<0||f>look+b.t.L/2||Math.abs(w)>W+.5)continue;const rel=sp-(b.vx*co+b.vz*si);if(rel<.4&&!o.calm)continue;if(o.calm){bl=Math.min(bl,f-(b.t.L+c.t.L)/2)}else{const s=w>0?-1:1;av+=s*clamp(1.5-f/look,.2,1)*.7;if(f<look*.55)v=Math.min(v,Math.max(5,b.speed+5))}}
     if(o.calm&&bl<40)v=Math.min(v,Math.max(0,(bl-2.4)*.75));const pl=g.player;if(o.calm&&!pl.car){const dx=pl.x-c.x,dz=pl.z-c.z,f=dx*co+dz*si,w=-dx*si+dz*co;if(f>0&&f<look&&Math.abs(w)<c.t.W/2+.7)v=Math.min(v,Math.max(0,(f-c.t.L/2-2)*.8))}
     // stuck: back out; far away and unseen: put back on the road
-    if(v>2&&c.speed<1)this.st+=dt;else this.st=Math.max(0,this.st-dt*2);if(this.st>1.7){this.st=0;this.rev=1.25;this.tries=(this.tries||0)+1}if(this.rev>0){this.rev-=dt;I.gas=0;I.brake=1;I.hand=0;I.steer=-Math.sign(a)*.9;if(this.tries>2&&!g.seen(c.x,c.z)&&g.dist(c.x,c.z)>40)this.jump(q,12);return}if(c.speed>7)this.tries=0;
+    if(v>2&&c.speed<1)this.st+=dt;else this.st=Math.max(0,this.st-dt*2);if(this.st>1.7){this.st=0;this.rev=c.t.big?2.3:1.25;this.tries=(this.tries||0)+1}if(this.rev>0){this.rev-=dt;I.gas=0;I.brake=1;I.hand=0;I.steer=-Math.sign(a)*.9;if(this.tries>(o.side?1:2)&&g.dist(c.x,c.z)>40&&(o.side?this.hid():!g.seen(c.x,c.z)))this.jump(q,12);return}if(c.speed>7)this.tries=0;
     if(q.d>26&&!g.seen(c.x,c.z)&&g.dist(c.x,c.z)>60)this.jump(q,4);
     I.steer=clamp(a*2.0+av,-1,1);const t=Math.abs(a);if(t>1.2)v=Math.min(v,6);I.gas=sp<v?clamp((v-sp)*.6,.25,1):0;I.brake=sp>v+1.2?clamp((sp-v)*.25,.2,1):0;I.hand=t>1.3&&sp>8?1:0;
-    if(sp>5&&(this.pt=(this.pt||0)-dt)<=0){this.pt=.12;const f=(b,L)=>g.phys.ray(c.x,c.y+.8,c.z,c.x+Math.cos(c.yaw+b)*L,c.y+.8,c.z+Math.sin(c.yaw+b)*L)*L,L=5+sp*.6,m=f(0,L);this.av=0;if(m<L*.9){const l=f(-.38,L),r=f(.38,L);this.av=(r>l?1:-1)*clamp(1.3-m/L,.2,.9);if(m<sp*.4)I.brake=1}}if(this.av)I.steer=clamp(I.steer+this.av,-1,1)}
+    if(sp>5&&(this.pt=(this.pt||0)-dt)<=0){this.pt=.12;const f=(b,L)=>g.phys.ray(c.x,c.y+.8,c.z,c.x+Math.cos(c.yaw+b)*L,c.y+.8,c.z+Math.sin(c.yaw+b)*L)*L,L=5+sp*.6,m=f(0,L);this.av=0;if(m<L*.9){const l=f(-.38,L),r=f(.38,L);this.av=(o.side&&t>.22?Math.sign(a):r>l?1:-1)*clamp(1.3-m/L,.2,.9);if(m<sp*.4)I.brake=1}}else if(sp<4)this.av=0;if(this.av)I.steer=clamp(I.steer+this.av,-1,1)}
   jump(q,L){const c=this.c,A=this.at(q,L),B=this.at(q,L+4);c.x=A[0];c.z=A[1];c.yaw=Math.atan2(B[1]-A[1],B[0]-A[0]);c.vx=Math.cos(c.yaw)*8;c.vz=Math.sin(c.yaw)*8;c.y=this.g.world.T.h(c.x,c.z)+.5;c.place(this.g.phys);c.r=0;this.tries=0;this.rev=0}
   step(h){const c=this.c;if(c.hp<=0&&!this.o.tough){this.inp.gas=0;this.dead=1}c.asleep=false;if(c.t.sea)stepBoat(c,h,this.inp,this.g.phys,this.g.time);else c.step(h,this.inp,this.g.phys);for(const q of c.hits)if(q[0]>4)this.g.sfx('crash',clamp(q[0]/16,.1,.7),q[0],q[1],q[2]);c.hits.length=0}
 }

@@ -30,7 +30,7 @@ export class Bank{
 // ------------------------------------------------------------------ engines: recordings at known speeds, mixed and turned to the speed wanted
 const BAND={e:['e_i','e_m','e_3'],b:['b_i','b_m','b_h','e_3'],p:['p_i','p_h'],q:['q_i','q_h'],d:['d_i','d_h'],o:['o_d','o_h'],w:['o_d']};
 /** family, turns a minute standing and at most, loudness */
-const MOTOR={hatch:['e',820,6100,.9],sedan:['e',760,5900,.9],taxi:['e',760,5600,.9],pickup:['b',720,4700,1],suv:['b',700,5000,1],shas:['b',690,4500,1.05],police:['b',720,5600,1],police4:['b',700,5000,1],sport:['p',900,7600,1.05],quad:['q',1050,7000,.95],bus:['d',560,2250,1.25],tanker:['d',560,2250,1.25],boat:['o',900,5400,1.1],dhow:['w',560,1250,1]};
+const MOTOR={hatch:['e',820,6100,.9],sedan:['e',760,5900,.9],taxi:['e',760,5600,.9],pickup:['b',720,4700,1],suv:['b',700,5000,1],shas:['b',690,4500,1.05],police:['b',720,5600,1],police4:['b',700,5000,1],lux:['b',620,5400,.72],van:['b',680,4300,1],ambu:['b',680,4500,1.05],sport:['p',900,7600,1.05],quad:['q',1050,7000,.95],bus:['d',560,2250,1.25],tanker:['d',560,2250,1.25],boat:['o',900,5400,1.1],dhow:['w',560,1250,1]};
 const MT=c=>MOTOR[c.type]||MOTOR[c.t.big?'bus':c.t.sea?'boat':'sedan'];
 export const turns=c=>{const m=MT(c);return m[1]+(m[2]-m[1])*clamp((c.rpm-.18)/.87,0,1.08)};
 function bands(B,fam,N){const L=BAND[fam].filter(k=>B.has(k)),r=L.map(k=>B.k[k].r),W=L.map(()=>0);if(!L.length)return[];let i=0;while(i<L.length-1&&N>=r[i+1])i++;if(N<=r[0])W[0]=1;else if(i===L.length-1)W[i]=1;else{const t=Math.log(N/r[i])/Math.log(r[i+1]/r[i]),s=t*t*(3-2*t);W[i]=Math.cos(s*Math.PI/2);W[i+1]=Math.sin(s*Math.PI/2)}return L.map((k,j)=>[k,W[j],clamp(N/r[j],.35,3)])}

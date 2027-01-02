@@ -1,7 +1,7 @@
 // The law: stars rise with trouble, patrols chase, and the bill arrives at the traffic directorate.
 import{Car}from'./vehicle.js';
 import{route,onRoute}from'./nav.js';
-import{along,lanesOf}from'./roads.js';
+import{along,lanesOf,project}from'./roads.js';
 import{wrap,clamp}from'./camera.js';
 import{say}from'./talk.js';
 import{SERVICES}from'./places.js';
@@ -43,6 +43,14 @@ export class Police{
   /** four stars and up: the helicopter with its search light */
   sky(dt){const g=this.g,pl=g.player;if(this.stars<4){if(this.heli){g.traffic.remove(this.heli);this.heli=null;g.spot=null}return}if(!this.heli){const h=new Car('heli',pl.x+260,pl.z+160,0,{rgb:[.95,.95,.93]});h.y=90;h.pilot={fly:1};h.keep=true;h.spool=1;h.asleep=true;this.heli=h;g.traffic.cars.push(h)}const h=this.heli,a=this.t*.22,tx=pl.x+Math.cos(a)*34,tz=pl.z+Math.sin(a)*34,ty=Math.max(46,pl.y+38);const k=Math.min(1,dt*.7);h.vx+=((tx-h.x)*.6-h.vx)*k;h.vz+=((tz-h.z)*.6-h.vz)*k;const s=Math.hypot(h.vx,h.vz),m=Math.min(1,58/(s||1));h.vx*=m;h.vz*=m;h.x+=h.vx*dt;h.z+=h.vz*dt;h.y+=(ty-h.y)*Math.min(1,dt*.8);h.yaw=wrap(h.yaw+wrap(Math.atan2(pl.z-h.z,pl.x-h.x)-h.yaw)*Math.min(1,dt*1.5));h.rot=(h.rot||0)+dt*38;h.q.setFromAxisAngle(this.up||(this.up={x:0,y:1,z:0}),-h.yaw);h.gy=-50;const dx=pl.x-h.x,dy=pl.y-h.y,dz=pl.z-h.z,l=Math.hypot(dx,dy,dz)||1;g.spot={x:h.x,y:h.y,z:h.z,w:g.night>.2?34:0,dx:dx/l,dy:dy/l,dz:dz/l,c:.985};if(l<150)this.lost=Math.max(0,this.lost-dt*1.2)}
   /** ordinary patrol cars notice speeding and red lights nearby */
-  patrol(dt){const g=this.g,c=g.player.car;if((this.pt=(this.pt||0)-dt)>0||this.quiet)return;this.pt=.5;if(!c||c.t.sea||c.t.air||this.stars)return;const cop=g.traffic.cars.find(q=>q.ai&&q.type.startsWith('police')&&Math.hypot(q.x-c.x,q.z-c.z)<55);const e=c.edge,G=g.world.G;if(!cop||e===undefined||e<0)return;const lim=G.speed[e]||[120,100,80,80,60,50,30,50,30,20,40][G.cls[e]];if(c.speed*3.6>lim+45){this.report('speed');if(!this.warn||this.t-this.warn>25){this.warn=this.t;g.ui.toast('الدورية قريبة… السرعة هني '+lim)}}}
+  patrol(dt){const g=this.g,c=g.player.car;if(this.quiet||!c||c.t.sea||c.t.air||this.stars){this.sig=null;return}this.lights(c);if((this.pt=(this.pt||0)-dt)>0)return;this.pt=.5;const e=c.edge,G=g.world.G,cop=this.watcher(c,62);if(!cop||e===undefined||e<0){this.ov=0;return}
+    const lim=G.speed[e]||[120,100,80,80,60,50,30,50,30,20,40][G.cls[e]],over=c.speed*3.6-lim;if(over>45)this.report('speed');this.ov=over>22?(this.ov||0)+.5:0;if(this.ov>=1.5&&!(this.t<this.fined)){this.fined=this.t+70;this.flash(cop);g.emerg?g.emerg.fine(over>50?'fast':'speed',`— ${Math.round(c.speed*3.6/5)*5} كم/س والحد ${lim}`.replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d])):0}else if(over>12&&!(this.t<this.warn)){this.warn=this.t+40;g.ui.toast('الدورية قريبة… الحد هني '+lim)}}
+  /** a patrol car in ordinary traffic that can see the player */
+  watcher(c,r){return this.g.traffic.cars.find(q=>q.ai&&q.type.startsWith('police')&&Math.hypot(q.x-c.x,q.z-c.z)<r&&Math.abs(q.y-c.y)<5)}
+  flash(q){q.siren=1;setTimeout(()=>{if(q.ai)q.siren=0},2400)}
+  /** driving over the stop line while the light is red */
+  lights(c){const g=this.g,G=g.world.G,T=g.traffic,e=c.edge,L=this.sig,bad=()=>{this.sig=null;if(this.t<this.ranT)return;this.ranT=this.t+6;const q=this.watcher(c,95);if(q){this.flash(q);if(g.emerg)g.emerg.fine('red')}else if(Math.random()<.5)g.sfx('horn',.5,1,c.x,c.z)};if(e===undefined||e<0){this.sig=null;return}
+    if(L&&L.e!==e){if(L.d<3.5&&c.speed>3&&T.light(L.i,L.e,L.end)===0)return bad();this.sig=null}const o=project(G,e,c.x,c.z,this.pj||(this.pj={})),al=Math.cos(c.yaw)*o.dx+Math.sin(c.yaw)*o.dz,end=al>0?1:0,i=G.sigIdx[e*2+end];if(i<0||Math.abs(al)<.5){this.sig=null;return}
+    const d=(end?G.len[e]-o.s:o.s)-(end?G.trimB[e]:G.trimA[e]);if(L&&L.e===e&&L.end===end&&L.d>0&&d<=0&&(c.fwd??c.speed)>2.5&&T.light(i,e,end)===0)return bad();this.sig={e,end,d,i}}
 }
 export const nearestOf=(k,x,z)=>{let b=null,d=1e12;for(const s of SERVICES)if(s[0]===k){const q=(s[2]-x)**2+(s[3]-z)**2;if(q<d){d=q;b=s}}return b};
