@@ -125,7 +125,7 @@ function dish(B,x,z,y,r,s){const f=[-.70,.62,.36],q=Math.hypot(...f);f[0]/=q;f[1
 function upper(B,ax,az,bx,bz,len,y0,y1,l,fh,t,s,ao=1,ac=0){ // window grid from y0 to y1 with whole bays and floors
   const q=SIZE_[l],fm=Math.max(1,Math.round(q[1]/fh)),nf=Math.max(1,Math.round((y1-y0)/fh)),half=q[0]>=8?2:1,n=Math.max(1,Math.round(len/q[0]*half))/half,u0=(s%4)/half;
   if(len<1.6)wall(B,ax,az,bx,bz,y0,y1,0,len/4,0,(y1-y0)/4,L.plain,t,s,0,ao,1);else{wall(B,ax,az,bx,bz,y0,y1,u0,u0+n,0,nf/fm,l,t,s,0,ao,1);if(ac)acs(B,ax,az,bx,bz,len,y0,y1,u0,u0+n,nf/fm,l,s,ac)}}
-const SIZE_=[];for(const n in L)SIZE_[L[n]]=SIZE[n]||[4,4];
+const SIZE_=[];for(const n in L)SIZE_[L[n]]=SIZE[n]||[4,4];const DOORX=[];DOORX[L.vG0]=2.15;DOORX[L.vG1]=6.37;DOORX[L.oG0]=3;DOORX[L.aG]=4;
 
 function tank(B,x,z,y,r,s){cyl(B,x,z,y+.5,y+1.7,.62,.62,7,L.tank,0,s,1);box(B,x,z,1,0,.55,.55,y,y+.5,L.concrete,20,s,1)}
 function balcony(B,x,z,ux,uz,nx,nz,y,w,d,t,s){ // parapet balcony hanging on a wall
@@ -146,7 +146,7 @@ export function building(B,b,ox,oz,lod,ctx){ // lod 0 near, 1 far
   const st=STY[t]||STY[0],lk=t<2?lookOf(ox+b.x,oz+b.z):null,rb=lk&&lk.u&&r()<lk.u?rng(hash(Math.floor((ox+b.x)/270)*7+lk.i,Math.floor((oz+b.z)/270),21)):r,tint=pick(lk&&lk.t&&(t===0||lk.a)?lk.t:TV[st.tint],rb),U=L[pick(st.U,rb)],top=yb+h,roof=L[st.roof||'roof'],rt=s%3===0?14:s%3===1?9:0;
   const hg=h<st.hg+2.2?h:st.hg,low=h<11,hk=b.look||(t===11&&A>900?(b.in||b.sh||b.big!==undefined&&PL&&SELLS.has(PL.k[b.big])?'mall':'hall'):null);
   if(near){
-    const SH=b.sh&&ctx&&ctx.shops?doorsOf(b,ox,oz):null;let entr=false,dr=null;const door=(st,x,z,nx,nz,len)=>{const v=st-Math.min(len,30)*.12;if(!dr||v<dr[0])dr=[v,x,z,nx,nz,len]};
+    const SH=b.sh&&ctx&&ctx.shops?doorsOf(b,ox,oz):null;let entr=false,dr=null,hd=0;const door=(st,x,z,nx,nz,len)=>{const v=st-Math.min(len,30)*.12;if(!dr||v<dr[0])dr=[v,x,z,nx,nz,len]};
     for(let k=0;k<n;k+=2){const m=(k+2)%n,ax=p[k],az=p[k+1],bx=p[m],bz=p[m+1],len=Math.hypot(bx-ax,bz-az);if(len<.08)continue;const nx=(bz-az)/len,nz=-(bx-ax)/len,mx=(ax+bx)/2,mz=(az+bz)/2;
       let street=99;if(len>3&&ctx){ctx.R.near(mx+nx*7,mz+nz*7,13,(d,qx,qz,hw)=>{const e=(mx+nx*7+qx-mx)*nx+(mz+nz*7+qz-mz)*nz;if(e>0)street=Math.min(street,d-hw)})}
       const face=street<8;
@@ -156,6 +156,8 @@ export function building(B,b,ox,oz,lod,ctx){ // lod 0 near, 1 far
       else if(st.G[0]===st.U[0]||t===7||t===16){upper(B,ax,az,bx,bz,len,ymin,yb+hg,L[st.U[0]],st.fh,tint,s,.55);if(len>5)door(street,mx,mz,nx,nz,len)}
       else{let l=L[st.S];if(t===1&&face)l=L.aG;if((t===0||t===5||t===6||t===8)&&face&&!entr&&len>5){entr=true;l=L[pick(st.G,rb)]}
         const q=SIZE_[l],nn=Math.max(1,Math.round(len/q[0]*2))/2,ac=ctx&&ctx.hi&&face&&b.big===undefined?yb+hg:0;if(len>4)door(street,mx,mz,nx,nz,len);
+        // where the front door of a home is: people come out of it and go back
+        if(ctx&&ctx.homes&&DOORX[l]&&!hd&&b.big===undefined&&(t===0||t===1||t===5)){const w=len/nn,r=DOORX[l]/q[0];/* the pictures run from the left end as seen from the street, and that is b */let u=t!==1&&len>12?q[0]-DOORX[l]:nn<1&&r>nn-.05?-1:len-(r+(t===1?Math.floor(nn/2):0))*w;if(u>.5&&u<len-.5){hd=1;ctx.homes.push(ax+(bx-ax)*u/len,az+(bz-az)*u/len,nx,nz,yb,t)}}
         if(entr&&l!==L[st.S]&&len>12&&t!==8){const f=q[0]/len;wall(B,ax,az,ax+(bx-ax)*f,az+(bz-az)*f,ymin,yb+hg,0,1,0,1,l,tint,s,0,.55,1);const n2=Math.max(1,Math.round((len-q[0])/q[0]*2))/2;wall(B,ax+(bx-ax)*f,az+(bz-az)*f,bx,bz,ymin,yb+hg,0,n2,0,1,L[st.S],tint,s,0,.55,1);if(ac)acs(B,ax+(bx-ax)*f,az+(bz-az)*f,bx,bz,len*(1-f),ymin,yb+hg,0,n2,1,L[st.S],s,ac);
           if(t===0){const px=ax+(bx-ax)*f*.27,pz=az+(bz-az)*f*.27,ux=(bx-ax)/len,uz=(bz-az)/len;box(B,px+nx*.9,pz+nz*.9,ux,uz,1.7,.95,yb+2.95,yb+3.25,L.plain,tint,s,1,true);for(const g of[-1.4,1.4])box(B,px+nx*1.6+ux*g,pz+nz*1.6+uz*g,ux,uz,.15,.15,yb-.2,yb+2.95,L.plain,tint,s,1,false,-1)}}
         else{wall(B,ax,az,bx,bz,ymin,yb+hg,0,nn,0,1,l,tint,s,0,.55,1);if(ac)acs(B,ax,az,bx,bz,len,ymin,yb+hg,0,nn,1,l,s,ac)}}
@@ -437,14 +439,14 @@ export function base(i,j){
   return[o,tr]}
 /** full detail, collision shapes and everything a player on foot can touch */
 export function near(i,j,hi){
-  const c=cell(i,j),ox=i*CELL,oz=j*CELL,o={},tr=[],O=occupancy(i,j,c),q=[new Buf(8192),new Buf(8192),new Buf(8192),new Buf(8192)],R=roadHash(i,j),ctx={R,hi,shops:[],signs:[]},W=[],ao=[];
+  const c=cell(i,j),ox=i*CELL,oz=j*CELL,o={},tr=[],O=occupancy(i,j,c),q=[new Buf(8192),new Buf(8192),new Buf(8192),new Buf(8192)],R=roadHash(i,j),ctx={R,hi,shops:[],signs:[],homes:[]},W=[],ao=[];
   if(c){for(const b of c.bld)building(q[(b.x>CELL/2?1:0)+(b.z>CELL/2?2:0)],b,ox,oz,0,ctx);
     yards(q[0],c,O,ox,oz,R,W);
     const ring=[],off=[0],info=[];for(const b of c.bld){if(b.t===12||b.t===13&&false)continue;const y=T.h(ox+b.x,oz+b.z);let rr=0;for(let k=0;k<b.p.length;k+=2){ring.push(b.p[k],b.p[k+1]);rr=Math.max(rr,Math.hypot(b.p[k]-b.x,b.p[k+1]-b.z))}off.push(ring.length/2);info.push(b.x,b.z,rr,y,y+Math.max(2.4,b.h),b.t);
       if(b.h>2)for(let k=0;k<b.p.length;k+=2){const m=(k+2)%b.p.length;ao.push(b.p[k],b.p[k+1],b.p[m],b.p[m+1])}}
     if(info.length){o.ring=new Float32Array(ring);o.off=new Uint32Array(off);o.info=new Float32Array(info);tr.push(o.ring.buffer,o.off.buffer,o.info.buffer)}
     const s=shore(c);if(s){o.shore=s;tr.push(s.buffer)}o.surf=surface(c);tr.push(o.surf.buffer)}
-  kerbs(q,i,j,R);if(ctx.shops.length){o.shops=new Float32Array(ctx.shops);tr.push(o.shops.buffer)}if(ctx.signs.length){o.signs=new Float32Array(ctx.signs);tr.push(o.signs.buffer)}
+  kerbs(q,i,j,R);if(ctx.shops.length){o.shops=new Float32Array(ctx.shops);tr.push(o.shops.buffer)}if(ctx.homes.length){o.homes=new Float32Array(ctx.homes);tr.push(o.homes.buffer)}if(ctx.signs.length){o.signs=new Float32Array(ctx.signs);tr.push(o.signs.buffer)}
   q.forEach((b,k)=>{const g=b.out();if(g){o['b'+k]=g;tr.push(g.P.buffer,g.N.buffer,g.U.buffer,g.I.buffer,g.X.buffer)}});
   o.cars=parked(i,j,c,O);tr.push(o.cars.buffer);
   if(ao.length){o.ao=new Float32Array(ao);tr.push(o.ao.buffer)}if(W.length){o.walls=new Float32Array(W);tr.push(o.walls.buffer)}

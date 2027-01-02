@@ -35,9 +35,9 @@ const LS={get(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch{re
 const SAVE='deera-save',SET='deera-set';
 /** what each quality step draws */
 const QL={
-  low:{tex:1024,aniso:2,shadow:1024,near:120,base:1300,fac:256,hi:false,tall:50,cars:16,peds:12,post:0,msaa:0,det:256,env:0,sn:3,px:1.2},
-  mid:{tex:1024,aniso:4,shadow:1536,near:160,base:1900,fac:256,hi:true,tall:40,cars:26,peds:20,post:1,msaa:4,det:512,env:64,sn:5,px:1.6},
-  high:{tex:2048,aniso:8,shadow:2048,near:250,base:3000,fac:512,hi:true,tall:30,cars:45,peds:36,post:2,msaa:4,det:1024,env:128,sn:8,px:2}};
+  low:{tex:1024,aniso:2,shadow:1024,near:120,base:1300,fac:256,hi:false,tall:50,cars:16,peds:18,post:0,msaa:0,det:256,env:0,sn:3,px:1.2},
+  mid:{tex:1024,aniso:4,shadow:1536,near:160,base:1900,fac:256,hi:true,tall:40,cars:26,peds:30,post:1,msaa:4,det:512,env:64,sn:5,px:1.6},
+  high:{tex:2048,aniso:8,shadow:2048,near:250,base:3000,fac:512,hi:true,tall:30,cars:45,peds:52,post:2,msaa:4,det:1024,env:128,sn:8,px:2}};
 const TIPS=['كل شارع تشوفه هني موجود في الواقع وبمكانه الصح.','سلّم على الناس بزر «السلام عليكم»… السمعة الطيّبة تفتح لك أبواب.','إذا ضيّعت، افتح الخريطة ودوّر على شارع بيتكم.','وقّف جدّام البرّادة ودق الهرن، والصبي ييب لك الكرك لين السيارة.','وقت الصلاة المسجد مفتوح لك: توضّأ وصفّ ويّا الناس.','الغوّاص الزين يصعد قبل ما يخلص نفسه.','البر حلو في الشتا، بس لا تدخل الرمل بسيارة صغيرة.','الحداق يبي صبر: الصبح بدري والمغرب أحسن وقت.','لا تسوق مخالف… عندنا دوريات وكاميرات!'];
 
 const q=new URLSearchParams(location.search),boot=document.getElementById('boot'),cv=document.getElementById('view');

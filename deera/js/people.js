@@ -26,18 +26,28 @@ export const KINDS={
   medic:{o:{head:'hair',vest:'#b3202a',shoe:'#16181c',belt:'#15161a',sleeve:2},a:['#eef1f2'],b:['#1d3550'],f:[1,0,4]},
   fireman:{o:{head:'helmet',cap:'#e2b21c',vest:'#c9a81e',shoe:'#121315',belt:'#15161a',sleeve:2},a:['#232a36'],b:['#232a36'],f:[0,1,4]},
   bisht:{o:{robe:'thobe',head:'ghutra',cover:1,bisht:'#1c1712'},a:['#fbfaf6'],b:['#ffffff'],f:[3,2]},
+  // at work outdoors, at school, at play
+  builder:{o:{head:'helmet',cap:'#f2c21a',vest:'#cfd92a',shoe:'#4a3a2a',sleeve:2},a:['#3a5f8c','#48617a','#7b93a6'],b:['#2f3f56','#3c3a38'],f:[5,6,4]},
+  sweeper:{o:{head:'cap',cap:'#e06a1c',vest:'#e06a1c',belt:'#c95a14',shoe:'#2a2a2e',sleeve:2},a:['#e06a1c'],b:['#e06a1c'],f:[5,6,4]},
+  pupil:{o:{short:1,head:'hair',shoe:'#17181a',belt:'#17181a'},a:['#f4f6f7'],b:['#6a7078'],f:[7]},
+  pupilg:{o:{robe:'abaya',fem:1,head:'bukhnuq',cover:1,rc:'#ffffff',shoe:'#17181a'},a:['#2f4a78'],b:['#f4f5f6'],f:[11]},
+  sport:{o:{short:1,shorts:1,head:'hair',shoe:'#eef0f0'},a:['#c8202c','#1f5fae','#eef0f0','#22242a','#2f9e6a','#e8971d'],b:['#1b1d22','#27406a','#2a2d33'],f:[4,5,1,0]},
+  kid:{o:{short:1,shorts:1,head:'hair',shoe:'#2b5fae'},a:['#c8202c','#1f5fae','#e8b81d','#2f9e6a','#eef0f0','#7a2f8c'],b:['#1b1d22','#27406a','#8c7a5c'],f:[7]},
   diver:{o:{short:1,head:'hair',bare:1},a:['#fbfaf6'],b:['#fbfaf6'],f:[0]}};
 export const SKIN=['#c49b7c','#b28566','#d0ab8e','#9f7455','#85604a','#64473a','#dbb89c','#ece6da'];
 
 const VS=`uniform highp sampler2D uBones;uniform vec3 uOrg;in vec4 aC;in vec4 aB;in vec4 iP;in vec4 iR;in vec4 iC;in vec4 iD;out vec3 wp;out vec3 vn;out vec4 vc;out vec2 vu;out float vo;flat out vec4 vi;flat out vec4 vd;flat out float vs;
  mat4x3 bone(float b){int k=int(b+.5)*3,r=int(iR.z+.5);vec4 a=texelFetch(uBones,ivec2(k,r),0),c=texelFetch(uBones,ivec2(k+1,r),0),d=texelFetch(uBones,ivec2(k+2,r),0);return mat4x3(a.x,c.x,d.x,a.y,c.y,d.y,a.z,c.z,d.z,a.w,c.w,d.w);}
- void main(){vec4 p=vec4(position,1.);float mo=fract(max(iD.w,0.))*1.1;if(mo>.03&&aC.w>3.5&&aC.w<4.5&&uv.y<.192&&uv.x<1.){float z=abs(uv.x-.5)*.18,f=smoothstep(.062,.022,z);f*=uv.y>.14?1.-.82*smoothstep(.009,.027,z):1.;p.y-=mo*.0115*f;p.x-=mo*.0035*f;}mat4x3 M=bone(aB.x);if(aB.z>.001)M=M*(1.-aB.z)+bone(aB.y)*aB.z;vec3 q=M*p;vec3 n=mat3(M)*normal;q*=iP.w;q=vec3(q.x*iR.x-q.z*iR.y,q.y,q.x*iR.y+q.z*iR.x);vn=vec3(n.x*iR.x-n.z*iR.y,n.y,n.x*iR.y+n.z*iR.x);wp=q+iP.xyz+uOrg;vc=aC;vu=uv;vo=aB.w;vi=iC;vd=iD;vs=iR.w;gl_Position=projectionMatrix*mat4(mat3(viewMatrix))*vec4(wp-cameraPosition,1.);}`;
+ void main(){int xk=int(aC.w+.5);if(xk>19&&mod(floor(floor(iR.w)/exp2(float(xk-20))),2.)<.5){wp=vn=vec3(0.);vc=vi=vd=vec4(0.);vu=vec2(0.);vo=vs=0.;gl_Position=vec4(0.,0.,2.,1.);return;}vec4 p=vec4(position,1.);float mo=fract(max(iD.w,0.))*1.1;if(mo>.03&&aC.w>3.5&&aC.w<4.5&&uv.y<.192&&uv.x<1.){float z=abs(uv.x-.5)*.18,f=smoothstep(.062,.022,z);f*=uv.y>.14?1.-.82*smoothstep(.009,.027,z):1.;p.y-=mo*.0115*f;p.x-=mo*.0035*f;}mat4x3 M=bone(aB.x);if(aB.z>.001)M=M*(1.-aB.z)+bone(aB.y)*aB.z;vec3 q=M*p;vec3 n=mat3(M)*normal;if(xk>19&&(xk<22||xk==24||xk==26)){/* hangs from the palm, upright */vec3 h=vec3(.010,.835,xk==21?-.215:.215);q=M*vec4(h,1.)+position-h;n=normal;}q*=iP.w;q=vec3(q.x*iR.x-q.z*iR.y,q.y,q.x*iR.y+q.z*iR.x);vn=vec3(n.x*iR.x-n.z*iR.y,n.y,n.x*iR.y+n.z*iR.x);wp=q+iP.xyz+uOrg;vc=aC;vu=uv;vo=aB.w;vi=iC;vd=iD;vs=fract(iR.w);gl_Position=projectionMatrix*mat4(mat3(viewMatrix))*vec4(wp-cameraPosition,1.);}`;
 const FS=`uniform sampler2D uFace;in vec3 wp;in vec3 vn;in vec4 vc;in vec2 vu;in float vo;flat in vec4 vi;flat in vec4 vd;flat in float vs;uniform vec3 uSkin[8];
  float fold(vec2 q){return texture(uNoise,q).b*.72+texture(uNoise,q*vec2(2.1,1.7)+.37).b*.28;}
  void main(){if(uDepth>.5){oC=vec4(1.);return;}vec3 n=normalize(vn),v=uCam-wp;float d=length(v);v/=d;float back=dot(n,v)<0.?1.:0.;if(back>.5)n=-n;vec3 gn=n;int k=int(vc.w+.5);vec3 a=lin(vc.rgb),sk=uSkin[int(vi.w+.5)];float ao=1.-vo,rough=.92,f0=.028,sheen=0.;
   if(k==0)sheen=.4;if(k==1||k==4){a=sk;rough=.52;f0=.030;}else if(k==2){a=lin(vi.rgb)*lin(vc.rgb)*.80;sheen=.5;}else if(k==3){a=lin(vd.rgb)*.82;sheen=.45;}
   else if(k==5){vec2 q=vu*vec2(46.,46.),w=fwidth(q),g=fract(q)-.5;float fl=smoothstep(.35,1.1,max(w.x,w.y));vec2 c=floor(q);float ch=mod(c.x+c.y,2.);float s=max(step(max(abs(g.x),abs(g.y)),.30)*ch,step(abs(abs(g.x)-abs(g.y)),.14)*(1.-ch));s=mix(s,.44,fl);a=mix(vec3(.74),lin(vd.rgb)*.85,s);sheen=.4;}
   else if(k==6){rough=.42;f0=.045;}else if(k==7){float h=texture(uNoise,vec2(vu.x*9.,vu.y*.8)).r;a*=.55+.9*h;n=normalize(n+cross(n,vec3(0.,1.,0.))*(h-.5)*.8);rough=.48;f0=.05;}
+  else if(k>19){float h=fract(vs*57.3);if(k<22){a=h<.40?vec3(.72,.75,.76):h<.56?vec3(.10,.34,.14):h<.70?vec3(.07,.18,.45):h<.86?vec3(.50,.35,.19):vec3(.50,.04,.05);a*=.86+.28*texture(uNoise,wp.xy*3.+wp.z*2.).r;rough=.40;f0=.045;}
+   else if(k==22){a=h<.3?vec3(.05,.10,.28):h<.5?vec3(.03):h<.7?vec3(.42,.04,.07):h<.85?vec3(.45,.13,.26):vec3(.07,.27,.22);rough=.75;}else if(k==23){a*=.72+.5*texture(uNoise,wp.xz*5.+wp.y).r;}
+   else if(k==24){if(vc.r>.9)a=h<.5?vec3(.025,.027,.032):h<.7?vec3(.03,.07,.20):h<.85?vec3(.30,.03,.05):vec3(.05,.22,.20);sheen=.3;rough=.6;}else if(k==25){rough=.16;f0=.055;}}
   else if(k==8){vec2 g=fract(vu*vec2(70.,95.))-.5;float h=smoothstep(.12,.2,length(g))*(1.-smoothstep(12.,30.,d));a*=mix(1.,.80+.2*h,1.-smoothstep(8.,20.,d));}
   if(k==4&&vd.w>-.5&&vu.x>-.01&&vu.x<1.01){float i=floor(vd.w+.001),mo=fract(vd.w+.001)*1.1;vec4 f=texture(uFace,(vec2(mod(i,4.),floor(i/4.))+vec2(clamp(vu.x,.004,.996),1.-clamp(vu.y,.004,.996)))/vec2(4.,3.));float bl=step(.972,fract(uTime*(.19+.07*fract(vs*5.3))+vs*7.7));vec2 e=vec2((abs(vu.x-.5)-.1806)/.082,(vu.y-.4836)/.040);if(bl>.5&&d<16.){float m=1.-smoothstep(.75,1.05,dot(e,e));f.a*=1.-m;f.rgb*=1.-m;a*=1.-.22*m-.5*m*smoothstep(.10,.0,abs(e.y+.35-.25*e.x*e.x));}
    a=mix(a,lin(f.rgb/max(f.a,.01)),f.a);
@@ -63,6 +73,12 @@ export const ANIM={
   walk(o,t,q,p){gait(o,p,0,1)},run(o,t,q,p){gait(o,p,1,1)},gait(o,t,q,p,k){gait(o,p,k,1)},
   talk(o,t,q){ANIM.idle(o,t,q);const g=.5+.5*S(t*2.1+q*7);set(o,5,.35+.25*g,-.12-.15*g,.2);set(o,6,1.25+.45*S(t*3.3+q));set(o,2,S(t*2.7)*.06,0,S(t*.9+q)*.2);if(S(t*.6+q*3)>.2){set(o,3,.3+.2*S(t*2.6),.15);set(o,4,1.1+.3*S(t*3.1))}},
   phone(o,t,q){ANIM.idle(o,t,q);set(o,5,.75,-.35,.3);set(o,6,2.35);set(o,2,0,-.12,S(t*.4)*.2)},
+  /** reading the telephone held in front */
+  text(o,t,q){ANIM.idle(o,t,q);set(o,5,.50,.02,.10);set(o,6,1.62+S(t*7+q*9)*.015);set(o,2,-.30,0,-.10+S(t*.3+q*7)*.08);if(S(t*.37+q*11)>-.3){set(o,3,.46,-.02,-.14);set(o,4,1.60)}},
+  /** sweeping the pavement with a long broom */
+  sweep(o,t,q,p){const s=S(t*2.5+q*6),c=Cs(t*2.5+q*6);set(o,0,-.12,0,s*.16);set(o,1,-.14,s*.03,s*.20);set(o,2,-.14,0,-s*.12);set(o,5,.34+.06*c,-.06,.10+s*.20);set(o,6,.44);set(o,3,.62+.06*c,.10,-.42+s*.20);set(o,4,1.16);set(o,7,.16);set(o,8,-.14);set(o,10,-.14);set(o,11,-.10);o[43]=-.02},
+  /** k: 0…1 through the kick of a ball with the right foot */
+  kick(o,t,q,p,k){const a=k<.35?-k/.35:k<.6?-1+(k-.35)/.25*2.1:1.1*(1-(k-.6)/.4);set(o,0,-.05,0,a*.15);set(o,1,.04,0,-a*.2);set(o,7,.06);set(o,8,-.14);set(o,10,a*.95);set(o,11,k<.5?-.9*(1-k*2)-.1:-.1);set(o,12,-.3);set(o,3,a*.7,.35);set(o,5,-a*.5,-.35);set(o,4,.5);set(o,6,.5);set(o,2,-.12)},
   phoneSit(o,t,q){ANIM.sit(o,t,q);set(o,5,.62,-.12,.16);set(o,6,1.75);set(o,3,.50,.06,-.14);set(o,4,1.15);set(o,2,-.20,0,S(t*.4+q*5)*.1)},
   wave(o,t,q){ANIM.idle(o,t,q);set(o,5,.3,-2.45+S(t*9)*.22);set(o,6,.55+S(t*9)*.25)},
   cheer(o,t,q){ANIM.idle(o,t,q);const b=Math.abs(S(t*5+q*6));set(o,3,2.45+b*.3,-.42+.10*S(t*2.3+q*5));set(o,5,2.45+b*.3,.42+.10*S(t*2.1+q*3));set(o,4,.45-.25*b);set(o,6,.45-.25*b);set(o,2,.10,0,S(t*1.3+q*4)*.15);o[43]=b*.10},
@@ -156,7 +172,7 @@ function solve(o,out,off){for(let b=0;b<NB;b++){const x=o[b*3],y=o[b*3+1],z=o[b*
 
 const pickN=(a,r)=>a[Math.floor(r*a.length)%a.length],cl=new THREE.Color(),rgb=h=>{cl.setStyle(h,THREE.LinearSRGBColorSpace);return[cl.r,cl.g,cl.b]};
 /** what one person looks like, from a random number 0..1 */
-export function looks(kind,r,o={}){const K=KINDS[kind],q=(r*7.13)%1,w=(r*3.71)%1,s=(r*11.9)%1;const wk=kind==='worker'||kind==='cook'||kind==='mech'||kind==='clerk';return{kind,seed:r,a:rgb(o.a||pickN(K.a,r)),b:rgb(o.b||pickN(K.b,q)),skin:o.skin??(wk?3+Math.floor(s*3):Math.floor(s*4)),face:o.face??pickN(K.f,w),scale:o.scale??(kind==='boy'?.68+q*.12:kind==='girl'?.62+q*.12:kind.startsWith('abaya')||kind==='lady'?.93+q*.05:.97+q*.07)}}
+export function looks(kind,r,o={}){const K=KINDS[kind],q=(r*7.13)%1,w=(r*3.71)%1,s=(r*11.9)%1;const wk=kind==='worker'||kind==='cook'||kind==='mech'||kind==='clerk'||kind==='builder'||kind==='sweeper';return{kind,seed:r,a:rgb(o.a||pickN(K.a,r)),b:rgb(o.b||pickN(K.b,q)),skin:o.skin??(wk?3+Math.floor(s*3):Math.floor(s*4)),face:o.face??pickN(K.f,w),scale:o.scale??(kind==='boy'||kind==='pupil'||kind==='kid'?.68+q*.12:kind==='girl'||kind==='pupilg'?.62+q*.12:kind.startsWith('abaya')||kind==='lady'?.93+q*.05:.97+q*.07)}}
 
 export class Crowd{
   constructor(scene,cap=80,fleet,o={}){this.cap=cap;this.hiN=o.hi??10;this.hiR=o.hiR??13;this.fleet=fleet;this.org={value:new THREE.Vector3()};this.data=new Float32Array(NB*3*4*cap);this.tex=new THREE.DataTexture(this.data,NB*3,cap,THREE.RGBAFormat,THREE.FloatType);this.tex.needsUpdate=true;const face=faceAtlas(o.face||512);
@@ -166,9 +182,11 @@ export class Crowd{
   /** p: {look,x,y,z,h, anim,t,ph,k, blend:{anim,...}, w}; returns the row used */
   add(p,time){if(this.n>=this.cap)return-1;const L=p.look,hi=this.hn<this.hiN&&(p.hero||Math.hypot(p.x-this.cx,p.z-this.cz)<this.hiR),P=this.pool(L.kind,hi),r=this.n++,o=this.pose;if(hi)this.hn++;o.fill(0);(ANIM[p.anim]||ANIM.idle)(o,p.t??time,L.seed,p.ph||0,p.k||0);
     if(p.from&&p.w<1){const q=this.pose2;q.fill(0);(ANIM[p.from]||ANIM.idle)(q,p.t??time,L.seed,p.ph||0,p.k||0);const w=p.w*p.w*(3-2*p.w);for(let i=0;i<46;i++)o[i]=q[i]+(o[i]-q[i])*w}
+ const ex=p.ex|0;if(ex){const a=p.anim,w=a==='gait'||a==='idle'||a==='walk'||a==='greet';
+      if(ex&2&&a!=='carry'){set(o,3,w?o[3*3+2]*.30:.03,.09);set(o,4,.07)}if(ex&1&&w){set(o,5,o[5*3+2]*.30,-.09);set(o,6,.07)}if(ex&8&&a!=='carry'){set(o,3,.26,-.02,-.10);set(o,4,1.42)}if(ex&16&&a!=='wave'){set(o,5,.46,-.02,-.05);set(o,6,1.62)}}
     if(p.look2!==undefined){o[2*3+1]+=p.look2}solve(o,this.data,r*NB*12);
     if(L.scale<.84){const f=1+(.84-L.scale)*1.15,D=this.data,k=(r*NB+B.head)*12;for(let i=k;i<k+12;i+=4){const a=D[i],b=D[i+1],c=D[i+2];D[i+3]+=(1-f)*(b*1.47+a*.01);D[i]=a*f;D[i+1]=b*f;D[i+2]=c*f}}
-    const g=this.org.value,i=P.n++*16,D=P.b.array;D[i]=p.x-g.x;D[i+1]=p.y;D[i+2]=p.z-g.z;D[i+3]=L.scale;D[i+4]=Cs(p.h);D[i+5]=S(p.h);D[i+6]=r;D[i+7]=L.seed;D[i+8]=L.a[0];D[i+9]=L.a[1];D[i+10]=L.a[2];D[i+11]=L.skin;D[i+12]=L.b[0];D[i+13]=L.b[1];D[i+14]=L.b[2];D[i+15]=L.face<0?L.face:L.face+(p.mo>0?Math.min(1,p.mo)*.9:0);
+    const g=this.org.value,i=P.n++*16,D=P.b.array;D[i]=p.x-g.x;D[i+1]=p.y;D[i+2]=p.z-g.z;D[i+3]=L.scale;D[i+4]=Cs(p.h);D[i+5]=S(p.h);D[i+6]=r;D[i+7]=L.seed%1+ex;D[i+8]=L.a[0];D[i+9]=L.a[1];D[i+10]=L.a[2];D[i+11]=L.skin;D[i+12]=L.b[0];D[i+13]=L.b[1];D[i+14]=L.b[2];D[i+15]=L.face<0?L.face:L.face+(p.mo>0?Math.min(1,p.mo)*.9:0);
     if(this.fleet&&p.shadow!==0)this.fleet.shadow(p.x,p.gy??p.y,p.z,.34,.30,p.h,.42);return r}
   /** world position of a palm: side 0 left, 1 right */
   palm(r,p,side,out,lift=0){const b=side?6:4,k=(r*NB+b)*12,D=this.data,q=side?.215-lift:lift-.215,f=p.look.scale,v=i=>(D[k+i]*.03+D[k+i+1]*.83+D[k+i+2]*q+D[k+i+3])*f,x=v(0),y=v(4),z=v(8),c=Cs(p.h),s=S(p.h);out.set(p.x+x*c-z*s,p.y+y,p.z+x*s+z*c);return out}
