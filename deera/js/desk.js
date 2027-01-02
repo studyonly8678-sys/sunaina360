@@ -12,7 +12,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms)),p1={};
 export function extend(g,{LS,SAVE,SET}){
   const S0=()=>({money:35,rep:0,day:1,hour:6.2,done:[],flags:{},stat:{km:0,crash:0,salam:0,help:0,rides:0},cars:[],pearls:[],seen:[],msgs:[]});
   g.zoneAt=zoneAt;g.HOME=HOME;
-  g.setq=(k,v,quiet)=>{g.set[k]=v;if(k==='q')g.set.slow=0;if(k==='fx'||k==='mu'||k==='vo')g.audio.volumes();if(k==='sens')g.input.sens=v;if(k==='inv')g.input.invert=!!v;if(k==='dens'){g.crowdK=v;g.traffic.dens=v}if(k==='day')g.speedOfTime=v;if(!quiet){LS.set(SET,g.set);if(k==='q')g.ui.toast('تتغيّر الجودة بعد ما تعيد تحميل الصفحة','gear')}};
+  g.setq=(k,v,quiet)=>{g.set[k]=v;if(k==='q')g.set.slow=0;if(k==='fx'||k==='mu'||k==='vo')g.audio.volumes();if(k==='sens')g.input.sens=v;if(k==='inv')g.input.invert=!!v;if(k==='dens'){g.crowdK=v;g.traffic.dens=v}if(k==='day')g.speedOfTime=v;if(k==='en')g.english(v);if(!quiet){LS.set(SET,g.set);if(k==='q')g.ui.toast('تتغيّر الجودة بعد ما تعيد تحميل الصفحة','gear')}};
   /** a menu opens or closes */
   g.hold=on=>{if(!g.started){g.paused=true;return}g.paused=on;g.input.on=!on&&!g.cut;if(on)g.input.release();else if(g.input.kind==='keys')g.input.grab&&g.input.grab()};
   g.full=on=>{try{const d=document,e=d.documentElement;if(d.fullscreenElement&&!on){d.exitFullscreen().catch(()=>{});return}if(!d.fullscreenElement&&e.requestFullscreen)e.requestFullscreen({navigationUI:'hide'}).then(()=>{try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch{}}).catch(()=>{if(!on)g.ui.toast('ملء الشاشة مو متاح هني')});else if(!on)g.ui.toast('ملء الشاشة مو متاح هني')}catch{}};

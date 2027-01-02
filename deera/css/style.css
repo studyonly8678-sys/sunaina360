@@ -343,3 +343,6 @@ kbd{display:inline-block;min-width:1.7em;text-align:center;font:700 .86em Tajawa
 .roll small{position:absolute;bottom:calc(11vh + 1rem);left:2.4rem;font-size:.95rem;opacity:.75}
 .port .roll .rl{right:6vw;width:88vw}.port .roll:before{width:100%;background:#05090c88}
 @media(max-height:460px){.roll .h{font-size:3rem}.roll .n b{font-size:1.25rem}.roll .q{font-size:1.7rem}}
+
+/* English frame: each text runs in its own direction inside the same layout */
+html.en .row,html.en .app,html.en .hint,html.en .toast,html.en h2,html.en h3,html.en p,html.en small,html.en button,html.en .pr{unicode-bidi:plaintext}
