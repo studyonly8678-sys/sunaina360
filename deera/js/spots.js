@@ -192,7 +192,7 @@ export function spots(g){
   const side110=(w,s)=>w>=15&&s%3===0;
   const big=d=>{const P=g.world.P,c=d.id,pid=d.pid??-1;if(c===108)return{...DEF.mosque,door:{...d,th:HP-QIBLA}};if(c===110)return pid>=0||side110(d.w,d.seed)?DEF.hospital:null;if(c===114)return DEF.hotel;if(c===36)return DEF.showroom;
     if(c===120){const n=pid>=0?P.ar(pid)+' '+P.en(pid):'';return WOMEN.test(n)?{...DEF.matam,shut:()=>'هذا المأتم حق النساء'}:DEF.matam}
-    if(c===111&&pid>=0&&far(d,-1097,-125,130)){const n=unitsOf(P,pid).n;if(n<3&&HYPER.test(P.ar(pid)+' '+P.en(pid)))return g.shopDefs[24];if(!n)return{...DEF.mall,out:1,shut:()=>'محلات هالمجمع مو مسجّلة في الخرايط المفتوحة'};return DEF.mall}return null};
+    if(c===111&&pid>=0&&far(d,-1097,-125,130)){const n=unitsOf(P,pid).n;if(n<3&&HYPER.test(P.ar(pid)+' '+P.en(pid)))return g.shopDefs[24];if(!n)return{...DEF.mall,out:1,shut:()=>'محلات هالمجمع مو مسجّلة في الخرايط المفتوحة'};return DEF.mall}return g.publicDef?g.publicDef(d):null};
   g.rooms.defs.push(d=>{const c=d.id;if(c===undefined||c<100&&c!==36)return null;return d.def0!==undefined?d.def0:d.def0=big(d)});
   /** things that belong to the entrances, set up as the player comes near */
   const on2=new Map(),KIND={110:'hospital',111:'mall',114:'hotel',120:'matam'};

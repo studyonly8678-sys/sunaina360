@@ -38,6 +38,47 @@ const T=`GTA BAHRAIN|GTA BAHRAIN
 زحمة الشوارع|Street traffic
 عادية|Normal
 الطقس|Weather
+المتحف|Museum
+المكتبة|Library
+مركز الشرطة|Police station
+مكتب البريد|Post office
+البريد|Post
+مبنى حكومي|Public office
+خدمة المراجعين|Public service
+الجامعة|University
+القبول والتسجيل|Registration
+دورة إدارة المشاريع: ثلاث محاضرات|Business course: three lectures
+السوق|Market
+خضرة وفواكه|Fruit and vegetables
+تمر وعيش|Dates and rice
+بهارات وبخور|Spices and incense
+حاسب|Pay
+اقعد واقرا|Sit and read
+كلّم أمينة المكتبة|Talk to the librarian
+كلّم الدليل|Talk to the guide
+كلّم الضابط|Talk to the officer
+كلّم الموظف|Talk to the clerk
+كلّم الاستقبال|Talk to reception
+اجلس وارتاح|Sit and rest
+شوف المشاريع|See the businesses
+كلّم راعي العقار|Talk to the agent
+المخالفات|Fines
+لقيت محفظة في الشارع|I found a wallet
+طرّش هدية حق يدّتي|Send Grandma a present
+ورديّة فرز الرسايل|Mail sorting shift
+فاتورة الكهربا والماي|Electricity and water bill
+الأختام الدلمونية|Dilmun seals
+فخار تلال المدافن|Burial mound pottery
+عدّة الغوّاص|The diver's gear
+اللؤلؤ البحريني|Bahraini pearls
+الجالبوت|The jalboot
+تايلوس|Tylos
+المدرسة للطلبة والمعلمين بس|The school is for pupils and teachers only
+افتح الثلاجة|Open the fridge
+خذ من الرف|Take from the shelf
+اطلب غداك|Order lunch
+اطلب خبز|Order bread
+اطلب|Order
 تلقائي|Automatic
 صحو|Clear
 مطر|Rain

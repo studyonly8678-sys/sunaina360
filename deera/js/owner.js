@@ -24,7 +24,7 @@ export class Owner{
   base(o){return ESTATE.find(e=>e.id===o.id)}
   fit(o){const b=this.base(o);if(!b)return;if(o.lv===undefined)Object.assign(o,{lv:0,st:1,ok:.9,rt:.55,pr:1,ev:null,log:[],w:0});this.sum(o)}
   /** what is left at the end of an ordinary day: takings less wages, rent and electricity */
-  sum(o){const b=this.base(o),W=this.g.wx,staff=cl(.5+.5*(o.st+.0)/(1+o.lv),.35,1.12),pr=[.88,1,1.14][o.pr],c=b.d*(1+.45*o.lv)*staff*(.5+.5*o.ok)*(.62+.72*o.rt)*pr,wage=Math.round(b.d*.1)+(o.w||0);o.gross=Math.round(c);o.cost=Math.max(0,o.st-1)*wage+(o.w||0);o.d=Math.round(c-o.cost);return o}
+  sum(o){const b=this.base(o),W=this.g.wx,staff=cl(.5+.5*(o.st+.0)/(1+o.lv),.35,1.12),pr=[.88,1,1.14][o.pr],c=b.d*(1+.45*o.lv)*staff*(.5+.5*o.ok)*(.62+.72*o.rt)*pr,wage=Math.round(b.d*.1)+(o.w||0);o.gross=Math.round(c);o.cost=Math.max(0,o.st-1)*wage+(o.w||0);o.d=Math.round(c*(this.g.S.edu>=3?1.08:1)-o.cost);return o}
   value(o){const b=this.base(o);let v=b.p*.8;for(let i=0;i<o.lv;i++)v+=b.p*UPC[i]*.7;return Math.round(v/10)*10}
   note(o,t){o.log.unshift('يوم '+ar(this.g.S.day)+': '+t);o.log.length=Math.min(o.log.length,6)}
   day(d){const g=this.g;for(const o of this.own){this.fit(o);o.ok=cl(o.ok-.035-R()*.03*(o.id==='boat'?1.6:1),.12,1);o.rt=cl(o.rt+(o.ok-.6)*.05+(o.pr===0?.02:o.pr===2?-.025:0)+(o.st<1+o.lv?-.015:.01),.1,1);if(o.ev&&d-o.ev.d>2)this.lapse(o);if(!o.ev&&R()<.34)this.happen(o);this.sum(o)}}
