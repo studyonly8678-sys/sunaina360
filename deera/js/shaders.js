@@ -6,7 +6,7 @@ export const common={
   uSunDir:U(new THREE.Vector3(.4,.6,.3)),uSun:U(new THREE.Color(1,1,1)),uZen:U(new THREE.Color(.2,.4,.8)),uHor:U(new THREE.Color(.7,.8,.9)),uGnd:U(new THREE.Color(.4,.35,.3)),
   uGlow:U(new THREE.Color(1,.7,.4)),uFlash:U(new THREE.Color(0,0,0)),uFog:U(new THREE.Vector2(.00012,.0009)),uNight:U(0),uTime:U(0),uCam:U(new THREE.Vector3()),uExp:U(1),
   uSM0:U(new THREE.Matrix4()),uSM1:U(new THREE.Matrix4()),uSM2:U(new THREE.Matrix4()),uSh0:U(null),uSh1:U(null),uSh2:U(null),uShR:U(new THREE.Vector3(.0015,.0010,.0009)),uShOn:U(1),
-  uHdr:U(0),uEnv:U(null),uEnvK:U(0),uDet:U(null),uRoom:U(0),uRA:U(new THREE.Color(.3,.3,.3)),uRL:U(Array.from({length:6},()=>new THREE.Vector4(0,-999,0,1))),uRC:U(Array.from({length:6},()=>new THREE.Color(0,0,0))),
+  uWx:U(new THREE.Vector4()),uHdr:U(0),uEnv:U(null),uEnvK:U(0),uDet:U(null),uRoom:U(0),uRA:U(new THREE.Color(.3,.3,.3)),uRL:U(Array.from({length:6},()=>new THREE.Vector4(0,-999,0,1))),uRC:U(Array.from({length:6},()=>new THREE.Color(0,0,0))),
   uLamp:U(null),uLampR:U(new THREE.Vector4(0,0,512,0)),
   uHL:U([new THREE.Vector4(),new THREE.Vector4()]),uHLd:U([new THREE.Vector4(),new THREE.Vector4()]),
   uNoise:U(null),uDepth:U(0),uTA:U([new THREE.Vector4(),new THREE.Vector4()]),uTB:U([new THREE.Vector4(),new THREE.Vector4()]),uCO:U(new THREE.Vector4()),uCQ:U(Array.from({length:80},()=>new THREE.Vector4())),
@@ -15,7 +15,7 @@ export const common={
 export const LIGHT=`
 uniform vec3 uSunDir,uSun,uZen,uHor,uGnd,uGlow,uFlash,uCam;uniform vec2 uFog;uniform float uNight,uTime,uExp,uShOn;
 uniform mat4 uSM0,uSM1,uSM2;uniform highp sampler2DShadow uSh0,uSh1,uSh2;uniform vec3 uShR;uniform sampler2D uLamp;uniform vec4 uLampR;uniform vec4 uHL[2],uHLd[2];uniform sampler2D uNoise;uniform float uDepth;
-uniform vec4 uSea;uniform vec2 uRes;uniform float uHdr,uEnvK,uRoom;uniform samplerCube uEnv;uniform highp sampler2DArray uDet;uniform vec3 uRA,uRC[6];uniform vec4 uRL[6];uniform vec4 uTA[2],uTB[2];
+uniform vec4 uSea,uWx;uniform vec2 uRes;uniform float uHdr,uEnvK,uRoom;uniform samplerCube uEnv;uniform highp sampler2DArray uDet;uniform vec3 uRA,uRC[6];uniform vec4 uRL[6];uniform vec4 uTA[2],uTB[2];
 /** how deep inside a road tunnel a point is: metres from the nearest mouth, 0 outside */
 float tun(vec3 p){if(uTB[0].w<.5)return 0.;for(int i=0;i<2;i++){vec4 b=uTB[i];if(p.y>b.z)continue;vec2 q=p.xz-uTA[i].xy;if(abs(q.x*uTA[i].w-q.y*uTA[i].z)<b.y){float s=b.x-abs(dot(q,uTA[i].zw));if(s>0.)return s;}}return 0.;}
 float hash1(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}

@@ -30,7 +30,7 @@ export class Scenes{
     fetch(new URL('../data/scenes.json',import.meta.url)).then(r=>r.json()).then(d=>{const A=this.P,add=(k,x,z,o)=>A.push({k,x,z,id:A.length,...o});for(const[s,x,z,a,L,W]of d.p)if(s!==7&&L>7)add(s===1||s===3||s===5?'rally':s===2?'hoops':s===4?'cricket':'football',x,z,{a:a/100,L,W,s});for(const[x,z]of d.g)add('play',x,z);for(const[x,z]of d.k)add('park',x,z);for(const[x,z]of d.b)add('beach',x,z);for(const[x,z]of d.c)add('site',x,z);for(const[x,z]of d.s)add('stop',x,z)}).catch(()=>{})}
   get max(){const q=this.g.Q;return q.hi?6:q.post?4:3}
   get room(){const q=this.g.Q,n=this.l.reduce((a,s)=>a+s.who.length,0);return(q.hi?30:q.post?20:12)-n}
-  open(k){const h=this.g.world.hour,H=K[k].h;for(let i=0;i<H.length;i+=2)if(h>=H[i]&&h<H[i+1])return i+1;return 0}
+  open(k){const h=this.g.world.hour,H=K[k].h,W=this.g.wx;if(W&&k!=='stop'&&(W.rain>.12||W.dust>.6||W.temp>39.5&&h<16.5&&h>10))return 0;for(let i=0;i<H.length;i+=2)if(h>=H[i]&&h<H[i+1])return i+1;return 0}
   due(p){const n=this.open(p.k),d=this.g.S.day;if(!n)return 0;if(p.k==='site'&&d%7===0||p.k==='cricket'&&d%7>1)return 0;const w=d%7<2&&(p.k==='beach'||p.k==='park')?.25:0;return hash(p.id,d,n)<K[p.k].p+w?n:0}
   y(x,z){return this.g.phys.ground(x,z,this.g.world.T.h(x,z)+.5,{}).h}
   free(x,z,r){const y=this.y(x,z);let ok=this.g.phys.sea(x,z)<.05;if(ok)this.g.phys.touch(x,z,r,y+.3,y+1.8,()=>{ok=false});return ok}

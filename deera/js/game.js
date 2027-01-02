@@ -79,6 +79,6 @@ export class Game{
   /** a soft light on the faces when a scene is shot in the dark */
   key(){const s=this.cam.shot;if(!s||this.night<.3||this.player.room||s.dark)return null;const c=this.cam.c.position,dx=s.tx-c.x,dy=s.ty-c.y,dz=s.tz-c.z,l=Math.hypot(dx,dy,dz);if(l>11||l<.4)return null;const q=this.kl||(this.kl={}),ux=dx/l,uz=dz/l;q.x=c.x-uz*.9-ux*.4;q.y=c.y+1.0;q.z=c.z+ux*.9-uz*.4;const ex=s.tx-q.x,ey=s.ty-q.y,ez=s.tz-q.z,m=Math.hypot(ex,ey,ez);q.dx=ex/m;q.dy=ey/m;q.dz=ez/m;q.c=.80;q.w=.55*Math.min(1,(this.night-.3)*2.5);return q}
   /** headlamps of the player's car, and one more for whoever needs it */
-  lights(){const c=this.player.car,u=C.uHL.value,d=C.uHLd.value;let on=c&&!c.t.sea&&(this.night>.25||c.lamps);if(on){const co=Math.cos(c.yaw),si=Math.sin(c.yaw);u[0].set(c.x+co*c.t.L*.5,c.y+.85,c.z+si*c.t.L*.5,2.6);d[0].set(co*.992,-.115+Math.sin(c.pitch),si*.992,.80)}else u[0].w=0;const s=this.spot||this.key();if(s){u[1].set(s.x,s.y,s.z,s.w);d[1].set(s.dx,s.dy,s.dz,s.c)}else u[1].w=0}
+  lights(){const c=this.player.car,u=C.uHL.value,d=C.uHLd.value;let on=c&&!c.t.sea&&(this.night>.25||c.lamps||this.wx&&this.wx.lamps);if(on){const co=Math.cos(c.yaw),si=Math.sin(c.yaw);u[0].set(c.x+co*c.t.L*.5,c.y+.85,c.z+si*c.t.L*.5,2.6);d[0].set(co*.992,-.115+Math.sin(c.pitch),si*.992,.80)}else u[0].w=0;const s=this.spot||this.key();if(s){u[1].set(s.x,s.y,s.z,s.w);d[1].set(s.dx,s.dy,s.dz,s.c)}else u[1].w=0}
 }
 export{Car};

@@ -28,7 +28,7 @@ const FX={
   shutter:()=>{const a=buf(.2,()=>{});mix(a,noise(.04,.006),1);mix(a,noise(.05,.01),.8,.07);return norm(a,.6)},
   voice:k=>voice(2+Math.floor(R()*3),k===1?128:k===2?225:112+R()*25,.7),
   spray:()=>norm(hp(buf(.8,(a,n)=>{for(let i=0;i<n;i++)a[i]=(R()*2-1)*Math.min(1,i/900)*Math.min(1,(n-i)/2500)}),2600),.4),
-  boom:()=>{const a=lp(noise(1.8,.35),t=>900*Math.exp(-t*3)+70);mix(a,tone(1.6,t=>70-t*18,.3),1.4);return norm(a,.95)},pop:()=>{const a=lp(noise(.6,.09),2600);for(let q=0;q<40;q++)mix(a,noise(.03,.006),.22,.12+R()*.45);return norm(a,.7)},
+  thunder:()=>{const a=lp(noise(4.6,1.5),t=>520*Math.exp(-t*1.1)+55);for(let q=0;q<7;q++)mix(a,lp(noise(.7+R(),.22),t=>380*Math.exp(-t*2)+60),.5+R()*.6,.05+R()*2.2);return norm(a,.95)},boom:()=>{const a=lp(noise(1.8,.35),t=>900*Math.exp(-t*3)+70);mix(a,tone(1.6,t=>70-t*18,.3),1.4);return norm(a,.95)},pop:()=>{const a=lp(noise(.6,.09),2600);for(let q=0;q<40;q++)mix(a,noise(.03,.006),.22,.12+R()*.45);return norm(a,.7)},
   camel:()=>norm(lp(buf(1.3,(a,n)=>{let p=0;for(let i=0;i<n;i++){const t=i/SR;p+=(78+14*Math.sin(t*9)+R()*20)/SR;a[i]=((p%1)*2-1+(R()-.5)*.5)*Math.sin(Math.min(1,t/1.3)*Math.PI)}}),620),.7),
   /** children singing a line together, clapping */
   kids:k=>chant(k||0),

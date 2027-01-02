@@ -38,7 +38,7 @@ export class World{
     this.sky=skyMesh();this.water=waterMesh(this.ground);this.scene.add(this.sky,this.water);this.shadows=new Shadows(this.R,Q);this.plants=new Plants(this.scene,Q);this.scrub=new Scrub(this.scene,this.plants,Q);this.bare=[];this.props=new Props(this.R,this.scene,Q);
     this.setHour(this.hour);await wi;step(.8);
     const S=await this.call('skyline',{min:Q.tall});this.skyl=new Map();for(const s of S){const m=this.wallMesh(s.g,s.i,s.j,10);this.skyl.set(s.i+','+s.j,m)}step(.88);const lm=await this.call('landmarks');this.landmarks=lm.list;this.lmSolid=lm.solid;this.scenery=new Scenery(this,lm.list);step(.94)}
-  setHour(h){this.hour=(h+24)%24;const e=setTime(this.hour,this.haze);this.elev=e.elev;this.sky.setHour(this.hour)}
+  setHour(h){this.hour=(h+24)%24;const e=setTime(this.hour,this.haze);this.elev=e.elev;if(this.wx)this.wx();this.sky.setHour(this.hour)}
   wallMesh(q,i,j,order,cast=0){const g=facadeGeometry(q);const m=new THREE.Mesh(g,this.wall);m.position.set(i*CELL,0,j*CELL);const cy=(q.y0+q.y1)/2,hy=(q.y1-q.y0)/2;
     let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let k=0;k<q.P.length;k+=4){const x=q.P[k],z=q.P[k+2];if(x<x0)x0=x;if(x>x1)x1=x;if(z<z0)z0=z;if(z>z1)z1=z}x0/=32;x1/=32;z0/=32;z1/=32;
     g.boundingSphere=new THREE.Sphere(new THREE.Vector3((x0+x1)/2,cy,(z0+z1)/2),Math.hypot((x1-x0)/2,hy,(z1-z0)/2)+1);m.matrixAutoUpdate=false;m.updateMatrix();m.renderOrder=order;m.layers.enable(5);if(cast&1)m.layers.enable(1);if(cast&2)m.layers.enable(2);this.scene.add(m);return m}

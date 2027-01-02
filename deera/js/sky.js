@@ -31,10 +31,10 @@ export function skyMesh(){
     fs:`in vec3 D;uniform vec3 uSunReal,uMoon;
     float cl(vec2 p){float t=uTime*.0016;return texture(uNoise,p*.12+t).b*.52+texture(uNoise,p*.31-t*.6).g*.30+texture(uNoise,p*.83).g*.18;}
     void main(){vec3 d=normalize(D);vec3 q=vec3(d.x,max(d.y,0.),d.z);vec3 c=skyBase(normalize(vec3(q.x,q.y+.012,q.z)));
-     if(uNight>.05&&d.y>0.){vec2 s=vec2(atan(d.z,d.x)*60.,asin(d.y)*60.);vec2 i=floor(s);float h=hash1(i);vec2 f=fract(s)-.5+(vec2(hash1(i+7.),hash1(i+13.))-.5)*.6;float st=step(.93,h)*smoothstep(.16*h,.0,length(f*vec2(cos(asin(d.y)),1.)))*(.6+.4*sin(uTime*2.+h*90.));c+=st*uNight*uNight*vec3(.55,.6,.7)*smoothstep(.03,.35,d.y);}
-     float a=dot(d,uSunReal);c+=vec3(1.,.86,.62)*smoothstep(.99985,.99994,a)*14.*smoothstep(-.03,.02,uSunReal.y)*(1.-uNight*.2);
+     if(uNight>.05&&d.y>0.){vec2 s=vec2(atan(d.z,d.x)*60.,asin(d.y)*60.);vec2 i=floor(s);float h=hash1(i);vec2 f=fract(s)-.5+(vec2(hash1(i+7.),hash1(i+13.))-.5)*.6;float st=step(.93,h)*smoothstep(.16*h,.0,length(f*vec2(cos(asin(d.y)),1.)))*(.6+.4*sin(uTime*2.+h*90.));c+=st*uNight*uNight*(1.-smoothstep(.3,.9,uWx.z))*vec3(.55,.6,.7)*smoothstep(.03,.35,d.y);}
+     float a=dot(d,uSunReal);c+=vec3(1.,.86,.62)*smoothstep(.99985,.99994,a)*14.*smoothstep(-.03,.02,uSunReal.y)*(1.-uNight*.2)*(1.-smoothstep(.35,.8,uWx.z));
      float mo=dot(d,uMoon);if(uNight>.05&&mo>.9985){vec3 u=normalize(cross(uMoon,vec3(0.,1.,0.))),w=cross(u,uMoon);vec2 l=vec2(dot(d,u),dot(d,w))/.0125;float r=length(l);float disc=smoothstep(1.,.93,r);float lit=smoothstep(-.15,.25,l.x*.8+sqrt(max(0.,1.-r*r))*.55);c+=vec3(.85,.88,.92)*disc*lit*uNight*(.75+.3*texture(uNoise,l*.12).g);}
-     if(d.y>.015){vec2 p=d.xz/(d.y+.09);float n=cl(p);float k=smoothstep(.53,.78,n)*smoothstep(.015,.16,d.y)*.62;float n2=cl(p+uSunDir.xz*.09);vec3 cc=mix(uHor*1.05,uSun*.30+uHor*.75,clamp(.55+(n-n2)*4.,0.,1.));c=mix(c,cc,k*mix(1.,.35,uNight));}
+     if(d.y>.015){vec2 p=d.xz/(d.y+.09);float n=cl(p);float oc=smoothstep(.15,.95,uWx.z);float k=smoothstep(mix(.53,.08,oc),mix(.78,.46,oc),n)*smoothstep(.015,mix(.16,.05,oc),d.y)*mix(.62,.9,oc);float n2=cl(p+uSunDir.xz*.09);vec3 cc=mix(mix(uHor*1.05,uSun*.30+uHor*.75,clamp(.55+(n-n2)*4.,0.,1.)),mix(uHor,uZen*.72,smoothstep(.3,.75,n))*(1.-.25*uWx.y),oc);c=mix(c,cc,k*mix(1.,.35,uNight));}
      oC=vec4(finish(c),1.);}`});
   const q=new THREE.Mesh(g,m);q.frustumCulled=false;q.renderOrder=60;q.layers.enable(5);q.onBeforeRender=()=>{};
   q.setHour=h=>{sunDir(h,m.uniforms.uSunReal.value);sunDir((h+12)%24,m.uniforms.uMoon.value);const y=m.uniforms.uMoon.value;y.y=Math.max(y.y,.35);y.normalize()};

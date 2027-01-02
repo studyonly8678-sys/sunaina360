@@ -5,6 +5,8 @@ import{SURF}from'./physics.js';
 const G=9.81,clamp=(v,a,b)=>v<a?a:v>b?b:v,E=new THREE.Euler(0,0,0,'YXZ'),gr=[{},{},{},{}];
 // grip, rolling drag, softness for: dirt paved grass sand rock pond road deck roof track
 const MU=[.80,1,.74,.60,.80,.55,1,1,.95,1.08],DRAG=[.28,.02,.6,1.5,.4,3,0,0,0,0];
+/** the weather's share of the grip on paved ground */
+export const env={grip:1};
 let uid=1;
 export class Car{
   constructor(type,x,z,yaw,o={}){this.id=uid++;this.type=type;this.t=TYPES[type];this.x=x;this.z=z;this.y=o.y??0;this.yaw=yaw;this.vx=this.vz=this.vy=this.r=0;this.pitch=this.roll=this.sp=this.sr=this.wp=this.wr=this.hv=this.wh=0;this.gp=this.gr=0;this.q=new THREE.Quaternion();this.steer=0;this.spin=0;this.sus=[0,0,0,0];this.state=0;this.dirt=o.dirt??Math.random()*.35;this.dmg=0;this.hp=100;this.seed=o.seed??Math.random();this.rgb=o.rgb||paintFor(type,this.seed*7.31%1);this.air=0;this.rpm=.2;this.gear=1;this.lamps=0;this.thr=0;this.brk=0;this.kind=6;this.gy=this.y;this.wet=0;this.hits=[];this.slip=0;this.L1=this.t.xf;this.L2=-this.t.xr||1;this.rad=Math.hypot(this.t.L,this.t.W)/2}
@@ -15,7 +17,7 @@ export class Car{
   step(dt,inp,P){
     const t=this.t,c=Math.cos(this.yaw),s=Math.sin(this.yaw),hw=t.tw;
     // four contact points
-    let hf=0,hr=0,hl=0,hR=0,kinds=0,mu=0,drag=0,wet=0;for(let k=0;k<4;k++){const a=k<2?t.xf:t.xr,b=k&1?hw:-hw,o=P.ground(this.x+c*a-s*b,this.z+s*a+c*b,this.y+.35,gr[k]);if(k<2)hf+=o.h/2;else hr+=o.h/2;if(k&1)hR+=o.h/2;else hl+=o.h/2;const off=t.off;let m=MU[o.kind],d=DRAG[o.kind];if(o.kind===3||o.kind===0||o.kind===2||o.kind===4){m=m+(1-m)*off*.55;d*=1.25-off*.95}mu+=m/4;drag+=d/4;kinds=o.kind}
+    let hf=0,hr=0,hl=0,hR=0,kinds=0,mu=0,drag=0,wet=0;for(let k=0;k<4;k++){const a=k<2?t.xf:t.xr,b=k&1?hw:-hw,o=P.ground(this.x+c*a-s*b,this.z+s*a+c*b,this.y+.35,gr[k]);if(k<2)hf+=o.h/2;else hr+=o.h/2;if(k&1)hR+=o.h/2;else hl+=o.h/2;const off=t.off;let m=MU[o.kind]*(o.kind===0||o.kind===2||o.kind===3?1:env.grip),d=DRAG[o.kind];if(o.kind===3||o.kind===0||o.kind===2||o.kind===4){m=m+(1-m)*off*.55;d*=1.25-off*.95}mu+=m/4;drag+=d/4;kinds=o.kind}
     this.kind=kinds;this.edge=gr[1].e;const gh=(hf+hr)/2,gp=Math.atan2(hf-hr,t.xf-t.xr),gl=Math.atan2(hR-hl,hw*2);
     let u=this.vx*c+this.vz*s,w=-this.vx*s+this.vz*c;const v=Math.hypot(u,w);
     // vertical
